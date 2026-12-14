@@ -1105,7 +1105,7 @@ function listTracks(){const l=$('#mlist'),y=curYear();$('#mclear').hidden=!TR.le
 const yearList=()=>{const y=curYear();return TR.map((x,i)=>hasY(x,y)?i:-1).filter(i=>i>=0)};
 function playTrack(i){tri=i;try{if(AU.src)URL.revokeObjectURL(AU.src)}catch(e){}AU.src=URL.createObjectURL(TR[tri].blob);AU.volume=VOLV();AU.play().catch(()=>{});label();listTracks()}
 AU.onended=()=>{MU.man=false;const L=yearList();if(!L.length||!MU.on){tri=-1;label();listTracks();return}const k=L.indexOf(tri);playTrack(L[(k+1)%L.length])};
-function label(){$('#mus').setAttribute('aria-pressed',!!MU.on);$('#musl').textContent=MU.on?'מוזיקה: פעיל':'מוזיקה: כבוי'}
+function label(){$('#mus').setAttribute('aria-pressed',!!MU.on);$('#musl').textContent=!TR.length?'מוזיקה: אין שירים':MU.on?'מוזיקה: פעיל':'מוזיקה: כבוי';$('#mus').title=TR.length?'':'במשחק הזה עדיין אין שירים'}
 function route(){if(MU.man&&!AU.paused){label();listTracks();return}if(MU.on&&!TR.length){MU.on=false;$('#mus').setAttribute('aria-pressed',false)}
  MU.yr=curYear();const L=yearList();if(MU.on&&L.length){if(AU.paused||!L.includes(tri))playTrack(L[0])}else{AU.pause();tri=-1}label();listTracks()}
 function muSet(on){MU.on=on;$('#mus').setAttribute('aria-pressed',on);ls.set('knesset-music',on?'1':'0');route()}
@@ -1866,7 +1866,7 @@ const I18N={
 'סגנון':['Style','النمط','Стиль','ቅጥ','Style','סטיל'],'סגנון המשחק':['Game style','نمط اللعبة','Стиль игры','የጨዋታ ቅጥ','Style du jeu','שפּיל־סטיל'],
 'שפה':['Language','اللغة','Язык','ቋንቋ','Langue','שפּראַך'],
 'מוזיקה: כבוי':['Music: off','الموسيقى: مطفأة','Музыка: выкл.','ሙዚቃ: ጠፍቷል','Musique : désactivée','מוזיק: אויס'],
-'מוזיקה: פעיל':['Music: on','الموسيقى: تعمل','Музыка: вкл.','ሙዚቃ: በርቷል','Musique : activée','מוזיק: אָן'],
+'מוזיקה: אין שירים':['Music: no songs','الموسيقى: لا توجد أغانٍ','Музыка: нет песен','ሙዚቃ: ዘፈን የለም','Musique : aucune chanson','מוזיק: קיין לידער'],'מוזיקה: פעיל':['Music: on','الموسيقى: تعمل','Музыка: вкл.','ሙዚቃ: በርቷል','Musique : activée','מוזיק: אָן'],
 '🗺️ סיור בארץ':['🗺️ Tour the country','🗺️ جولة في البلاد','🗺️ Поездка по стране','🗺️ አገሪቱን መጎብኘት','🗺️ Tour du pays','🗺️ אַ רײַזע איבערן לאַנד'],
 '🎓 חידון הבחירות לאורך השנים':['🎓 Election quiz through the years','🎓 مسابقة الانتخابات عبر السنين','🎓 Викторина о выборах','🎓 የምርጫ ጥያቄዎች በዓመታት','🎓 Quiz des élections','🎓 וואַלן־קוויז דורך די יאָרן'],
 'איך נכנסים לפוליטיקה?':['How do you get into politics?','كيف تدخل عالم السياسة؟','Как попасть в политику?','ወደ ፖለቲካ እንዴት ይገባል?','Comment entrer en politique ?','ווי קומט מען אַרײַן אין פּאָליטיק?'],
@@ -1976,6 +1976,7 @@ const _bqN=buildQs;buildQs=function(){const out=_bqN();if(!G||!G.hist)return out
  const ins=ns.map((e,i)=>[e[0]+': '+e[1],e[2],e[3],fac[(i+3)%fac.length]]);const r=out.slice();ins.forEach((q,i)=>r.splice(2+i*4,1,q));return r.slice(0,RN)};
 const _tlN=termList;termList=function(){const out=_tlN();if(!G||!G.hist)return out;const ns=nsPick('term',1);if(!ns.length)return out;const r=out.slice();r.splice(5,1,ns[0]);return r.slice(0,6)};
 
+try{const _ltM=listTracks;listTracks=function(){_ltM();try{label()}catch(e){}};setTimeout(()=>{try{label()}catch(e){}},1500)}catch(e){}
 window.__kn={ageRetire:f=>ageRetire(f),setLang:l=>setLang(l),trivGen:n=>trivGen(n),buildQs:()=>buildQs(),termList:()=>termList(),fuPick:(a,b)=>fuPick(a,b),chRec:(a,b,c)=>chRec(a,b,c),gShares:()=>gShares(),myKey:()=>myKey(),vwSay:j=>vwSay(j),vwSt:()=>vwSt(),gPrim:()=>gPrim(),primDay:()=>primDay(),triviaAsk:()=>triviaAsk(),quizOpen:()=>quizOpen(),TRIV,tourOpen:()=>tourOpen(),gDeadlock:()=>gDeadlock(),gCoalition:()=>gCoalition(),coalTry:e=>coalTry(e),gVictory:f=>gVictory(f),gRoles:()=>gRoles(),gCabinet:()=>gCabinet(),evSplit:l=>evSplit(l),MU,label:()=>label(),get G(){return G},gRender:()=>gRender()};
 }
 </script>
