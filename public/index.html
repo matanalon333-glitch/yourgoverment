@@ -1097,24 +1097,29 @@ function listTracks(){const l=$('#mlist'),y=curYear();$('#mclear').hidden=!TR.le
  if(!TR.length){l.innerHTML='<li class="mute">עוד לא נוספו שירים.</li>';return}
  l.innerHTML=TR.map((x,i)=>`<li class="${hasY(x,y)?'cur':''}"><div class="tr1"><button class="small mplay" data-p="${i}" aria-label="${i===tri&&!AU.paused?'עצירת השיר':'ניגון השיר'}">${i===tri&&!AU.paused?'⏸':'▶'}</button><span class="nm" title="${esc(x.name)}">${esc(x.name.replace(/\.[a-z0-9]+$/i,''))}</span><button class="del small" data-d="${i}" aria-label="מחיקת השיר">✕</button></div>
   <div class="yrs">${yrs(x).slice().sort((a,b)=>a-b).map(v=>`<span class="ychip${v===y?' on':''}">${v}<button data-t="${i}" data-y="${v}" aria-label="הסרת השנה ${v}">×</button></span>`).join('')||'<span class="mute">בלי שנה</span>'}<select data-i="${i}" aria-label="הוספת שנה לשיר">${yearOpts(yrs(x))}</select></div></li>`).join('');
- const save=async t=>{t.y=yrs(t)[0]||null;if(IDB.db)await IDB.put(t);MU.yr=null;route()};
+ const save=async t=>{t.y=yrs(t)[0]||null;if(IDB.db&&!t.bi)await IDB.put(t);MU.yr=null;route()};
  l.querySelectorAll('select').forEach(sel=>sel.onchange=()=>{if(!sel.value)return;const t=TR[+sel.dataset.i];yrs(t).push(+sel.value);save(t)});
  l.querySelectorAll('[data-t]').forEach(bt=>bt.onclick=e=>{e.stopPropagation();const t=TR[+bt.dataset.t];t.ys=yrs(t).filter(v=>v!==+bt.dataset.y);save(t)});
  l.querySelectorAll('[data-p]').forEach(bt=>bt.onclick=e=>{e.stopPropagation();const i=+bt.dataset.p;if(i===tri&&!AU.paused){AU.pause();MU.man=false}else{MU.man=true;playTrack(i)}label();listTracks()});
- l.querySelectorAll('[data-d]').forEach(bt=>bt.onclick=async e=>{e.stopPropagation();const t=TR[+bt.dataset.d];TR.splice(+bt.dataset.d,1);if(IDB.db)await IDB.del(t.name);AU.pause();tri=-1;MU.yr=null;route()})}
+ l.querySelectorAll('[data-d]').forEach(bt=>bt.onclick=async e=>{e.stopPropagation();const t=TR[+bt.dataset.d];TR.splice(+bt.dataset.d,1);if(IDB.db&&!t.bi)await IDB.del(t.name);AU.pause();tri=-1;MU.yr=null;route()})}
 const yearList=()=>{const y=curYear();return TR.map((x,i)=>hasY(x,y)?i:-1).filter(i=>i>=0)};
-function playTrack(i){tri=i;try{if(AU.src)URL.revokeObjectURL(AU.src)}catch(e){}AU.src=URL.createObjectURL(TR[tri].blob);AU.volume=VOLV();AU.play().catch(()=>{});label();listTracks()}
+function playTrack(i){tri=i;try{if(AU.src&&AU.src.startsWith('blob:'))URL.revokeObjectURL(AU.src)}catch(e){}AU.src=TR[tri].url?new URL(TR[tri].url,location.href).href:URL.createObjectURL(TR[tri].blob);AU.volume=VOLV();AU.play().catch(()=>{});label();listTracks()}
 AU.onended=()=>{MU.man=false;const L=yearList();if(!L.length||!MU.on){tri=-1;label();listTracks();return}const k=L.indexOf(tri);playTrack(L[(k+1)%L.length])};
 function label(){$('#mus').setAttribute('aria-pressed',!!MU.on);$('#musl').textContent=!TR.length?'מוזיקה: אין שירים':MU.on?'מוזיקה: פעיל':'מוזיקה: כבוי';$('#mus').title=TR.length?'':'במשחק הזה עדיין אין שירים'}
 function route(){if(MU.man&&!AU.paused){label();listTracks();return}if(MU.on&&!TR.length){MU.on=false;$('#mus').setAttribute('aria-pressed',false)}
  MU.yr=curYear();const L=yearList();if(MU.on&&L.length){if(AU.paused||!L.includes(tri))playTrack(L[0])}else{AU.pause();tri=-1}label();listTracks()}
-function muSet(on){MU.on=on;$('#mus').setAttribute('aria-pressed',on);ls.set('knesset-music',on?'1':'0');route()}
+function muSet(on){MU.on=on;$('#mus').setAttribute('aria-pressed',on);ls.set('knesset-music',on?'1':'0');route();
+ /* בטלפון: פותחים את נגן השמע בלחיצה עצמה, כדי שיוכל לנגן גם כשהשנה מתחלפת */
+ if(on&&AU.paused&&!MU.unl){try{const b=TR.find(x=>x.url);if(b){AU.src=new URL(b.url,location.href).href;AU.muted=true;const p=AU.play();const r=()=>{AU.pause();AU.muted=false;MU.unl=1;if(MU.on)route()};p&&p.then?p.then(r,()=>{AU.muted=false}):r()}}catch(e){AU.muted=false}}}
 function musKnesset(){if(curYear()!==MU.yr)route();else label()}
 $('#mus').onclick=()=>muSet(!MU.on);
 $('#mfile').onchange=async e=>{const fs=[...e.target.files].filter(f=>/^audio\//.test(f.type)||/\.(mp3|wav|ogg|m4a|aac|webm)$/i.test(f.name));for(const f of fs){const ex=TR.find(x=>x.name===f.name),y0=fileYear(f.name)||curYear(),o={name:f.name,blob:f,ys:ex?[...new Set(yrs(ex).concat(y0?[y0]:[]))]:(y0?[y0]:[])};o.y=o.ys[0]||null;const k=TR.findIndex(x=>x.name===f.name);k>=0?TR[k]=o:TR.push(o);if(IDB.db)await IDB.put(o)}
  TR.sort((a,b)=>a.name.localeCompare(b.name,'he'));e.target.value='';if(fs.length){tri=-1;document.querySelector('.mpanel').open=true;if(!MU.on)muSet(true);else route()}};
-$('#mclear').onclick=async()=>{TR.length=0;tri=-1;AU.pause();if(IDB.db)await IDB.clear();route()};
+$('#mclear').onclick=async()=>{TR.splice(0,TR.length,...TR.filter(x=>x.bi));tri=-1;AU.pause();if(IDB.db)await IDB.clear();route()};
 document.addEventListener('click',e=>{const d=document.querySelector('.mpanel');if(d.open&&!d.contains(e.target)&&!e.target.closest('#mus'))d.open=false});
+/* שירים מובנים: קבצים שנמצאים באתר עצמו, לכל השחקנים */
+const BUILTIN=[{name:'ישראל מחכה לרבין',url:'music/rabin-1992.mp3',ys:[1992],bi:1},{name:'המנון הליכוד',url:'music/likud.mp3',ys:[1977,1996,2003,2009,2013,2015,2022],bi:1}];
+BUILTIN.forEach(o=>TR.push(o));
 IDB.open().then(ok=>ok&&IDB.all()).then(a=>{if(a&&a.length){a.forEach(o=>{if(!o.ys)o.ys=[o.y||fileYear(o.name)||curYear()].filter(Boolean);TR.push(o)});TR.sort((x,y)=>x.name.localeCompare(y.name,'he'))}listTracks();if(MU.on)route()});
 const wantMusic=ls.get('knesset-music','1')!=='0';
 document.addEventListener('click',function first(e){document.removeEventListener('click',first,true);if(wantMusic&&!MU.on&&TR.length&&!e.target.closest('#mus,.mpanel'))muSet(true)},true);
