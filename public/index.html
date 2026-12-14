@@ -1108,7 +1108,10 @@ function playTrack(i){tri=i;try{if(AU.src&&AU.src.startsWith('blob:'))URL.revoke
 AU.onended=()=>{MU.man=false;const L=yearList();if(!L.length||!MU.on){tri=-1;label();listTracks();return}const k=L.indexOf(tri);playTrack(L[(k+1)%L.length])};
 function label(){$('#mus').setAttribute('aria-pressed',!!MU.on);$('#musl').textContent=!TR.length?'מוזיקה: אין שירים':MU.on?'מוזיקה: פעיל':'מוזיקה: כבוי';$('#mus').title=TR.length?'':'במשחק הזה עדיין אין שירים'}
 function route(){if(MU.man&&!AU.paused){label();listTracks();return}if(MU.on&&!TR.length){MU.on=false;$('#mus').setAttribute('aria-pressed',false)}
- MU.yr=curYear();const L=yearList();if(MU.on&&L.length){if(AU.paused||!L.includes(tri))playTrack(L[0])}else{AU.pause();tri=-1}label();listTracks()}
+ const ny=curYear(),chg=MU.yr!==ny;MU.yr=ny;const L=yearList();
+ /* שנה עם סדר קבוע (1984: פרס ואז הליכוד) תמיד מתחילה מהשיר הראשון שלה */
+ const lead=L.length&&TR[L[0]].o&&TR[L[0]].o[ny]===0;
+ if(MU.on&&L.length){if(AU.paused||!L.includes(tri)||(chg&&lead&&tri!==L[0]))playTrack(L[0])}else{AU.pause();tri=-1}label();listTracks()}
 function muSet(on){MU.on=on;$('#mus').setAttribute('aria-pressed',on);ls.set('knesset-music',on?'1':'0');route();
  /* בטלפון: פותחים את נגן השמע בלחיצה עצמה, כדי שיוכל לנגן גם כשהשנה מתחלפת */
  if(on&&AU.paused&&!MU.unl){try{const b=TR.find(x=>x.url);if(b){AU.src=new URL(b.url,location.href).href;AU.muted=true;const p=AU.play();const r=()=>{AU.pause();AU.muted=false;MU.unl=1;if(MU.on)route()};p&&p.then?p.then(r,()=>{AU.muted=false}):r()}}catch(e){AU.muted=false}}}
