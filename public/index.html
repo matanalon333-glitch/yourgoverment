@@ -1102,7 +1102,8 @@ function listTracks(){const l=$('#mlist'),y=curYear();$('#mclear').hidden=!TR.le
  l.querySelectorAll('[data-t]').forEach(bt=>bt.onclick=e=>{e.stopPropagation();const t=TR[+bt.dataset.t];t.ys=yrs(t).filter(v=>v!==+bt.dataset.y);save(t)});
  l.querySelectorAll('[data-p]').forEach(bt=>bt.onclick=e=>{e.stopPropagation();const i=+bt.dataset.p;if(i===tri&&!AU.paused){AU.pause();MU.man=false}else{MU.man=true;playTrack(i)}label();listTracks()});
  l.querySelectorAll('[data-d]').forEach(bt=>bt.onclick=async e=>{e.stopPropagation();const t=TR[+bt.dataset.d];TR.splice(+bt.dataset.d,1);if(IDB.db&&!t.bi)await IDB.del(t.name);AU.pause();tri=-1;MU.yr=null;route()})}
-const yearList=()=>{const y=curYear();return TR.map((x,i)=>hasY(x,y)?i:-1).filter(i=>i>=0)};
+/* o: סדר הניגון בשנה מסוימת (למשל 1984: פרס ואחריו הליכוד) */
+const yearList=()=>{const y=curYear(),od=i=>{const o=TR[i].o;return o&&o[y]!=null?o[y]:99};return TR.map((x,i)=>hasY(x,y)?i:-1).filter(i=>i>=0).sort((a,b)=>od(a)-od(b))};
 function playTrack(i){tri=i;try{if(AU.src&&AU.src.startsWith('blob:'))URL.revokeObjectURL(AU.src)}catch(e){}AU.src=TR[tri].url?new URL(TR[tri].url,location.href).href:URL.createObjectURL(TR[tri].blob);AU.volume=VOLV();AU.play().catch(()=>{});label();listTracks()}
 AU.onended=()=>{MU.man=false;const L=yearList();if(!L.length||!MU.on){tri=-1;label();listTracks();return}const k=L.indexOf(tri);playTrack(L[(k+1)%L.length])};
 function label(){$('#mus').setAttribute('aria-pressed',!!MU.on);$('#musl').textContent=!TR.length?'מוזיקה: אין שירים':MU.on?'מוזיקה: פעיל':'מוזיקה: כבוי';$('#mus').title=TR.length?'':'במשחק הזה עדיין אין שירים'}
@@ -1118,7 +1119,7 @@ $('#mfile').onchange=async e=>{const fs=[...e.target.files].filter(f=>/^audio\//
 $('#mclear').onclick=async()=>{TR.splice(0,TR.length,...TR.filter(x=>x.bi));tri=-1;AU.pause();if(IDB.db)await IDB.clear();route()};
 document.addEventListener('click',e=>{const d=document.querySelector('.mpanel');if(d.open&&!d.contains(e.target)&&!e.target.closest('#mus'))d.open=false});
 /* שירים מובנים: קבצים שנמצאים באתר עצמו, לכל השחקנים */
-const BUILTIN=[{name:'ישראל מחכה לרבין',url:'music/rabin-1992.mp3',ys:[1992],bi:1},{name:'המנון הליכוד',url:'music/likud.mp3',ys:[1977,1981,1996,2003,2009,2013,2015,2022],bi:1},{name:'פרס',url:'music/peres-1984.mp3',ys:[1984],bi:1},{name:'ישר עם איזנקוט',url:'music/yashar-eisenkot.mp3',ys:[2026],bi:1},{name:'בן גוריון',url:'music/ben-gurion.mp3',ys:[1949,1951,1955,1959,1961],bi:1},{name:'התקווה',url:'music/hatikva.mp3',ys:[1965,1969,1973,1988,1999,2006,2019,2020,2021],bi:1}];
+const BUILTIN=[{name:'ישראל מחכה לרבין',url:'music/rabin-1992.mp3',ys:[1992],bi:1},{name:'המנון הליכוד',url:'music/likud.mp3',ys:[1977,1981,1984,1996,2003,2009,2013,2015,2022],o:{1984:1},bi:1},{name:'פרס',url:'music/peres-1984.mp3',ys:[1984],o:{1984:0},bi:1},{name:'ישר עם איזנקוט',url:'music/yashar-eisenkot.mp3',ys:[2026],bi:1},{name:'בן גוריון',url:'music/ben-gurion.mp3',ys:[1949,1951,1955,1959,1961],bi:1},{name:'התקווה',url:'music/hatikva.mp3',ys:[1965,1969,1973,1988,1999,2006,2019,2020,2021],bi:1}];
 BUILTIN.forEach(o=>TR.push(o));
 IDB.open().then(ok=>ok&&IDB.all()).then(a=>{if(a&&a.length){a.forEach(o=>{if(!o.ys)o.ys=[o.y||fileYear(o.name)||curYear()].filter(Boolean);TR.push(o)});TR.sort((x,y)=>x.name.localeCompare(y.name,'he'))}listTracks();if(MU.on)route()});
 const wantMusic=ls.get('knesset-music','1')!=='0';
