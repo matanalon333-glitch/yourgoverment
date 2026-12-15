@@ -1476,7 +1476,7 @@ function tTalk(pl,k,ist,rerender){const c=tCitizens(pl)[k],d=$('#tdlg'+k),t=T_TO
   if(live){G.rec[c.si]=clampv01((G.rec[c.si]||0)+dr);G.cred=Math.max(.2,Math.min(1,G.cred+dc));(G.talked=G.talked||[]).push(`${G.n}:${tPeriod()}:${pl.id}:${c.k}`);if(G.talked.length>200)G.talked=G.talked.slice(-200);ls.set('kn-game',G);try{stats()}catch(e){}}
   d.innerHTML=`<p class="tq"><b>${c.nm}:</b> ${ans}</p><p class="small ${dr>0?'good':dr<0?'warn':'mute'}" style="margin:0">${live?(dr>0?`התמיכה בקרב ${c.seg} עלתה מעט.`:dr<0?`זה לא עזר לכם בקרב ${c.seg}.`:'לא השתנה הרבה.'):'השיחה לא משנה דבר בשלב הזה של המשחק.'}</p>`})}
 /* עיתונות: עיתונים בדויים, כל אחד עם קו משלו */
-const PRESS=[{n:'הבוקר',d:'עיתון יומי מרכזי',pos:[0,0,.3],y0:1948},{n:'דבר הפועלים',d:'עיתון תנועת העבודה',pos:[-1,-.6,-1.6],y0:1948,y1:1996},{n:'החירות שלנו',d:'עיתון הימין',pos:[1.6,.4,.8],y0:1948},{n:'השעה',d:'עיתון דתי',pos:[.8,1.8,-.3],y0:1948},{n:'ערוץ 99',d:'חדשות בטלוויזיה',pos:[-.2,-.4,.2],y0:1968},{n:'אתר דקה',d:'חדשות ברשת',pos:[.3,-.6,.6],y0:2000}];
+const PRESS=[{n:'הבוקר',d:'עיתון יומי מרכזי',pos:[0,0,.3],y0:1948},{n:'דבר הפועלים',d:'עיתון תנועת העבודה',pos:[-1,-.6,-1.6],y0:1948,y1:1996},{n:'החירות שלנו',d:'עיתון הימין',pos:[1.6,.4,.8],y0:1948},{n:'השעה',d:'עיתון דתי',pos:[.8,1.8,-.3],y0:1948},{n:'קול המדינה',d:'רדיו ציבורי',pos:[-.4,-.2,-.6],y0:1948},{n:'רדיו הצבא',d:'רדיו',pos:[.6,.2,.4],y0:1950},{n:'ערוץ 99',d:'חדשות בטלוויזיה',pos:[-.2,-.4,.2],y0:1968},{n:'אתר דקה',d:'חדשות ברשת',pos:[.3,-.6,.6],y0:2000}];
 const txt=h=>h.replace(/<span class="step"[^>]*>[^<]*<\/span>/,'').replace(/<[^>]+>/g,'').trim();
 function tPress(){const mk=myKey(),N=(G.news||[]).map(txt).filter(x=>x.length>12&&!/^אתם|^מתחילים קמפיין|^שאלת הפתיחה|^קניתם|^פגישה בינלאומית/.test(x)),ist=issSnapshot(),era=eraKey(G.y),hot=ISS.filter(i=>i.e.includes(era)).map(i=>i.s[ist[i.k]][0]);
  const outs=PRESS.filter(o=>G.y>=o.y0&&!(o.y1&&G.y>o.y1)),pool=[];for(let i=0;i<Math.max(N.length,hot.length);i++){if(N[i])pool.push(N[i]);if(hot[(i+G.n)%hot.length])pool.push(hot[(i+G.n)%hot.length])}const H=[...new Set(pool)];
@@ -1776,10 +1776,12 @@ function prLast(){if(G.phase==='term'){for(let k=Math.min((G.tlist||[]).length,G
  const s=(G.said||[]).slice(-1)[0];return s?{ax:s[0],v:s[1],t:s[2],o:s[3]}:null}
 function pressHTML(){if(!G)return'';const L=prLast();if(!L)return'';const mk=myKey(),r=prRand(prHash(L.t+L.o+G.n)),pick=a=>a[Math.floor(r()*a.length)];
  const outs=PRESS.filter(o=>G.y>=o.y0&&!(o.y1&&G.y>o.y1)).map(o=>({o,d:o.pos[L.ax]-L.v})).sort((a,b)=>Math.abs(a.d)-Math.abs(b.d)),use=[outs[0],outs[outs.length-1],outs[Math.floor(outs.length/2)]].filter((x,i,a)=>x&&a.indexOf(x)===i).slice(0,3);
- const arts=use.map(({o,d})=>{const st=Math.abs(d)<.8?1:Math.abs(d)<1.8?0:-1,pr=PR_PRAISE[L.ax][L.v>0?1:0],cr=PR_CRIT[L.ax][d>0?0:1];
-  const head=st>0?pick([`${L.t}: ${mk} בחרה נכון`,`החלטה אמיצה של ${mk} ב${L.t}`,`${mk} על ${L.t}: "${L.o}", ובצדק`,`${mk} מכה בול ב${L.t}`,`סוף סוף הכרעה: ${L.t}`,`${L.t}: הצעד ש${mk} לא פחדה לעשות`,`שבחים מכל עבר ל${mk} על ${L.t}`,`${mk} מוכיחה מנהיגות ב${L.t}`,`ככה מנהיגים: ${mk} ו${L.t}`]):st<0?pick([`${L.t}: הטעות של ${mk}`,`"${L.o}"? ${mk} מהמרת על העתיד שלנו`,`${mk} נכשלת במבחן ${L.t}`,`${L.t}: ${mk} משחקת באש`,`סערה סביב ${mk}: "${L.o}"`,`המחיר של "${L.o}" ייפול על כולנו`,`${mk} מאבדת את הצפון ב${L.t}`,`מי ישלם על ${L.t}?`,`אזעקה: ${mk} ו${L.t}`]):pick([`${L.t}: ${mk} בחרה "${L.o}". זה יספיק?`,`בין הכרזה למעשה: ${mk} ו${L.t}`,`${L.t}: ההחלטה של ${mk} תחת זכוכית מגדלת`,`ניתוח: מה עומד מאחורי "${L.o}"`,`${mk} הכריעה. עכשיו מתחיל המבחן`,`שאלות פתוחות אחרי ${L.t}`,`חצי כוס מלאה: ${mk} ו${L.t}`]);
-  const body=st>0?pick([`במערכת מברכים: ${pr}.`,`הפרשן הבכיר שלנו: ${pr}, ולא מובן מאליו.`,`גורמים בכירים מעריכים שזה ${pr}.`,`מאמר המערכת: ${pr}. הלוואי שיותר פוליטיקאים יעזו.`]):st<0?pick([`העורכים מזהירים: ${cr}.`,`מאמר המערכת: ${cr}, ועוד נשלם על זה.`,`מומחים שדיברנו איתם: ${cr}.`,`בשורה התחתונה, ${cr}. קשה לראות איך זה נגמר טוב.`]):pick([`הפרשנים חלוקים. יש מי שרואה בזה ${pr}, ויש מי שחושש מ${cr}.`,`בצד אחד, ${pr}. בצד השני, ${cr}. ההכרעה תגיע בקלפי.`,`במערכת אין הסכמה: חלק רואים ${pr}, אחרים ${cr}.`]);
-  return`<div class="tnews"><div class="small"><b>${esc(o.n)}</b> <span class="mute">· ${esc(o.d)}</span> <span class="${st>0?'good':st<0?'warn':'mute'}">${st>0?'אוהד':st<0?'ביקורתי':'מאוזן'}</span></div><div class="thd">${esc(head)}</div><p class="small" style="margin:2px 0 0">${body}</p></div>`}).join('');
+ const supO=outs[0],criO=outs.length>1?outs[outs.length-1]:null,pr=PR_PRAISE[L.ax][L.v>0?1:0],cr=PR_CRIT[L.ax][L.v<0?0:1];
+ const piece=(o,st)=>{const nm=pick(st>0?PUN_M:PUN_F),kind=/רדיו/.test(o.d)?'פרשנות ברדיו':/טלוויזיה/.test(o.d)?'פרשנות בטלוויזיה':/רשת/.test(o.d)?'טור ברשת':'מאמר דעה';
+  const head=st>0?pick([`"${L.o}": ${pr}`,`${L.t}: זו ההחלטה הנכונה`,`על ${L.t}, ${mk} צודקת`]):pick([`"${L.o}": ${cr}`,`${L.t}: זו טעות`,`על ${L.t}, ${mk} טועה`]);
+  const q=st>0?pick([`זה ${pr}, ומי שלא רואה את זה לא מבין את המציאות.`,`סוף סוף החלטה עם עמוד שדרה. ${pr}.`,`אני תומך בזה בלב שלם: ${pr}.`]):pick([`זה ${cr}, ועוד נשלם על זה ביוקר.`,`אני אומרת את זה בבירור: ${cr}.`,`אסור היה להחליט ככה. ${cr}.`]);
+  return`<div class="tnews"><div class="small"><b>${esc(o.n)}</b> <span class="mute">· ${esc(kind)}</span> <span class="${st>0?'good':'warn'}">${st>0?'בעד':'נגד'}</span></div><div class="thd">${esc(head)}</div><p class="small" style="margin:2px 0 0"><b>${esc(nm)}:</b> "${esc(q)}"</p></div>`};
+ const arts=piece(supO.o,1)+(criO?piece(criO.o,-1):'');
  const pp=segPop(G.y),segs=SEG3.map((s,i)=>[s,i]).filter(([s,i])=>pp[i]>0),cities=['ירושלים','תל אביב','חיפה','באר שבע','נתניה','אשדוד','טבריה','קריית שמונה','דימונה','אילת','פתח תקווה','רמת גן','נצרת','בני ברק','אשקלון'];
  const kind=G.y<1995?'מכתבים למערכת':G.y<2006?'טוקבקים':'תגובות ברשת',cm=[];
  for(let k=0;k<6&&cm.length<4;k++){const[s,i]=segs[Math.floor(r()*segs.length)],dd=s[2][L.ax]-L.v,st=Math.abs(dd)<1?'sup':Math.abs(dd)<2?'mid':'opp',f=r()<.5;
@@ -2003,30 +2005,35 @@ const _tlN=termList;termList=function(){const out=_tlN();if(!G||!G.hist)return o
 
 try{const _ltM=listTracks;listTracks=function(){_ltM();try{label()}catch(e){}};setTimeout(()=>{try{label()}catch(e){}},1500)}catch(e){}
 /* ================= הישגים ותגים ================= */
-const ACH=[['start','צעד ראשון','התחלתם משחק ראשון','🎬'],['pass','מעל הקו','עברתם את אחוז החסימה','✅'],['s10','דו־ספרתי','10 מנדטים ומעלה','🔟'],['s20','מפלגת שלטון','20 מנדטים ומעלה','🏛'],['big','הכי גדולה','המפלגה הגדולה בכנסת','👑'],
- ['coal','בפנים','חלק מקואליציה','🤝'],['minister','כבוד השר','קיבלתם תיק בממשלה','💼'],['senior','תיק בכיר','ביטחון, אוצר, חוץ או משפטים','🎖'],['pm','ראש הממשלה','הגעתם לבית ראש הממשלה','⭐'],['oppl','ראש האופוזיציה','הובלתם את האופוזיציה','📣'],
- ['full','קדנציה מלאה','הממשלה שלכם שרדה עד הסוף','🧱'],['fell','נפילה','הממשלה נפלה תחתיכם','💥'],['goal','חלום שהתגשם','הגשמתם מטרה','🏆'],['cyc3','שורדים','שלוש מערכות בחירות במשחק אחד','🔁'],['prim','מקום ריאלי','נבחרתם למקום ריאלי בפריימריז','🗳'],
- ['oust','לקח','הודחתם. קורה לטובים ביותר','🌧'],['pm50','דור המייסדים','ראש ממשלה לפני 1960','📜'],['pm70','שנות המהפך','ראש ממשלה בשנות ה-70 או ה-80','📻'],['pm90','עידן ההסכמים','ראש ממשלה בשנות ה-90','📡'],['pm10','עידן הרשתות','ראש ממשלה מ-2009 והלאה','📱'],
- ['crisis3','מנהלי משברים','עברתם שלושה משברים בקדנציה אחת','🧯'],['rival5','חסינים','הדפתם חמש התקפות של יריבים','🛡'],['daily','אתגר יומי','השלמתם אתגר יומי','📅'],['streak3','שלושה ברצף','אתגר יומי שלושה ימים ברצף','🔥'],['streak7','שבוע שלם','אתגר יומי שבעה ימים ברצף','🌟'],['all','כל ההיסטוריה','פתחתם את כל השנים','🗝']];
-const achGot=()=>ls.get('kn-ach',{})||{};
-function achGive(id){const g=achGot();if(g[id])return;const a=ACH.find(x=>x[0]===id);if(!a)return;g[id]=new Date().toISOString().slice(0,10);ls.set('kn-ach',g);try{if(G){(G.achs=G.achs||[]).includes(id)||G.achs.push(id)}}catch(e){}
- const t=document.createElement('div');t.className='achtoast';t.setAttribute('role','status');t.innerHTML=`<span>${a[3]}</span><div><small>הישג חדש</small><b>${a[1]}</b></div>`;document.body.appendChild(t);setTimeout(()=>t.remove(),3600);achLab();try{lkCheck()}catch(e){}}
-function achLab(){const b=$('#achb');if(b)b.querySelector('span').textContent=`הישגים ${Object.keys(achGot()).length}/${ACH.length}`}
-function achOpen(){const g=achGot();gModal(`<h2 style="margin:0">הישגים</h2><p class="mute" style="margin:4px 0">פתחתם ${Object.keys(g).length} מתוך ${ACH.length}. הישגים נשמרים בין משחקים ופותחים שנים חדשות.</p>
+const ACH=[['start','צעד ראשון','התחלתם משחק בכנסת הזו','🎬'],['own','מייסדים','הקמתם מפלגה','🏗'],['join','מצטרפים','הצטרפתם למפלגה קיימת','🤝'],['prim','מקום ריאלי','נבחרתם למקום ריאלי בפריימריז','🗳'],
+ ['pass','מעל הקו','עברתם את אחוז החסימה','✅'],['s5','חמישה','5 מנדטים ומעלה','5️⃣'],['s10','דו־ספרתי','10 מנדטים ומעלה','🔟'],['s15','כוח בינוני','15 מנדטים ומעלה','📈'],['s20','מפלגת שלטון','20 מנדטים ומעלה','🏛'],['big','הכי גדולה','המפלגה הגדולה בכנסת','👑'],
+ ['broad','רחבה','25% ומעלה בחמישה קהלים בבחירות','🌈'],['coal','בפנים','חלק מקואליציה','🧩'],['minister','כבוד השר','קיבלתם תיק בממשלה','💼'],['senior','תיק בכיר','ביטחון, אוצר, חוץ או משפטים','🎖'],['pm','ראש הממשלה','הגעתם לבית ראש הממשלה','⭐'],
+ ['oppl','ראש האופוזיציה','הובלתם את האופוזיציה','📣'],['full','קדנציה מלאה','הממשלה שלכם שרדה עד הסוף','🧱'],['fell','נפילה','הממשלה נפלה תחתיכם','💥'],['laws3','מצע מתממש','שלוש החלטות ברוח המצע בקדנציה אחת','📜'],['goal','חלום שהתגשם','הגשמתם מטרה','🏆'],
+ ['cyc2','סיבוב שני','שתי מערכות בחירות במשחק אחד','🔂'],['cyc3','שורדים','שלוש מערכות בחירות במשחק אחד','🔁'],['crisis1','מנהלי משברים','עברתם משבר בקדנציה','🧯'],['crisis3','חסיני משברים','שלושה משברים בקדנציה אחת','🚒'],['rival1','מתגוננים','הדפתם התקפה של יריבים','🛡'],
+ ['rival3','חסינים','הדפתם שלוש התקפות במשחק אחד','🏰'],['trust80','אמינים','אמון הציבור הגיע ל-80%','💎'],['noflip','עקביים','נכנסתם לממשלה בלי לשנות עמדה','🧭'],['clean','קמפיין נקי','נכנסתם לממשלה בלי קמפיין שלילי','🕊'],['speech','מעל הדוכן','נאמתם במליאה','🎤']];
+const ACH_N=ACH.length;
+/* ההישגים נספרים לכל כנסת לחוד: הכנסת שבה התחלתם את המשחק */
+const achAll=()=>ls.get('kn-ach2',{})||{};
+const achK=()=>(G&&G.k0)||(cur&&cur.n)||1;
+const achGot=(n)=>achAll()[n==null?achK():n]||{};
+const achCnt=n=>Object.keys(achGot(n)).filter(id=>ACH.some(a=>a[0]===id)).length;
+function achGive(id){const a=ACH.find(x=>x[0]===id);if(!a)return;const n=achK(),all=achAll(),g=all[n]=all[n]||{};if(g[id])return;g[id]=new Date().toISOString().slice(0,10);ls.set('kn-ach2',all);try{if(G){(G.achs=G.achs||[]).includes(id)||G.achs.push(id)}}catch(e){}
+ const c=achCnt(n),t=document.createElement('div');t.className='achtoast';t.setAttribute('role','status');t.innerHTML=`<span>${a[3]}</span><div><small>הישג חדש · ${c}/${ACH_N} בכנסת ה-${n}</small><b>${a[1]}</b></div>`;document.body.appendChild(t);setTimeout(()=>t.remove(),3600);achLab();
+ if(c===ACH_N){const nx=K.find(k=>k.n===n+1);if(nx)setTimeout(()=>{gModal(`<h2>נפתחה מערכת בחירות חדשה!</h2><p>השגתם את כל ${ACH_N} ההישגים בכנסת ה-${n}. עכשיו אפשר לשחק את הבחירות לכנסת ה-${nx.n} (${nx.y}).</p><div class="row" style="justify-content:flex-end"><button class="pri" id="mx">מעולה</button></div>`);$('#mx').onclick=gClose},900)}try{lkPaint()}catch(e){}}
+function achLab(){const b=$('#achb');if(b){const n=achK();b.querySelector('span').textContent=`הישגים ${achCnt(n)}/${ACH_N}`}}
+function achOpen(){const n=achK(),g=achGot(n),k=K.find(x=>x.n===n)||{y:''},nx=K.find(x=>x.n===n+1);gModal(`<h2 style="margin:0">הישגים · הכנסת ה-${n} (${k.y})</h2><p class="mute" style="margin:4px 0">השגתם ${achCnt(n)} מתוך ${ACH_N}.${nx?` השגת כל ההישגים בכנסת הזו פותחת את הבחירות לכנסת ה-${nx.n} (${nx.y}).`:''} ההישגים נספרים לפי הכנסת שבה התחלתם את המשחק.</p>
  <div class="achgrid">${ACH.map(a=>`<div class="ach${g[a[0]]?' on':''}"><span aria-hidden="true">${g[a[0]]?a[3]:'🔒'}</span><b>${a[1]}</b><small>${a[2]}</small></div>`).join('')}</div><div class="row" style="justify-content:flex-end;margin-top:10px"><button class="pri" id="mx">סגירה</button></div>`);$('#mx').onclick=gClose}
-/* ================= שנים נעולות ================= */
-const LK=[[[1],null,''],[[2,3,4,5],'pass','עברו את אחוז החסימה פעם אחת'],[[6,7,8,9],'coal','היו חלק מקואליציה'],[[10,11,12,13],'minister','קבלו תיק בממשלה'],[[14,15,16,17,18],'goal','הגשימו מטרה'],[[19,20,21,22,23,24,25,26],'n8','פתחו 8 הישגים']];
+/* ================= שנים נעולות: מתחילים ב-1949, וכל 30 הישגים פותחים את הבחירות הבאות ================= */
 const LK0=()=>Math.max(0,K.findIndex(k=>k.n===1));
-const lkTier=n=>LK.find(t=>t[0].includes(n));
-function lkOpen(n){const t=lkTier(n);if(!t||!t[1])return true;const g=achGot();return t[1]==='n8'?Object.keys(g).length>=8:!!g[t[1]]}
-function lkPaint(){document.querySelectorAll('#years button').forEach((b,i)=>{const k=K[i];if(!k)return;const o=lkOpen(k.n);b.classList.toggle('lk',!o);b.title=o?'':'נעול: '+lkTier(k.n)[2];const s=b.querySelector('span');if(s)s.textContent=(o?'':'🔒 ')+'הכנסת ה-'+k.n})}
-function lkCheck(){lkPaint();if(K.every(k=>lkOpen(k.n)))achGive('all')}
-{const _ld=load;load=function(i){const k=K[i];if(k&&!lkOpen(k.n)){const t=lkTier(k.n);gModal(`<h2>${k.y} עדיין נעולה</h2><p>כדי לפתוח את הכנסת ה-${k.n} ואת השנים שלידה: <b>${t[2]}</b>.</p><p class="mute">מתחילים ב-1949, וכל הצלחה במשחק פותחת את התקופה הבאה.</p><div class="row" style="justify-content:flex-end"><button class="pri" id="mx">הבנתי</button></div>`);$('#mx').onclick=gClose;if(cur&&lkOpen(cur.n))return;i=LK0()}return _ld(i)};
+function lkOpen(n){return n<=1||achCnt(n-1)>=ACH_N}
+function lkPaint(){document.querySelectorAll('#years button').forEach((b,i)=>{const k=K[i];if(!k)return;const o=lkOpen(k.n);b.classList.toggle('lk',!o);b.title=o?'':`נעולה: השיגו את כל ${ACH_N} ההישגים בכנסת ה-${k.n-1}`;const s=b.querySelector('span');if(s)s.textContent=(o?'':'🔒 ')+'הכנסת ה-'+k.n})}
+function lkCheck(){lkPaint()}
+{const _ld=load;load=function(i){const k=K[i];if(k&&!lkOpen(k.n)){const p=k.n-1;gModal(`<h2>${k.y} עדיין נעולה</h2><p>כדי לפתוח את הבחירות לכנסת ה-${k.n}, צריך להשיג את כל ${ACH_N} ההישגים בכנסת ה-${p}. השגתם עד עכשיו <b>${achCnt(p)}/${ACH_N}</b>.</p><p class="mute">מתחילים ב-1949, וכל פעם שמשיגים את כל ההישגים נפתחת מערכת הבחירות הבאה.</p><div class="row" style="justify-content:flex-end"><button class="pri" id="mx">הבנתי</button></div>`);$('#mx').onclick=gClose;if(cur&&lkOpen(cur.n))return;i=LK0()}const r=_ld(i);try{achLab()}catch(e){}return r};
  try{lkPaint();if(cur&&!lkOpen(cur.n)&&(!G||$('#game').hidden))_ld(LK0())}catch(e){}}
 /* ================= אתגר יומי ================= */
 const dToday=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const dPrev=s=>{const d=new Date(s+'T12:00:00');d.setDate(d.getDate()-1);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
-function dSpec(day){let h=2166136261;for(const c of 'daily'+day){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}h>>>=0;const ks=K.filter(k=>k.n>=7),k=ks[h%ks.length],goals=['seats','minister','senior','pm'],g=goals[(h>>>5)%goals.length],tw=[['קמפיין דל','תקציב הפתיחה קטן בחצי',m=>G.money*=.5],['הציבור חשדן','אמון הציבור מתחיל נמוך יותר',m=>G.cred-=.1],['יריבים רעבים','היריבים תוקפים בכל סבב',m=>G.dRiv=1],['רוח גבית','מתחילים עם תנופה, אבל המטרה קשה',m=>G.mom=1.15]][(h>>>9)%4];return{day,n:k.n,y:k.y,goal:g,tw}}
+function dSpec(day){let h=2166136261;for(const c of 'daily'+day){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}h>>>=0;const ks0=K.filter(k=>lkOpen(k.n)),ks=ks0.length?ks0:[K[LK0()]],k=ks[h%ks.length],goals=['seats','minister','senior','pm'],g=goals[(h>>>5)%goals.length],tw=[['קמפיין דל','תקציב הפתיחה קטן בחצי',m=>G.money*=.5],['הציבור חשדן','אמון הציבור מתחיל נמוך יותר',m=>G.cred-=.1],['יריבים רעבים','היריבים תוקפים בכל סבב',m=>G.dRiv=1],['רוח גבית','מתחילים עם תנופה, אבל המטרה קשה',m=>G.mom=1.15]][(h>>>9)%4];return{day,n:k.n,y:k.y,goal:g,tw}}
 const dSt=()=>ls.get('kn-daily',{best:{},streak:0,last:null})||{best:{},streak:0,last:null};
 let D_PEND=null;
 function dScore(){if(!G||!G.daily)return;const s=(G.result||{})[myKey()]||0,sc=s*3+(G.inGov?20:0)+(G.role==='pm'?40:0)+(G.won?60:0);const st=dSt();if(sc>(st.best[G.daily]||0)){st.best[G.daily]=sc;
@@ -2084,8 +2091,8 @@ function rvCard(){const th=G.threat;if(!th)return'';const t=RV_T.find(x=>x[0]===
  return`<div class="card rvc" style="border-inline-start:6px solid ${c}"><span class="step" style="background:#c0392b;color:#fff">היריבים תוקפים</span><h3 style="margin:6px 0">${esc(th.p)} ${t[1]}</h3><p class="small" style="margin:0 0 8px">${t[2]}, במיוחד בקרב ${seg}. אם לא תגיבו עד סוף הסבב, זה יפגע בכם.</p>
  <div class="opts"><button class="copt" data-rv="counter" ${G.ap<1?'disabled':''}><span><b>התקפת נגד</b><br><span class="small">פעולה אחת · סיכוי טוב להחליש אותם, וסיכון לספוג ביקורת</span></span></button><button class="copt" data-rv="clarify" ${G.money<6e4?'disabled':''}><span><b>הבהרה רגועה</b><br><span class="small">60K · מקטין את הנזק בחצי ומחזק אמינות</span></span></button><button class="copt" data-rv="ignore"><span><b>להתעלם</b><br><span class="small">בלי עלות עכשיו · הנזק המלא בסוף הסבב</span></span></button></div></div>`}
 function rvAns(a){const th=G.threat;if(!th)return;const p=G.parties.find(x=>x.n===th.p);
- if(a==='counter'){G.ap--;if(Math.random()<.6){if(p)p.m=Math.max(.65,p.m*.93);G.mom=Math.min(1.4,G.mom+.05);HI().rv++;if(HI().rv>=5)achGive('rival5');gLog(`<b>התקפת נגד מוצלחת:</b> ${esc(th.p)} נאלצת להתגונן.`)}else{rvHit(th,.6);G.cred=Math.max(.2,G.cred-.02);gLog(`<span class="warn">התקפת הנגד נגד ${esc(th.p)} נראתה מתלהמת.</span>`)}}
- else if(a==='clarify'){G.money-=6e4;rvHit(th,.5);G.cred=Math.min(1,G.cred+.015);HI().rv++;if(HI().rv>=5)achGive('rival5');gLog(`הבהרה רגועה מול ${esc(th.p)}. הנזק הוגבל.`)}
+ if(a==='counter'){G.ap--;if(Math.random()<.6){if(p)p.m=Math.max(.65,p.m*.93);G.mom=Math.min(1.4,G.mom+.05);HI().rv++;achGive('rival1');if(HI().rv>=3)achGive('rival3');gLog(`<b>התקפת נגד מוצלחת:</b> ${esc(th.p)} נאלצת להתגונן.`)}else{rvHit(th,.6);G.cred=Math.max(.2,G.cred-.02);gLog(`<span class="warn">התקפת הנגד נגד ${esc(th.p)} נראתה מתלהמת.</span>`)}}
+ else if(a==='clarify'){G.money-=6e4;rvHit(th,.5);G.cred=Math.min(1,G.cred+.015);HI().rv++;achGive('rival1');if(HI().rv>=3)achGive('rival3');gLog(`הבהרה רגועה מול ${esc(th.p)}. הנזק הוגבל.`)}
  else{rvHit(th,1);gLog(`<span class="warn">התעלמתם מ${esc(th.p)}, וההתקפה פגעה בכם.</span>`)}
  G.threat=null;ls.set('kn-game',G);gRender()}
 /* ================= איזון: פעולה שחוזרת על עצמה מאבדת מהאפקט ================= */
@@ -2116,7 +2123,7 @@ function crFire(){if(!G||G.phase!=='term')return;const key=G.n+':'+G.tr;if(G.crK
  const m=$('#ownm');m.onclick=null;
  m.querySelectorAll('[data-cr]').forEach(b=>b.onclick=()=>{const o=c[5][+b.dataset.cr],e=o[1];let extra='';if(e.stab&&G.inGov)G.stab=Math.min(100,G.stab+e.stab);if(e.cred)G.cred=Math.max(.2,Math.min(1,G.cred+e.cred));if(e.score)G.score=Math.max(0,(G.score||0)+e.score);
   if(e.ax){const[ax,v]=e.ax;G.pos[ax]=clampv(G.pos[ax]+(v-G.pos[ax])*.1)}if(e.risk&&G.inGov&&Math.random()<.4&&P){G.stab-=15;extra=` ${P} יוצאת מהקואליציה בטריקת דלת.`;G.coal=G.coal.filter(k=>k!==P)}
-  G.crT=(G.crT&&G.crTn===G.n?G.crT:0)+1;G.crTn=G.n;HI().cr++;G.tlog.unshift(`<b>משבר: ${esc(c[3])}.</b> ${esc(o[0])}.${esc(extra)}`);gClose();ls.set('kn-game',G);gTerm()})}
+  G.crT=(G.crT&&G.crTn===G.n?G.crT:0)+1;G.crTn=G.n;HI().cr++;achGive('crisis1');if(G.crT>=3)achGive('crisis3');G.tlog.unshift(`<b>משבר: ${esc(c[3])}.</b> ${esc(o[0])}.${esc(extra)}`);gClose();ls.set('kn-game',G);gTerm()})}
 {const _gtm=gTerm;gTerm=function(){_gtm.apply(this,arguments);try{if(G&&G.phase==='term'&&!G.tdone)setTimeout(crFire,350)}catch(e){}}}
 /* הצגת כרטיס היריבים וסימון עייפות על הפעולות */
 {const _gr=gRender;gRender=function(){_gr.apply(this,arguments);try{if(!G||G.phase!=='camp'||$('#game').hidden)return;const col=$('#game .gcol');if(G.threat&&col&&!$('#game .rvc')){col.insertAdjacentHTML('afterbegin',rvCard());$('#game').querySelectorAll('[data-rv]').forEach(b=>b.onclick=()=>rvAns(b.dataset.rv))}
@@ -2238,21 +2245,21 @@ function clScene(c){const pc=(()=>{try{return gInfo(myKey()).c}catch(e){return'#
 function clAct(c,pc,me,sky){const a=c.act,i=c.info||{},s=c.seed||'',meF=clFig('me:'+(G&&G.name||''),{cls:'f0',tie:pc});
  const streetBg=`<div class="clstreet">${sky}<div class="clroad"></div></div>`;
  switch(a){
- case'bill':return `<div class="clsc">${streetBg}<div class="clbill" style="--pc:${pc}"><small>${esc(myKey())}</small><b>${esc(i.slogan||'')}</b></div><div class="clcar"></div><div class="clcar c2"></div><div class="cltag">${esc(i.reg||'')}</div></div>`;
- case'video':return `<div class="clsc cltvroom"><div class="cltv"><div class="cltvin t${i.t|0}" style="--pc:${pc}">${i.t===3?`<div class="clriv">${clFig(s+'riv',{st:'#555'})}<b>✕</b></div>`:i.t===1?`<div class="clbars"><i></i><i></i><i></i><i></i></div>`:`<div class="clme">${meF}</div>`}${i.t===0?`<div class="clkids">${clFig(s+'k1',{cls:'sm'})}${clFig(s+'k2',{cls:'sm',f:true})}</div>`:''}<div class="cltvt">${esc(myKey())}</div></div></div><div class="clsofa"></div></div>`;
+ case'bill':return `<div class="clsc">${streetBg}<div class="clpass p1">${clFig(s+'pa',{cls:'f0'})}</div><div class="clpass p2">${clFig(s+'pb',{cls:'f1',f:true})}</div><div class="clbill" style="--pc:${pc}"><small>${esc(myKey())}</small><b>${esc(i.slogan||'')}</b></div><div class="clcar"></div><div class="clcar c2"></div><div class="cltag">${esc(i.reg||'')}</div></div>`;
+ case'video':if(G&&G.y<1968)return clScene({...c,fmt:'radio'});return `<div class="clsc cltvroom"><div class="cltv"><div class="cltvin t${i.t|0}" style="--pc:${pc}">${i.t===3?`<div class="clriv">${clFig(s+'riv',{st:'#555'})}<b>✕</b></div>`:i.t===1?`<div class="clbars"><i></i><i></i><i></i><i></i></div>`:`<div class="clme">${meF}</div>`}${i.t===0?`<div class="clkids">${clFig(s+'k1',{cls:'sm'})}${clFig(s+'k2',{cls:'sm',f:true})}</div>`:''}<div class="cltvt">${esc(myKey())}</div></div></div><div class="clsofa"></div></div>`;
  case'paper':return `<div class="clsc clpaper"><div class="clnp"><div class="clmast">הבוקר</div><div class="clad" style="--pc:${pc}"><b>${esc(myKey())}</b><span>${esc(i.seg||'')}</span></div><div class="clcols"><i></i><i></i><i></i></div></div></div>`;
  case'truck':return `<div class="clsc">${streetBg}<div class="cltruck" style="--pc:${pc}"><div class="cltrbody">${esc(myKey())}</div><div class="cltrcab"></div><div class="clhorn"></div><div class="clsound"><i></i><i></i><i></i></div></div></div>`;
- case'whatsapp':return `<div class="clsc clfeed"><div class="clphone chat"><div class="clchh">${esc(i.seg||'קבוצת השכונה')}</div><div class="clmsg">${esc(myKey())}: הצביעו לנו ביום הבחירות!</div><div class="clmsg r">הועבר ל-38 קבוצות</div><div class="clmsg">👍 👍 👍</div></div></div>`;
+ case'whatsapp':return `<div class="clsc clfeed"><div class="clphone chat"><div class="clchh">${esc(i.seg||'קבוצת השכונה')}</div>${(i.dlg||[]).map(([w,l,t])=>`<div class="clmsg${w?' r':''}"><b>${esc(l)}</b><br>${esc(t)}</div>`).join('')}</div></div>`;
  case'podcast':return `<div class="clsc clpod"><div class="clonair">ON AIR</div><div class="clph1">${clFig(s+'host',{cls:'f1',f:true})}<div class="clmic2"></div></div><div class="clph2">${meF}<div class="clmic2"></div></div><div class="clwave sm">${'<i></i>'.repeat(18)}</div></div>`;
  case'rally':return `<div class="clsc clrally${i.cold?' cold':''}" style="--pc:${pc}"><div class="clstage"></div><div class="clpodium"></div><div class="clspk">${meF}</div><div class="clcrowd big">${'<i></i>'.repeat(i.cold?10:34)}</div><div class="cllights"><i></i><i></i><i></i></div></div>`;
- case'door':return `<div class="clsc">${streetBg}<div class="cldoors">${'<i></i>'.repeat(5)}</div><div class="clvol" style="--pc:${pc}">${clFig(s+'vol',{cls:'sm'})}</div></div>`;
+ case'door':return `<div class="clsc">${streetBg}<div class="cldoors">${'<i></i>'.repeat(5)}</div><div class="clvol" style="--pc:${pc}">${clFig(s+'vol',{cls:'sm f0',f:true})}</div><div class="clres">${clFig(s+'res',{cls:'f1'})}</div></div>`;
  case'interview':case'press':return `<div class="clsc clstudio"><div class="clbg">${sky}<div class="cllogo">${a==='press'?'מסיבת עיתונאים':'ערוץ 99 · ראיון'}</div></div>${a==='press'?`<div class="clmics">${'<i></i>'.repeat(5)}</div><div class="clanc">${meF}</div><div class="clflash"></div>`:`<div class="clint1">${clFig(s+'iv',{cls:'f1',f:true})}</div><div class="clint2">${meF}</div>`}</div>`;
  case'speech':return `<div class="clsc clplen"><div class="clseats">${'<i></i>'.repeat(40)}</div><div class="clpod2"></div><div class="clspk">${meF}</div><div class="clhl">היילייט</div><div class="clclap"><i></i></div></div>`;
  case'funds':case'fund':return `<div class="clsc clgala"><div class="clchand"></div><div class="cltables"><i></i><i></i><i></i></div><div class="clspk">${meF}</div><div class="clcnt">₪<b data-to="${Math.round(i.amt||0)}">0</b></div></div>`;
  case'recruit':case'senior':return `<div class="clsc clstudio"><div class="clbg">${sky}<div class="cllogo">${a==='senior'?'הודעת תמיכה':'הצטרפות לרשימה'}</div></div><div class="clint1">${clFig(s+'rc',{cls:'f1'})}</div><div class="clint2">${meF}</div><div class="clshake">🤝</div></div>`;
- case'faction':case'calm':return `<div class="clsc clroom"><div class="cltable"></div>${[0,1,2,3].map(k=>`<div class="clsit s${k}">${clFig(s+'f'+k,{cls:'sm'})}</div>`).join('')}<div class="clsit me">${meF}</div>${a==='calm'?'<div class="clphn">☎</div>':''}</div>`;
- case'tour':case'branch':case'mem':return `<div class="clsc">${streetBg}<div class="clcrowd">${'<i></i>'.repeat(12)}</div><div class="clvol walk" style="--pc:${pc}">${meF}</div>${a==='mem'?`<div class="clforms"><b data-to="${i.n||420}">0</b><small>טפסי התפקדות</small></div>`:''}</div>`;
- case'homes':return `<div class="clsc clroom home"><div class="clsofa2"></div>${[0,1,2].map(k=>`<div class="clsit s${k}">${clFig(s+'h'+k,{cls:'sm'})}</div>`).join('')}<div class="clsit me">${meF}</div><div class="clmug"></div></div>`;
+ case'faction':case'calm':return `<div class="clsc clroom"><div class="cltable"></div>${[0,1,2,3].map(k=>`<div class="clsit s${k}">${clFig(s+'f'+k,{cls:k===0?'sm f1':'sm'})}</div>`).join('')}<div class="clsit me">${meF}</div>${a==='calm'?'<div class="clphn">☎</div>':''}</div>`;
+ case'tour':case'branch':case'mem':return `<div class="clsc">${streetBg}<div class="clcrowd">${'<i></i>'.repeat(12)}</div><div class="clvol walk" style="--pc:${pc}">${meF}</div><div class="clres">${clFig(s+'mer',{cls:'f1'})}</div>${a==='mem'?`<div class="clforms"><b data-to="${i.n||420}">0</b><small>טפסי התפקדות</small></div>`:''}</div>`;
+ case'homes':return `<div class="clsc clroom home"><div class="clsofa2"></div>${[0,1,2].map(k=>`<div class="clsit s${k}">${clFig(s+'h'+k,{cls:k===0?'sm f1':'sm'})}</div>`).join('')}<div class="clsit me">${meF}</div><div class="clmug"></div></div>`;
  case'media':return clScene({...c,fmt:G.y<1968?'radio':'desk',head:me,ans:'ראיון'});
  default:return `<div class="clsc">${streetBg}<div class="clspk">${meF}</div></div>`}}
 const SPQ=[[['השלום לא נעשה עם חברים. הגיע הזמן לאומץ מדיני.','מי שמפחד מהשלום יוריש לילדים שלנו עוד מלחמה!'],['צריך גם כוח וגם יוזמה מדינית, ולא לבחור רק באחד.','נמאס לי מהקיצונים משני הצדדים!'],['הביטחון של ישראל אינו נתון למשא ומתן.','לא נתקפל. לא היום, לא מחר, ולא לעולם!']],
@@ -2284,6 +2291,33 @@ const OPN={bill:[['סיסמה קצרה וחדה. בדיוק מה שנשאר בר
  senior:[['תמיכה של בכיר שווה זהב בפריימריז.','זה מראה שההנהגה מאמינה בהם.'],['להישען על הבכירים? איפה הקול שלהם?','תמיכה שתעלה להם ביוקר בהמשך.']]};
 OPN.fund=OPN.funds;
 const PUN_M=['אבנר שגיא','יוסי ברקן','עמרי לוינסון','גדי אלמוגי','רון כרמלי','אלון רזיאל'],PUN_F=['מיכל שפרן','נועה גולדין','ענת בן-דור','שרית לביא','דנה אלוני','יעל רוזנטל'];
+/* השיחות עצמן: מה נאמר בין הדמויות בכל פעולה. [מי מדבר: 0 = הצד שלכם, 1 = הצד השני, תווית, טקסט] */
+function clDlg(a,i,bad,s){const mk=myKey(),me=G.name||'ראש הרשימה',SL=(G.slogans||[]).slice(-1)[0]||`${mk}. בשבילכם.`,pk=(arr,k='')=>clPick(arr,s+k),sd=(G.said||[]).slice(-1)[0];
+ const L={
+ bill:[[0,'עובר אורח',`ראית את השלט החדש? "${SL}"`],[1,'עוברת אורח',bad?'עוד סיסמה. כולם אומרים אותו דבר.':'דווקא תופס. סוף סוף משהו פשוט.'],[0,'עובר אורח',bad?'נראה מה יגידו בקלפי.':'אולי באמת הפעם.']],
+ video:G.y<1968?[[0,'קריין התשדיר',`כאן ${mk}.`],[0,me,['אני כאן בשביל המשפחות שלכם.','יש לנו תוכנית ברורה, צעד אחרי צעד.','גם בפוליטיקה מותר לחייך.','היריבים שלנו נכשלו. הגיע הזמן להחליף אותם.'][i.t|0]]]
+  :[[0,me,['אני כאן בשביל המשפחות שלכם.','יש לנו תוכנית ברורה, צעד אחרי צעד.','גם בפוליטיקה מותר לחייך.','היריבים שלנו נכשלו. הגיע הזמן להחליף אותם.'][i.t|0]],[1,'צופה בבית',bad?'עוד פרסומת. מעבירים ערוץ.':'זה דווקא שכנע אותי.']],
+ paper:[[0,'המודעה',`${mk}: הקול שלכם, העתיד שלכם.`],[1,'קורא בבית קפה',bad?'מודעה יפה, ומה עם התוכן?':'תראי, מודעה של '+mk+'. נשמע רציני.']],
+ truck:[[0,'הרמקול',`"${SL}" הצביעו ${mk}!`],[1,'תושבת השכונה',bad?'שוב הרעש הזה באמצע היום?':`יאללה ${mk}!`]],
+ whatsapp:[[0,'הודעה בקבוצה',`${mk} הם היחידים שמבינים אותנו. תעבירו הלאה!`],[1,'חבר בקבוצה',bad?'מי הכניס את הספאם הזה לקבוצה?':'הועבר. 👍']],
+ podcast:[[1,'המגישה',`אז ${me}, מי אתם באמת?`],[0,me,sd?`שאלו אותי על ${sd[2]}. אמרתי "${sd[3]}", ואני מאחורי זה.`:'נמאס לי לראות איך מזניחים את האנשים.'],[1,'המגישה','ומה עושים בשבת בבוקר?'],[0,me,pk(['קפה, עיתון ושעה עם הילדים, בלי טלפון.','ריצה בפארק, ואז ארוחה אצל אמא.','האמת? ישן עד עשר.'],'p')]],
+ rally:[[0,me,clQuote(i.ax|0,1)],[1,'הקהל',i.cold?'(מחיאות כפיים מנומסות)':`${mk}! ${mk}! ${mk}!`]],
+ door:[[0,'מתנדבת',`שלום, אנחנו מ${mk}. יש לך דקה?`],[1,'דייר',bad?'שמעתי את זה כבר בבחירות הקודמות.':'יש לי שאלה אחת: מה תעשו עם יוקר המחיה?'],[0,'מתנדבת',clQuote(2,0)],[1,'דייר',bad?'נראה. שלום.':'בסדר. אני אחשוב על זה.']],
+ interview:[[1,'המראיינת',pk([`${me}, למה שמישהו יאמין לכם הפעם?`,'מה תעשו ביום הראשון שלכם?','ומה עם יוקר המחיה?'],'q')],[0,me,i.ch===0?'אני אגיד את זה בפשטות: נוריד מחירים, נחזק את הביטחון ונגמור עם השחיתות.':i.ch===1?'זה נושא מורכב, ואני לא אתן תשובות קלות.':'השאלה האמיתית היא בכלל משהו אחר.'],[1,'המראיינת',i.ch===2?'אבל לא ענית על השאלה.':i.ch===0&&bad?'זו הבטחה שקשה לעמוד בה.':'תודה. ברור מאוד.']],
+ speech:[[0,me,clQuote(i.ax|0,i.tone)],[1,'קריאת ביניים',i.tone?'בושה! תתבייש!':'כל הכבוד!'],[1,'יו"ר הכנסת','חבר הכנסת, הזמן שלך נגמר.']],
+ funds:[[1,'תורם',`כמה אתם צריכים כדי לנצח?`],[0,me,'כל שקל כאן הוא קול ביום הבחירות.'],[1,'תורם','אתם יכולים לסמוך עליי.']],
+ recruit:[[1,'המועמד החדש','החלטתי להצטרף, כי צריך מישהו שמחליט.'],[0,me,'ברוך הבא לרשימה. עכשיו מתחילים לעבוד.']],
+ faction:[[1,'ראש הסיעה','מחר מצביעים. כולם עם הקו?'],[0,me,bad?'אני מצביע לפי המצפון שלי.':'אנחנו מאוחדים. אפשר לסמוך עליי.']],
+ calm:[[1,'נציג השותפה','אנחנו שוקלים לפרוש מהקואליציה.'],[0,me,'בואו נשב הלילה ונסגור את זה.'],[1,'נציג השותפה',bad?'נראה.':'בסדר. נותנים לכם עוד הזדמנות.']],
+ press:[[1,'עיתונאי','האם אתם מתכוונים להתפטר?'],[0,me,bad?'אני... לא אענה על זה עכשיו.':'אין לנו מה להסתיר. נמשיך לעבוד.']],
+ tour:[[1,'בעל דוכן בשוק','אף שר לא הגיע לכאן עשרים שנה.'],[0,me,'באתי לשמוע, לא לדבר. מה הכי קשה פה?'],[1,'בעל דוכן בשוק','המחירים. פשוט המחירים.']],
+ mem:[[0,me,'תתפקדו, ותכריעו מי יהיה ברשימה.'],[1,'עובר בקניון',bad?'לא תודה, אני ממהר.':'איפה חותמים?']],
+ branch:[[1,'יו"ר הסניף','מזמן לא ראינו פה מישהו מההנהגה.'],[0,me,'המפלגה מתחילה בסניפים. אני כאן כדי להקשיב.']],
+ media:G.y<1968?[[1,'מגיש הרדיו','מה התוכנית שלכם?'],[0,me,'הגיע הזמן לדור חדש.']]:[[1,'המגישה','מה התוכנית שלכם?'],[0,me,'הגיע הזמן לדור חדש.']],
+ homes:[[1,'חבר מרכז','למה שנצביע לך בפריימריז?'],[0,me,clQuote(2,0)],[1,'חברת מרכז',bad?'שמענו כבר.':'זה נשמע רציני.']],
+ senior:[[1,'השר הבכיר','אני תומך בך. אל תאכזב אותי.'],[0,me,'תודה. לא אאכזב.']]};
+ L.fund=L.funds;return L[a]||[[0,me,`${mk}.`]]}
+
 function clActPlay(a,info,msg){if(!G||!CLIP_ON())return;const mk=myKey(),me=G.name||mk,s=G.n+':'+a+':'+(G.round||0)+':'+(G.tr||0),i=info||{},C=[];const m=clTx(msg);
  const bad=/warn|ביקורת|פליטת|בצינה|השתבשה|הודלפה|לא הלך|נרשמה|עבר בשקט|מתלהמת/.test(String(msg||''))||(a==='video'&&i.t===3);
  const SL=(G.slogans||[]).slice(-1)[0];
@@ -2292,9 +2326,9 @@ function clActPlay(a,info,msg){if(!G||!CLIP_ON())return;const mk=myKey(),me=G.na
   interview:i.ch===0?'"אני אגיד את זה בפשטות, בלי לגמגם."':i.ch===1?'"זה נושא מורכב, ואני לא אתן תשובות קלות."':'"השאלה האמיתית היא בכלל משהו אחר."',speech:`"${clQuote(i.ax|0,i.tone)}"`,funds:'"כל שקל כאן הוא קול ביום הבחירות."',fund:'"כל שקל כאן הוא קול ביום הבחירות."',
   recruit:`"${m.replace(/^.*מצרפים לרשימה\s*/,'').replace(/\.$/,'')||'מועמד חדש'} מצטרף אלינו."`,faction:'"אנחנו מאוחדים."',calm:'"הקואליציה הזאת תשרוד."',press:'"אין לנו מה להסתיר."',tour:'"באתי לשמוע, לא לדבר."',mem:'"כל אחד מכם יכול להכריע את הפריימריז."',branch:'"המפלגה מתחילה בסניפים."',media:'"הגיע הזמן לדור חדש."',homes:`"${clQuote(2,0)}"`,senior:'"קיבלנו גיבוי מההנהגה."'}[a]||`"${mk}."`;
  const head={bill:'שלט חוצות',video:'סרטון בחירות',paper:'מודעה בעיתון',truck:'משאית רמקולים',whatsapp:'קבוצות וואטסאפ',podcast:'ראיון בפודקאסט',rally:'כנס בחירות',door:'דלת לדלת',interview:'ראיון באולפן',speech:'נאום במליאה',funds:'ערב התרמה',fund:'ערב התרמה',recruit:'מועמד חדש',faction:'ישיבת סיעה',calm:'שיחה עם השותפות',press:'מסיבת עיתונאים',tour:'סיור בשטח',mem:'גיוס מתפקדים',branch:'בסניפים',media:'בתקשורת',homes:'חוג בית',senior:'תמיכה של בכיר'}[a]||a;
- C.push({t:`${me}: ${st}`,w:0});
+ const DL=clDlg(a,i,bad,s);DL.forEach(([w,l,t])=>C.push({t:`${l}: ${t}`,w}));i.dlg=DL;
  const O=OPN[a]||[['צעד נכון.'],['צעד מיותר.']],k=clHash(s)%2,pm=clPick(PUN_M,s+'m'),pf=clPick(PUN_F,s+'f');
- const pro={t:`"${O[0][k%O[0].length]}"`,w:1,fem:false,vox:{nm:pm,city:'',tag:'פרשן · בעד'}},con={t:`"${(a==='video'&&i.t===3)?'קמפיין שלילי. זה מוריד את כולנו.':(a==='rally'&&i.cold)?'אפילו התומכים לא הגיעו.':O[1][k%O[1].length]}"`,w:2,fem:true,vox:{nm:pf,city:'',tag:'פרשנית · נגד'}};
+ const pro={t:`"${a==='interview'&&i.ch===2?'ידע לא ליפול לפח של המראיינת.':O[0][k%O[0].length]}"`,w:1,fem:false,vox:{nm:pm,city:'',tag:'פרשן · בעד'}},con={t:`"${(a==='video'&&i.t===3)?'קמפיין שלילי. זה מוריד את כולנו.':(a==='rally'&&i.cold)?'אפילו התומכים לא הגיעו.':O[1][k%O[1].length]}"`,w:2,fem:true,vox:{nm:pf,city:'',tag:'פרשנית · נגד'}};
  if(bad)C.push(con,pro);else C.push(pro,con);
  clipPlay({fmt:'act',act:a,info:i,head,ans:me,caps:C,seed:s,kind:'act'})}
 
@@ -2342,7 +2376,7 @@ let CL_TA=null;
 let CL_A=null;
 {const _ga=gAction;gAction=function(a){CL_A=['bill','video','rally','door','interview','speech','funds','recruit','faction','paper','truck','whatsapp','podcast'].includes(a)?{a,m0:G.money}:null;return _ga(a)}}
 {const _gdn=gDone;gDone=function(msg){const A=CL_A;CL_A=null;let info={};try{if(A){const v=id=>{const el=document.getElementById(id);return el?el.value:null};const sg=k=>{try{return SEG3[+k][0]}catch(e){return''}};
- info={slogan:(G.slogans||[]).slice(-1)[0],reg:v('rg'),t:+(v('vt')||0),seg:sg(v('vk')??v('rk')??v('dk')??v('ek')),ax:+(v('rt')??v('sa')??0),tone:+(v('sv')||0),cold:/בצינה/.test(String(msg||'')),amt:G.money-A.m0,ch:/חדה|פליטת/.test(String(msg||''))?0:/ענייני/.test(String(msg||''))?1:2}}}catch(e){}
+ info={slogan:(G.slogans||[]).slice(-1)[0],reg:v('rg'),t:+(v('vt')||0),seg:sg(v('vk')??v('rk')??v('dk')??v('ek')),ax:+(v('rt')??v('sa')??0),tone:+(v('sv')||0),cold:/בצינה/.test(String(msg||'')),amt:G.money-A.m0,ch:/חד |חדה|פליטת/.test(String(msg||''))?0:/ענייני/.test(String(msg||''))?1:2}}}catch(e){}
  _gdn(msg);try{if(A)clActPlay(A.a,info,msg||(A.a==='funds'?`הקופה גדלה ב-${fmtK(G.money-A.m0)}.`:''))}catch(e){}}}
 {const _pa=primAct;primAct=function(k){const m0=G.money;_pa(k);try{clActPlay(k,{amt:G.money-m0,n:Math.round(200+Math.random()*600)},G.news[0]||'')}catch(e){}}}
 
@@ -2711,7 +2745,17 @@ function goalProg(){const g=G&&G.goal,st=G.st||{};if(!NGOAL[g])return'';const s=
 {const _gt=gTerm;gTerm=function(){const r=_gt.apply(this,arguments);try{const p=goalProg(),el=$('#game .goal');if(p&&el&&!el.querySelector('.gprog')){el.insertAdjacentHTML('beforeend',`<span class="gprog"> · ${esc(p)}</span>`)}}catch(e){}return r}}
 
 {const _gel=gElection;gElection=function(){_gel.apply(this,arguments);try{clElect()}catch(e){}}}
-window.__kn={goalCheck:()=>goalCheck(),goalMet:()=>goalMet(),goalProg:()=>goalProg(),AQ,aqPool:n=>aqPool(n),achGive:i=>achGive(i),achGot:()=>achGot(),lkOpen:n=>lkOpen(n),dSpec:d=>dSpec(d),rvAns:a=>rvAns(a),crFire:()=>crFire(),crdPut:()=>crdPut(),gTerm:()=>gTerm(),gEnd:()=>gEnd(),gRetire:()=>gRetire(),ageRetire:f=>ageRetire(f),setLang:l=>setLang(l),trivGen:n=>trivGen(n),buildQs:()=>buildQs(),termList:()=>termList(),fuPick:(a,b)=>fuPick(a,b),chRec:(a,b,c)=>chRec(a,b,c),gShares:()=>gShares(),myKey:()=>myKey(),vwSay:j=>vwSay(j),vwSt:()=>vwSt(),gPrim:()=>gPrim(),primDay:()=>primDay(),triviaAsk:()=>triviaAsk(),quizOpen:()=>quizOpen(),TRIV,tourOpen:()=>tourOpen(),gDeadlock:()=>gDeadlock(),gCoalition:()=>gCoalition(),coalTry:e=>coalTry(e),gVictory:f=>gVictory(f),gRoles:()=>gRoles(),gCabinet:()=>gCabinet(),evSplit:l=>evSplit(l),MU,label:()=>label(),get G(){return G},gRender:()=>gRender()};
+/* ================= מעקב אחרי 30 ההישגים ================= */
+{const _sgA=startGame;startGame=function(m,p){_sgA(m,p);try{if(G){G.k0=G.n;achGive('start');achGive(m==='own'?'own':'join');ls.set('kn-game',G);achLab()}}catch(e){}}}
+{const _geA=gElection;gElection=function(){_geA.apply(this,arguments);try{const s=(G.result||{})[myKey()]||0;if(s>=5)achGive('s5');if(s>=15)achGive('s15');if(s>0&&G.rec.filter((r,i)=>segPop(G.y)[i]&&r>=.25).length>=5)achGive('broad');if((G.cycle||1)>=2)achGive('cyc2')}catch(e){}}}
+{const _rgA=roleGo;roleGo=function(){try{if(G.inGov){if(!G.flip)achGive('noflip');if(!G.negc)achGive('clean')}if(G.cred>=.8)achGive('trust80')}catch(e){}return _rgA.apply(this,arguments)}}
+{const _enA=gEnd;gEnd=function(){try{if(G.phase!=='end'&&G.inGov&&(G.laws||[]).filter(l=>l.k===G.n&&Math.abs(l.v)>=.5&&Math.sign(l.v)===Math.sign(G.pos[l.ax]||0)).length>=3)achGive('laws3');if(G.cred>=.8)achGive('trust80')}catch(e){}return _enA.apply(this,arguments)}}
+let ACH_A=null;{const _gaA=gAction;gAction=function(a){ACH_A=a;return _gaA(a)}}
+{const _gdA=gDone;gDone=function(msg){const a=ACH_A;ACH_A=null;const r=_gdA(msg);try{if(a==='speech')achGive('speech');if(G&&G.cred>=.8)achGive('trust80')}catch(e){}return r}}
+{const _gtA=gTerm;gTerm=function(){const r=_gtA.apply(this,arguments);try{if(G&&G.cred>=.8)achGive('trust80')}catch(e){}return r}}
+try{achLab()}catch(e){}
+
+window.__kn={achCnt:n=>achCnt(n),achOpen:()=>achOpen(),goalCheck:()=>goalCheck(),goalMet:()=>goalMet(),goalProg:()=>goalProg(),AQ,aqPool:n=>aqPool(n),achGive:i=>achGive(i),achGot:()=>achGot(),lkOpen:n=>lkOpen(n),dSpec:d=>dSpec(d),rvAns:a=>rvAns(a),crFire:()=>crFire(),crdPut:()=>crdPut(),gTerm:()=>gTerm(),gEnd:()=>gEnd(),gRetire:()=>gRetire(),ageRetire:f=>ageRetire(f),setLang:l=>setLang(l),trivGen:n=>trivGen(n),buildQs:()=>buildQs(),termList:()=>termList(),fuPick:(a,b)=>fuPick(a,b),chRec:(a,b,c)=>chRec(a,b,c),gShares:()=>gShares(),myKey:()=>myKey(),vwSay:j=>vwSay(j),vwSt:()=>vwSt(),gPrim:()=>gPrim(),primDay:()=>primDay(),triviaAsk:()=>triviaAsk(),quizOpen:()=>quizOpen(),TRIV,tourOpen:()=>tourOpen(),gDeadlock:()=>gDeadlock(),gCoalition:()=>gCoalition(),coalTry:e=>coalTry(e),gVictory:f=>gVictory(f),gRoles:()=>gRoles(),gCabinet:()=>gCabinet(),evSplit:l=>evSplit(l),MU,label:()=>label(),get G(){return G},gRender:()=>gRender()};
 }
 </script>
 <style id="skins2">
@@ -3121,5 +3165,6 @@ svg.clfig.sm{width:100%}
 #clipv #clvo{min-height:32px}
 </style>
 <style id="goalcss">.goal .gprog{font-weight:400;opacity:.85;font-size:.92em}</style>
+<style id="dlgcss">#clipv .clpass{position:absolute;bottom:14%;width:13%;z-index:3}#clipv .clpass.p1{left:14%}#clipv .clpass.p2{left:28%}#clipv .clres{position:absolute;bottom:14%;right:8%;width:15%;z-index:3}#clipv .clmsg b{font-size:.85em;color:#3d6b52}</style>
 </body>
 </html>
