@@ -2630,7 +2630,47 @@ const ERA_T=new Set(Object.values(ERA_Q).flat().map(q=>q[0]));
  const DT=new Set(Object.values(DIL).flat().concat(Object.values(RDEF).flatMap(r=>r.q||[])).map(d=>String(d[0])));let keptRole=0;
  out.forEach((o,i)=>{const t=String(o[0]),isD=DT.has(t);if(isD&&keptRole<1){keptRole++;return}if(!ERA_T.has(t)&&!isD)return;const q=P.find(x=>!used.has(x[0]));if(!q)return;P.splice(P.indexOf(q),1);used.add(q[0]);aqMark(n+':'+q[0]);out[i]=[q[0],q[1],q[2],aqOpts(q)]})}catch(e){}return out}}
 
-window.__kn={AQ,aqPool:n=>aqPool(n),achGive:i=>achGive(i),achGot:()=>achGot(),lkOpen:n=>lkOpen(n),dSpec:d=>dSpec(d),rvAns:a=>rvAns(a),crFire:()=>crFire(),crdPut:()=>crdPut(),gTerm:()=>gTerm(),gEnd:()=>gEnd(),gRetire:()=>gRetire(),ageRetire:f=>ageRetire(f),setLang:l=>setLang(l),trivGen:n=>trivGen(n),buildQs:()=>buildQs(),termList:()=>termList(),fuPick:(a,b)=>fuPick(a,b),chRec:(a,b,c)=>chRec(a,b,c),gShares:()=>gShares(),myKey:()=>myKey(),vwSay:j=>vwSay(j),vwSt:()=>vwSt(),gPrim:()=>gPrim(),primDay:()=>primDay(),triviaAsk:()=>triviaAsk(),quizOpen:()=>quizOpen(),TRIV,tourOpen:()=>tourOpen(),gDeadlock:()=>gDeadlock(),gCoalition:()=>gCoalition(),coalTry:e=>coalTry(e),gVictory:f=>gVictory(f),gRoles:()=>gRoles(),gCabinet:()=>gCabinet(),evSplit:l=>evSplit(l),MU,label:()=>label(),get G(){return G},gRender:()=>gRender()};
+
+/* ================= מטרות נוספות: מדיניות, שרידה, בנייה ועקרונות ================= */
+const NGOAL={
+ sec80:['מדיניות','להביא את הביטחון במצב המדינה ל-80 ומעלה','end',()=>(G.st||{}).sec>=80],
+ intl80:['מדיניות','להביא את המעמד הבינלאומי ל-80 ומעלה','end',()=>(G.st||{}).intl>=80],
+ econ80:['מדיניות','להביא את הכלכלה ל-80 ומעלה','end',()=>(G.st||{}).econ>=80],
+ soc80:['מדיניות','להביא את החברה והרווחה ל-80 ומעלה','end',()=>(G.st||{}).soc>=80],
+ laws3:['מדיניות','להעביר 3 החלטות ברוח המצע שלכם בקדנציה אחת','end',()=>G.inGov&&(G.laws||[]).filter(l=>l.k===G.n&&Math.abs(l.v)>=.5&&Math.sign(l.v)===Math.sign(G.pos[l.ax]||0)&&Math.abs(G.pos[l.ax]||0)>=.3).length>=3],
+ y30:['שרידה','להחזיק 30 שנה בפוליטיקה','any',()=>G.y-(G.y0g||G.y)>=30],
+ gov3:['שרידה','להיות בממשלה בשלוש קדנציות','role',()=>G.inGov&&((G.hst||{}).gov||0)>=3],
+ crisis3:['שרידה','לעבור שלושה משברים בקדנציה אחת בלי שהממשלה תיפול','end',()=>G.inGov&&G.stab>0&&(G.crTn===G.n?G.crT||0:0)>=3],
+ big:['בנייה','להפוך למפלגה הגדולה בכנסת','elect',()=>{const R0=G.result||{},s=R0[myKey()]||0;return s>0&&Object.keys(R0).every(k=>R0[k]<=s)}],
+ s20:['בנייה','להגיע ל-20 מנדטים','elect',()=>((G.result||{})[myKey()]||0)>=20],
+ broad:['בנייה','לקבל תמיכה של 25% ומעלה בחמישה קהלים שונים','elect',()=>((G.result||{})[myKey()]||0)>0&&G.rec.filter((r,i)=>segPop(G.y)[i]&&r>=.25).length>=5],
+ noflip:['עקרונות','להיכנס לממשלה בלי לשנות אף פעם עמדה','role',()=>G.inGov&&!G.flip],
+ clean:['עקרונות','להיכנס לממשלה בלי קמפיין שלילי אחד','role',()=>G.inGov&&!G.negc],
+ pure:['עקרונות','להקים ממשלה רק עם מפלגות קרובות אליכם אידאולוגית','role',()=>G.inGov&&(G.coal||[]).filter(k=>k!==myKey()).every(k=>dist(gInfo(k).pos,G.pos)<=2)&&(G.coal||[]).length>1]};
+Object.keys(NGOAL).forEach(k=>{GOALS[k]=NGOAL[k][1]});
+const GGRP=[['קריירה',['pm','senior','minister','seats','opp','full','trust']],['מדיניות',['sec80','intl80','econ80','soc80','laws3']],['שרידה',['y30','gov3','crisis3']],['בנייה',['big','s20','broad']],['עקרונות',['noflip','clean','pure']]];
+const ngMet=ctx=>{const g=NGOAL[G&&G.goal];if(!g)return null;if(g[2]!=='any'&&g[2]!==ctx&&!(ctx==='end'&&g[2]==='role'))return false;try{return!!g[3]()}catch(e){return false}};
+{const _gc=goalCheck;goalCheck=function(){if(!G||!G.goal||G.won)return false;if(NGOAL[G.goal])return ngMet(G.phase==='elect'||G.phase==='coal'?'elect':'role');return _gc.apply(this,arguments)}}
+{const _gm=goalMet;goalMet=function(){if(G&&NGOAL[G.goal])return ngMet('end');return _gm.apply(this,arguments)}}
+/* מעקב: שינוי עמדה, קמפיין שלילי ושנת הכניסה לפוליטיקה */
+{const _sg=startGame;startGame=function(m,p){_sg(m,p);try{if(G){G.y0g=G.y;G.flip=false;G.negc=false;ls.set('kn-game',G)}}catch(e){}}}
+{const _gd=gDecide;gDecide=function(j,opts,ax,share,line,qt){try{const v=opts[j][1];if((G.said||[]).some(s=>s[0]===ax&&Math.abs(s[1]-v)>=2.5))G.flip=true}catch(e){}return _gd(j,opts,ax,share,line,qt)}}
+{const _vs=vwSay;vwSay=function(j){try{const q=vwPool()[0];if(q&&vwCan()){const v=q[3][j][1];if(vwSt().said.some(s=>s.ax===q[2]&&Math.abs(s.v-v)>=2.5))G.flip=true}}catch(e){}return _vs(j)}}
+{const _gdn=gDone;gDone=function(msg){try{const vt=document.getElementById('vt');if(vt&&vt.value==='3'&&$('#ownm').classList.contains('on'))G.negc=true}catch(e){}return _gdn(msg)}}
+{const _ra=rvAns;rvAns=function(a){if(a==='counter')try{G.negc=true}catch(e){}return _ra(a)}}
+/* הבחירה במטרה: מחולקת לקבוצות */
+function goalSel(){const s=$('#pgoal');if(!s)return;const cur0=ls.get('kn-goal','minister');s.innerHTML=GGRP.map(([g,ks])=>`<optgroup label="${g}">${ks.filter(k=>GOALS[k]).map(k=>`<option value="${k}" ${k===cur0?'selected':''}>${esc(GOALS[k])}</option>`).join('')}</optgroup>`).join('')}
+{const _dr=draw;draw=function(){const r=_dr.apply(this,arguments);try{goalSel()}catch(e){}return r}}
+try{goalSel()}catch(e){}
+/* מעקב התקדמות למטרה: שורה קטנה מתחת למטרה במסכי המשחק */
+function goalProg(){const g=G&&G.goal,st=G.st||{};if(!NGOAL[g])return'';const s=(G.result||{})[myKey()]||0;
+ return{sec80:`ביטחון: ${st.sec|0}/80`,intl80:`מעמד בינלאומי: ${st.intl|0}/80`,econ80:`כלכלה: ${st.econ|0}/80`,soc80:`חברה: ${st.soc|0}/80`,laws3:`החלטות ברוח המצע: ${(G.laws||[]).filter(l=>l.k===G.n&&Math.abs(l.v)>=.5&&Math.sign(l.v)===Math.sign(G.pos[l.ax]||0)).length}/3`,
+  y30:`שנים בפוליטיקה: ${G.y-(G.y0g||G.y)}/30`,gov3:`קדנציות בממשלה: ${(G.hst||{}).gov||0}/3`,crisis3:`משברים בקדנציה: ${G.crTn===G.n?G.crT||0:0}/3`,big:`מנדטים: ${s}`,s20:`מנדטים: ${s}/20`,broad:`קהלים עם 25%: ${G.rec.filter((r,i)=>segPop(G.y)[i]&&r>=.25).length}/5`,
+  noflip:G.flip?'⚠ כבר שיניתם עמדה פעם אחת':'עד עכשיו לא שיניתם עמדה',clean:G.negc?'⚠ כבר ניהלתם קמפיין שלילי':'עד עכשיו קמפיין נקי',pure:'בקואליציה: רק מפלגות קרובות'}[g]||''}
+{const _gr=gRender;gRender=function(){const r=_gr.apply(this,arguments);try{const p=goalProg(),el=$('#game .goal');if(p&&el&&!el.querySelector('.gprog')){el.insertAdjacentHTML('beforeend',`<span class="gprog"> · ${esc(p)}</span>`)}}catch(e){}return r}}
+{const _gt=gTerm;gTerm=function(){const r=_gt.apply(this,arguments);try{const p=goalProg(),el=$('#game .goal');if(p&&el&&!el.querySelector('.gprog')){el.insertAdjacentHTML('beforeend',`<span class="gprog"> · ${esc(p)}</span>`)}}catch(e){}return r}}
+
+window.__kn={goalCheck:()=>goalCheck(),goalMet:()=>goalMet(),goalProg:()=>goalProg(),AQ,aqPool:n=>aqPool(n),achGive:i=>achGive(i),achGot:()=>achGot(),lkOpen:n=>lkOpen(n),dSpec:d=>dSpec(d),rvAns:a=>rvAns(a),crFire:()=>crFire(),crdPut:()=>crdPut(),gTerm:()=>gTerm(),gEnd:()=>gEnd(),gRetire:()=>gRetire(),ageRetire:f=>ageRetire(f),setLang:l=>setLang(l),trivGen:n=>trivGen(n),buildQs:()=>buildQs(),termList:()=>termList(),fuPick:(a,b)=>fuPick(a,b),chRec:(a,b,c)=>chRec(a,b,c),gShares:()=>gShares(),myKey:()=>myKey(),vwSay:j=>vwSay(j),vwSt:()=>vwSt(),gPrim:()=>gPrim(),primDay:()=>primDay(),triviaAsk:()=>triviaAsk(),quizOpen:()=>quizOpen(),TRIV,tourOpen:()=>tourOpen(),gDeadlock:()=>gDeadlock(),gCoalition:()=>gCoalition(),coalTry:e=>coalTry(e),gVictory:f=>gVictory(f),gRoles:()=>gRoles(),gCabinet:()=>gCabinet(),evSplit:l=>evSplit(l),MU,label:()=>label(),get G(){return G},gRender:()=>gRender()};
 }
 </script>
 <style id="skins2">
@@ -3039,5 +3079,6 @@ svg.clfig.sm{width:100%}
 #clipv .clpr i{height:10px;max-height:10px;align-self:center;border-radius:3px;display:block}#clipv .clpr i.up{background:#2ecc71}#clipv .clpr i.dn{background:#e74c3c}#clipv .clpr em{font-style:normal;text-align:end}
 #clipv #clvo{min-height:32px}
 </style>
+<style id="goalcss">.goal .gprog{font-weight:400;opacity:.85;font-size:.92em}</style>
 </body>
 </html>
