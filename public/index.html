@@ -2002,7 +2002,154 @@ const _bqN=buildQs;buildQs=function(){const out=_bqN();if(!G||!G.hist)return out
 const _tlN=termList;termList=function(){const out=_tlN();if(!G||!G.hist)return out;const ns=nsPick('term',1);if(!ns.length)return out;const r=out.slice();r.splice(5,1,ns[0]);return r.slice(0,6)};
 
 try{const _ltM=listTracks;listTracks=function(){_ltM();try{label()}catch(e){}};setTimeout(()=>{try{label()}catch(e){}},1500)}catch(e){}
-window.__kn={ageRetire:f=>ageRetire(f),setLang:l=>setLang(l),trivGen:n=>trivGen(n),buildQs:()=>buildQs(),termList:()=>termList(),fuPick:(a,b)=>fuPick(a,b),chRec:(a,b,c)=>chRec(a,b,c),gShares:()=>gShares(),myKey:()=>myKey(),vwSay:j=>vwSay(j),vwSt:()=>vwSt(),gPrim:()=>gPrim(),primDay:()=>primDay(),triviaAsk:()=>triviaAsk(),quizOpen:()=>quizOpen(),TRIV,tourOpen:()=>tourOpen(),gDeadlock:()=>gDeadlock(),gCoalition:()=>gCoalition(),coalTry:e=>coalTry(e),gVictory:f=>gVictory(f),gRoles:()=>gRoles(),gCabinet:()=>gCabinet(),evSplit:l=>evSplit(l),MU,label:()=>label(),get G(){return G},gRender:()=>gRender()};
+/* ================= משא ומתן קואליציוני: דרישות, ימי מנדט והסכמים ================= */
+const NG_DAYS=28,NG_EXT=14,NG_COST=3;
+function ngSt(){if(!G.ng||G.ng.n!==G.n)G.ng={n:G.n,days:NG_DAYS+((G.perks||{}).med?7:0),ext:false,deals:{},dem:{},tries:{},gone:false};return G.ng}
+const NG_MIN=id=>(MINS.find(r=>r[0]===id)||[])[1]||'';
+const ngR=(seed)=>{let h=2166136261;for(const c of String(seed)){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return()=>{h^=h<<13;h^=h>>>17;h^=h<<5;return((h>>>0)%10000)/10000}};
+function ngDemands(id){const st=ngSt();if(st.dem[id])return st.dem[id];const p=gInfo(id),t=vtTyp(id),seats=(G.result||{})[id]||0,mk=myKey(),r=ngR(G.n+id),pk=a=>a[Math.floor(r()*a.length)],D=[];
+ const min=(m,w)=>D.push({k:'min',m,t:`${NG_MIN(m).replace('שר/ת ','תיק ')} יהיה בידי ${id}`,w});
+ const pol=(t2,ax,v,w=2)=>D.push({k:'pol',t:t2,ax,v,w});
+ const bud=(t2,amt,w=1)=>D.push({k:'bud',t:t2,amt,w});
+ const big=seats>=15,shas=/ש"ס/.test(id);
+ if(t==='hared'){min(shas?pk(['int','rel','wel']):pk(['hou','hea','rel']),2);pol(G.y<1999?'לשמור על הסטטוס קוו בענייני דת':'חוק גיוס שמעגן פטור ללומדי תורה',1,1.5);bud(shas?'תקציב לרשת החינוך של התנועה':'תקציבים לישיבות ולמוסדות תורניים',Math.round(800+r()*900))}
+ else if(t==='arab'||t==='raam'||/חד"ש|בל"ד|תע"ל|ערבי/.test(id)){bud('תוכנית חומש לחברה הערבית',Math.round(3000+r()*5000),2);pol(t==='raam'?'הכרה בכפרים הבלתי מוכרים בנגב':'קידום משא ומתן מדיני',t==='raam'?2:0,t==='raam'?-1.2:-1.5);pol('מאבק בפשיעה ביישובים הערביים',2,-.4,1)}
+ else if(t==='far'||t==='kach'){min(pk(['int','def']),2);pol('הרחבת ההתיישבות ביהודה ושומרון',0,1.6);bud('תקציב לביטחון בהתיישבות',Math.round(600+r()*800))}
+ else if(t==='yb'){min(pk(['fin','def','abs']),big?3:2);pol('נישואים אזרחיים וגיור ממלכתי',1,-1.2);bud('הטבות לעולים ולגמלאים',Math.round(500+r()*700))}
+ else{const ax=[0,1,2].sort((a,b)=>Math.abs(p.pos[b])-Math.abs(p.pos[a]))[0],v=p.pos[ax],L={0:['פתיחת משא ומתן מדיני','יד חזקה מול הטרור'],1:['הפרדה בין דת למדינה','חיזוק הזהות היהודית בחינוך'],2:['העלאת שכר המינימום','הורדת מסים לעסקים']};
+  const best=MINS.filter(m=>big?m[2]===1:m[2]===2).map(m=>[m[0],MFIT[m[0]](p.pos)]).sort((a,b)=>b[1]-a[1]);min(best.length?best[0][0]:'tra',big?3:2);
+  pol(L[ax][v>0?1:0],ax,v>0?1.3:-1.3);if(seats>=8)bud(pk(['תקציב לפריפריה','תקציב לתחבורה ציבורית','תקציב למערכת הבריאות']),Math.round(500+r()*1500))}
+ return st.dem[id]=D}
+/* כמה צריך כדי שהמפלגה תחתום */
+function ngNeed(id){const W=willing(gInfo(id)),seats=G.result,sel=new Set(G.csel||[]),tot=[...sel].reduce((a,k)=>a+(seats[k]||0),0);
+ const king=tot<61&&tot+seats[id]>=61?.1:0,tries=(ngSt().tries[id]||0)*.05;return Math.min(.95,(W.v===2?.4:.68)+king+tries-((G.perks||{}).med?.1:0))}
+const ngSat=(id,ch)=>{const D=ngDemands(id),tw=D.reduce((a,d)=>a+d.w,0);return D.reduce((a,d,i)=>a+d.w*(ch[i]===2?1:ch[i]===1?.5:0),0)/tw};
+/* חלון המשא ומתן עם מפלגה אחת */
+function ngOpen(id){const st=ngSt(),p=gInfo(id),D=ngDemands(id),seats=G.result[id],W=willing(p),ch=st.deals[id]?st.deals[id].ch.slice():D.map(()=>1);
+ const draw=()=>{const s=ngSat(id,ch),need=ngNeed(id),ok=s>=need;
+  gModal(`<span class="step">משא ומתן · נשארו ${st.days} ימים למנדט</span><h2 style="margin:6px 0"><span class="sw" style="background:${p.c}"></span> ${esc(id)} · ${seats} מנדטים</h2>
+  <p class="mute" style="margin-top:0">${esc(p.l||'ראש המפלגה')}: ${W.v===2?'"אנחנו רוצים להיות בממשלה, אבל לא בכל מחיר."':'"נשב איתכם רק אם תעמדו בדרישות שלנו."'}</p>
+  <div class="ngl">${D.map((d,i)=>{const conflict=d.k==='pol'&&Math.abs(d.v-G.pos[d.ax])>1.5;return`<div class="ngd"><div><b>${esc(d.t)}</b>${d.k==='bud'?` <span class="small mute">(${d.amt.toLocaleString('he-IL')} מיליון ₪)</span>`:''}<div class="small mute">${d.k==='min'?'דרישה לתיק':d.k==='pol'?'דרישה מדינית':'דרישה תקציבית'} · חשיבות ${'●'.repeat(d.w)}${conflict?' · <span class="warn">סותר את מה שאמרתם בקמפיין</span>':''}</div></div>
+   <div class="ngb" role="group" aria-label="${esc(d.t)}">${['לדחות','פשרה','להסכים'].map((l,j)=>`<button class="small${ch[i]===j?' on':''}" data-c="${i}" data-v="${j}" aria-pressed="${ch[i]===j}">${l}</button>`).join('')}</div></div>`}).join('')}</div>
+  <div class="seg" style="margin-top:12px"><span>שביעות רצון</span><div class="meter" style="height:12px;position:relative"><i style="width:${Math.round(s*100)}%;background:${ok?'var(--ok)':'var(--red)'}"></i><b class="ngneed" style="inset-inline-start:${Math.round(need*100)}%"></b></div><b>${Math.round(s*100)}%</b></div>
+  <p class="small mute" style="margin:4px 0 0">הקו מסמן כמה ${esc(id)} צריכה כדי לחתום. כל הצעה לוקחת ${NG_COST} ימים מהמנדט. ${st.tries[id]?'אחרי סירוב היא דורשת קצת יותר.':''}</p>
+  <div class="row" style="justify-content:flex-end;margin-top:14px"><button id="mx">חזרה</button><button class="pri" id="mgo" ${st.days<=0?'disabled':''}>להציע את ההסכם</button></div>`);
+  $('#ownm').querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{ch[+b.dataset.c]=+b.dataset.v;draw();$(`#ownm [data-c="${b.dataset.c}"][data-v="${b.dataset.v}"]`).focus()});
+  $('#mx').onclick=()=>{gClose()};
+  $('#mgo').onclick=()=>{st.days-=NG_COST;const s2=ngSat(id,ch),nd=ngNeed(id);
+   if(s2>=nd){st.deals[id]={ch:ch.slice(),sat:s2,need:nd};const sel=new Set(G.csel||[]);sel.add(id);G.csel=[...sel];
+    gLog(`<b>הסכם קואליציוני עם ${esc(id)}:</b> ${D.map((d,i)=>ch[i]===2?esc(d.t):ch[i]===1?'פשרה על '+esc(d.t):'').filter(Boolean).join(', ')||'בלי התחייבויות'}.`);gClose();ngCheck();gCoalition()}
+   else{st.tries[id]=(st.tries[id]||0)+1;gModal(`<h2>${esc(id)} דוחה את ההצעה</h2><p>${esc(p.l||'ראש המפלגה')}: "${pk2(['זה לא מספיק. תחזרו כשתהיו רציניים.','ההצעה הזאת מעליבה את הבוחרים שלנו.','קרוב, אבל לא שם. אנחנו צריכים עוד משהו.'],s2/nd)}"</p><p class="mute">נשארו ${Math.max(0,st.days)} ימים למנדט.</p><div class="row" style="justify-content:flex-end"><button class="pri" id="mx">להמשיך</button></div>`);$('#mx').onclick=()=>{gClose();ngCheck();gCoalition()}}}};
+ draw()}
+const pk2=(a,x)=>a[x>.85?2:x>.6?0:1];
+/* כשהמנדט נגמר */
+function ngCheck(){const st=ngSt();if(st.days>0)return;if(!st.ext){st.ext=true;st.days+=NG_EXT;gLog('הנשיא העניק לכם הארכה של 14 יום להרכבת הממשלה.');return}st.gone=true}
+/* המסך של הקואליציה: לחיצה על מפלגה פותחת משא ומתן */
+{const _gc=gCoalition;gCoalition=function(){const st=ngSt();if(st.gone){const sel=new Set(G.csel||[]);[...sel].forEach(k=>{if(k!==myKey()&&!st.deals[k])sel.delete(k)});G.csel=[...sel]}
+ _gc();try{const mk=myKey(),seats=G.result,sel=new Set(G.csel||[]);
+  const card=document.createElement('div');card.className='card ngc';const dl=Object.keys(st.deals).filter(k=>sel.has(k));
+  card.innerHTML=`<div class="row" style="justify-content:space-between;align-items:baseline"><h3 style="margin:0">המנדט מהנשיא</h3><b class="${st.days<=7?'warn':''}">${Math.max(0,st.days)} ימים${st.ext?' (כולל הארכה)':''}</b></div><div class="meter" style="height:8px;margin:8px 0"><i style="width:${Math.round(Math.max(0,st.days)/(NG_DAYS+NG_EXT)*100)}%"></i></div>
+   ${st.gone?'<p class="warn">המנדט נגמר. אפשר להקים ממשלה רק עם מי שכבר חתם, או ללכת לאופוזיציה.</p>':'<p class="small mute" style="margin:0">לחצו על מפלגה כדי לפתוח איתה משא ומתן על הדרישות שלה. לחיצה על מפלגה שכבר חתמה מפרקת את ההסכם.</p>'}
+   ${dl.length?`<h3 style="margin:12px 0 4px">הסכמים שנחתמו</h3>${dl.map(k=>{const D=ngDemands(k),c=st.deals[k].ch;return`<p class="small" style="margin:2px 0"><b>${esc(k)}:</b> ${D.map((d,i)=>c[i]===2?esc(d.t):c[i]===1?'פשרה: '+esc(d.t):'').filter(Boolean).join(' · ')||'בלי התחייבויות'}</p>`}).join('')}`:''}`;
+  const col=$('#game').querySelectorAll('.gcol')[1];if(col)col.appendChild(card);
+  $('#game').querySelectorAll('[data-p]').forEach(b=>{const id=b.dataset.p;if(st.gone&&!sel.has(id))b.disabled=true;
+   b.onclick=()=>{if(sel.has(id)){sel.delete(id);delete st.deals[id];G.csel=[...sel];gLog(`ההסכם עם ${esc(id)} בוטל.`);return gCoalition()}if(st.gone||st.days<=0)return;ngOpen(id)}});
+  const f=$('#cform');if(f){const o=f.onclick;f.onclick=()=>{o();try{let ds=0,cr=0;Object.keys(st.deals).forEach(k=>{if(!G.coal.includes(k))return;const d=st.deals[k];ds+=Math.round((d.sat-d.need)*20);ngDemands(k).forEach((x,i)=>{if(x.k==='pol'&&d.ch[i]===2&&Math.abs(x.v-G.pos[x.ax])>1.5)cr+=.04})});
+   let bud=0;Object.keys(st.deals).forEach(k=>{if(!G.coal.includes(k))return;ngDemands(k).forEach((x,i)=>{if(x.k==='bud')bud+=x.amt*(st.deals[k].ch[i]===2?1:st.deals[k].ch[i]===1?.5:0)})});if(bud>4000){cr+=.03;gLog(`<span class="warn">ההבטחות התקציביות בהסכמים (${Math.round(bud).toLocaleString('he-IL')} מיליון ₪) מנפחות את הגירעון.</span>`)}
+   G.stab=Math.max(15,Math.min(92,(G.stab||60)+ds));if(cr){G.cred=Math.max(.2,G.cred-cr);gLog(`<span class="warn">ההסכמים הקואליציוניים סותרים חלק מההבטחות שלכם בקמפיין (אמון −${Math.round(cr*100)}).</span>`)}G.promMin={};Object.keys(st.deals).forEach(k=>ngDemands(k).forEach((x,i)=>{if(x.k==='min'&&st.deals[k].ch[i]===2)G.promMin[x.m]=k}));ls.set('kn-game',G);stats()}catch(e){}}}
+ }catch(e){}}}
+/* התיקים שהובטחו: חלוקה מומלצת שומרת עליהם, והפרה פוגעת ביציבות */
+{const _ca=cabAuto;cabAuto=function(){const c=_ca();const P=G.promMin||{};Object.keys(P).forEach(m=>{if(G.coal.includes(P[m])&&c.hasOwnProperty(m))c[m]=P[m]});return c}}
+{const _gcb=gCabinet;gCabinet=function(){_gcb();try{const P=G.promMin||{},ks=Object.keys(P).filter(m=>G.coal.includes(P[m]));if(!ks.length)return;
+ const br=ks.filter(m=>G.cab[m]!==P[m]);const n=document.createElement('p');n.className='small '+(br.length?'warn':'mute');n.innerHTML=`תיקים שהבטחתם בהסכמים: ${ks.map(m=>`${NG_MIN(m).replace('שר/ת ','')} – ${esc(P[m])}`).join(' · ')}.${br.length?' <b>הפרתם הבטחה: כל תיק שלא יימסר יפגע ביציבות.</b>':''}`;const h=$('#game h2');if(h)h.after(n);
+ const go=$('#cgo');if(go)go.addEventListener('click',()=>{const b2=ks.filter(m=>G.cab[m]!==P[m]);if(b2.length){G.stab-=12*b2.length;gLog(`<span class="warn">הפרתם את ההסכם הקואליציוני: ${b2.map(m=>NG_MIN(m).replace('שר/ת ','')).join(', ')} לא נמסרו כמו שהובטח.</span>`)}},{capture:true})}catch(e){}}}
+
+/* ================= מטבעות, משחקונים וחנות ================= */
+const coins=()=>+ls.get('kn-coins',0)||0;
+function coinAdd(n,why){n=Math.round(n);if(!n)return;ls.set('kn-coins',Math.max(0,coins()+n));coinLab();if(why&&G&&!$('#game').hidden)try{gLog(`🪙 +${n} מטבעות: ${why}`)}catch(e){}coinToast(n)}
+function coinToast(n){const t=document.createElement('div');t.className='cointoast';t.textContent=(n>0?'+':'')+n+' 🪙';document.body.appendChild(t);setTimeout(()=>t.remove(),1800)}
+function coinLab(){const b=$('#shopb');if(b)b.querySelector('span').textContent=`חנות · ${coins()} 🪙`}
+/* בונוס בתוך המשחק: פעם אחת בכל סבב */
+function mgBonus(score){if(!G||$('#game').hidden||score<=0)return'';const key=G.n+':'+(G.phase==='term'?'t'+G.tr:G.round);if(G.mgK===key)return'הבונוס במשחק כבר נוצל בסבב הזה. המטבעות נשמרים.';G.mgK=key;
+ const k=Math.min(1,score);let m='';if(G.phase==='camp'){const v=Math.round(40e3+k*110e3);G.money+=v;m=`+${fmtK(v)} לקופת הקמפיין`}else if(G.phase==='prim'&&G.car){const v=.01+k*.02;G.car.standing=Math.min(.95,G.car.standing+v);m='המעמד שלכם במפלגה עלה'}else if(G.phase==='term'){G.cred=Math.min(1,G.cred+.01+k*.02);m='האמון בכם עלה'}
+ if(m){gLog('🎮 '+m+'.');ls.set('kn-game',G);try{gRender()}catch(e){}}return m}
+const MG_END=(title,score,max,coinsWon)=>{coinAdd(coinsWon,'');const b=mgBonus(score/max);
+ gModal(`<h2>${title}: סיימתם</h2><p style="font-size:20px">ניקוד: <b>${score}</b> מתוך ${max}</p><p>הרווחתם <b>${coinsWon} 🪙</b>${b?`<br><span class="small">${b}</span>`:''}</p><div class="row" style="justify-content:flex-end;gap:8px"><button id="mgb">למשחקונים</button><button class="pri" id="mx">סגירה</button></div>`);$('#mx').onclick=gClose;$('#mgb').onclick=mgHub}
+/* מאגר מפלגות לשימוש במשחקונים */
+function mgParties(){try{if(G&&G.parties)return G.parties.filter(p=>p.s>0).map(p=>({n:p.n,c:p.c}))}catch(e){}const k=cur||K[K.length-1];return k.p.map(p=>({n:p[0],c:(typeof gInfo==='function'&&G?gInfo(p[0]).c:null)||PCOL(p[0])}))}
+const PCOL=n=>['#2b6cd8','#e5007d','#16a34a','#f08c00','#7a3fd1','#00a3a3','#c2378f','#8a5a2b'][[...n].reduce((a,c)=>a+c.charCodeAt(0),0)%8];
+/* 1. ספירת הקולות */
+function mgBallots(){const P=mgParties(),me=(G&&!$('#game').hidden)?myKey():P[0].n,meC=(P.find(p=>p.n===me)||P[0]).c,oth=P.filter(p=>p.n!==me);let score=0,left=25,tm=[],ok=0,bad=0;
+ gModal(`<h2 style="margin:0">ספירת הקולות</h2><p class="mute" style="margin:4px 0">הקולות נשפכים מהקלפי. לחצו רק על הפתקים של <b style="color:${meC}">${esc(me)}</b>, לפני שהם נעלמים. פתק של מפלגה אחרת מוריד נקודה.</p>
+ <div class="row" style="justify-content:space-between"><b>זמן: <span id="mgt">25</span></b><b>קולות: <span id="mgs">0</span></b></div><div class="mgfield" id="mgf" aria-live="off"></div><div class="row" style="justify-content:flex-end;margin-top:10px"><button id="mx">יציאה</button></div>`);
+ const f=$('#mgf'),stop=()=>tm.forEach(t=>{clearInterval(t);clearTimeout(t)});$('#mx').onclick=()=>{stop();gClose()};
+ const spawn=()=>{const mine=Math.random()<.42,p=mine?{n:me,c:meC}:oth[Math.floor(Math.random()*oth.length)]||{n:'אחר',c:'#888'};const b=document.createElement('button');b.className='mgnote';b.style.cssText=`left:${5+Math.random()*78}%;top:${5+Math.random()*70}%;--pc:${p.c}`;b.innerHTML=`<b>${esc(p.n)}</b>`;b.setAttribute('aria-label',p.n);
+  b.onclick=()=>{if(b.dataset.x)return;b.dataset.x=1;if(p.n===me){score++;ok++;b.classList.add('ok')}else{score=Math.max(0,score-1);bad++;b.classList.add('no')}$('#mgs').textContent=score;setTimeout(()=>b.remove(),250)};
+  f.appendChild(b);tm.push(setTimeout(()=>b.remove(),1300))};
+ tm.push(setInterval(spawn,520));tm.push(setInterval(()=>{left--;const e=$('#mgt');if(e)e.textContent=left;if(left<=0){stop();MG_END('ספירת הקולות',score,22,score*3)}},1000))}
+/* 2. תליית שלט: לעצור בזמן */
+function mgBill(){let round=0,hits=0,pos=0,dir=1,raf=0,zone=30,speed=1.1;const N=6;
+ const draw=()=>{gModal(`<h2 style="margin:0">תליית שלט</h2><p class="mute" style="margin:4px 0">המנוף מזיז את השלט. עצרו אותו בדיוק מעל העמוד, באזור הירוק. ${N} שלטים, וכל אחד קשה יותר.</p>
+  <div class="row" style="justify-content:space-between"><b>שלט ${round+1} מתוך ${N}</b><b>הצלחות: ${hits}</b></div><div class="mgbar"><i class="z" style="left:${50-zone/2}%;width:${zone}%"></i><i class="m" id="mgm"></i></div><div class="row" style="justify-content:flex-end;margin-top:12px;gap:8px"><button id="mx">יציאה</button><button class="pri" id="mgo">עצור!</button></div>`);
+  $('#mx').onclick=()=>{cancelAnimationFrame(raf);gClose()};$('#mgo').focus();
+  const m=$('#mgm');const step=()=>{pos+=dir*speed;if(pos>=100||pos<=0)dir*=-1;pos=Math.max(0,Math.min(100,pos));if(m)m.style.left=pos+'%';raf=requestAnimationFrame(step)};raf=requestAnimationFrame(step);
+  $('#mgo').onclick=()=>{cancelAnimationFrame(raf);const hit=Math.abs(pos-50)<=zone/2;if(hit)hits++;m.classList.add(hit?'ok':'no');round++;zone=Math.max(8,zone-4);speed+=.45;setTimeout(()=>round<N?draw():MG_END('תליית שלט',hits,N,hits*15),550)}};
+ draw()}
+/* 3. עימות טלוויזיוני */
+const MG_DEB=[['"אתם לא יודעים כלום על כלכלה."',['הנה התוכנית שלנו, עם מספרים: מס נמוך יותר למעמד הביניים.','ואתם יודעים? המחירים עלו בזמן שלכם.','אני לא מתכוון לענות על זה.']],
+ ['"המפלגה שלכם הוקמה אתמול."',['נכון, ולכן אין לנו חובות לאף אחד חוץ מלבוחרים.','גם אתם הייתם פעם חדשים.','זה לא נכון!']],
+ ['"אתם תפרקו את הקואליציה בשבוע הראשון."',['חתמנו על כל מה שהבטחנו, ואנחנו עומדים בזה.','אתם פירקתם שלוש קואליציות.','נראה.']],
+ ['"מה תעשו עם יוקר המחיה?"',['פתיחת היבוא, ותחרות אמיתית ברשתות השיווק.','זה באחריות הממשלה הקודמת.','זו שאלה מצוינת.']],
+ ['"איך תגנו על תושבי הדרום?"',['תקציב מיגון מלא, ויד קשה מול כל ירי.','הייתי שם בשבוע שעבר, ואתם לא.','צה"ל יודע מה לעשות.']],
+ ['"אתם מבטיחים ולא מקיימים."',['תבדקו מה עשינו בעירייה: כל הבטחה עם תאריך.','אתם הבטחתם רכבת לאילת לפני עשרים שנה.','זה לא הוגן.']],
+ ['"מי בכלל מממן אתכם?"',['כל תרומה מפורסמת באתר. תבדקו.','מי שמממן אתכם יודע למה.','אני לא זוכר.']],
+ ['"אתם רוצים לכפות דת על כולם."',['אנחנו רוצים שכל אחד יחיה איך שהוא בוחר, ושיכבדו את השבת במרחב הציבורי.','אתם רוצים למחוק את המסורת.','בכלל לא.']],
+ ['"הצעירים בורחים מהארץ."',['לכן דיור בר השגה הוא הדבר הראשון שנעשה.','הם בורחים בגללכם.','זה לא נכון, רוב הצעירים נשארים.']],
+ ['"אין לכם ניסיון ביטחוני."',['יש לנו קצינים בכירים ברשימה, והם יובילו את התחום.','גם לכם לא היה, ותראו איך זה נגמר.','ביטחון זה לא הכול.']]];
+function mgDebate(){const Q=MG_DEB.slice().sort(()=>Math.random()-.5).slice(0,5);let i=0,pts=0,tmr=0,left=0;
+ const next=()=>{if(i>=Q.length)return MG_END('עימות טלוויזיוני',pts,10,pts*7);const q=Q[i],ord=[0,1,2].sort(()=>Math.random()-.5);left=7;
+  gModal(`<h2 style="margin:0">עימות טלוויזיוני</h2><div class="row" style="justify-content:space-between;margin:6px 0"><b>שאלה ${i+1} מתוך ${Q.length}</b><b>⏱ <span id="mgt">7</span></b></div>
+  <p class="mgq">היריב: ${esc(q[0])}</p><div class="opts">${ord.map(j=>`<button class="copt" data-r="${j}">${esc(q[1][j])}</button>`).join('')}</div><p class="small mute">תשובה עניינית שווה 2 נקודות, עקיצה חזרה שווה נקודה, והתחמקות לא שווה כלום.</p><div class="row" style="justify-content:flex-end"><button id="mx">יציאה</button></div>`);
+  $('#mx').onclick=()=>{clearInterval(tmr);gClose()};
+  const ans=j=>{clearInterval(tmr);const g=j===0?2:j===1?1:0;pts+=g;$('#ownm').querySelectorAll('[data-r]').forEach(b=>{b.disabled=true;if(+b.dataset.r===0)b.classList.add('good')});const fb=document.createElement('p');fb.className=g===2?'good':g===1?'':'warn';fb.textContent=j<0?'הזמן נגמר. שתקתם מול המצלמה.':g===2?'תשובה חזקה. הקהל מוחא כפיים.':g===1?'עקיצה טובה, אבל לא תשובה.':'התחמקות. הפרשנים לא יסלחו.';$('#ownm .opts').after(fb);i++;setTimeout(next,1300)};
+  $('#ownm').querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>ans(+b.dataset.r));
+  tmr=setInterval(()=>{left--;const e=$('#mgt');if(e)e.textContent=left;if(left<=0)ans(-1)},1000)};
+ next()}
+/* 4. ניחוש מנדטים מההיסטוריה */
+function mgSeats(){const pool=[];K.forEach(k=>k.p.forEach(p=>{if(p[1]>=4)pool.push([k,p])}));const Q=pool.sort(()=>Math.random()-.5).slice(0,5);let i=0,pts=0,earned=0;
+ const next=()=>{if(i>=Q.length)return MG_END('כמה מנדטים?',pts,10,earned);const [k,p]=Q[i];
+  gModal(`<h2 style="margin:0">כמה מנדטים?</h2><p class="mute" style="margin:4px 0">שאלה ${i+1} מתוך ${Q.length}. כמה מנדטים קיבלה המפלגה בבחירות האמיתיות?</p>
+  <p class="mgq">${esc(p[0])}<br><span class="small">הבחירות לכנסת ה-${k.n}, ${k.y}</span></p><label for="mgv" class="small">הניחוש שלכם: <b id="mgn">15</b></label><input type="range" id="mgv" min="0" max="50" value="15" style="width:100%"><div class="row" style="justify-content:flex-end;gap:8px;margin-top:10px"><button id="mx">יציאה</button><button class="pri" id="mgo">לבדוק</button></div>`);
+  $('#mgv').oninput=e=>$('#mgn').textContent=e.target.value;$('#mx').onclick=gClose;
+  $('#mgo').onclick=()=>{const g=+$('#mgv').value,d=Math.abs(g-p[1]),w=d===0?2:d<=2?1:0,c=d===0?30:d<=2?15:d<=5?5:0;pts+=w;earned+=c;$('#mgo').disabled=true;const fb=document.createElement('p');fb.className=w?'good':'warn';fb.textContent=`התשובה: ${p[1]} מנדטים. ${d===0?'בול!':d<=2?'קרוב מאוד.':d<=5?'לא רחוק.':'רחוק.'} (+${c} 🪙)`;$('#mgv').after(fb);i++;setTimeout(next,1500)}};
+ next()}
+const MGS=[['ballot','ספירת הקולות','לוחצים על הפתקים של המפלגה שלכם, במהירות',mgBallots],['bill','תליית שלט','עוצרים את המנוף בדיוק בזמן',mgBill],['debate','עימות טלוויזיוני','בוחרים את התשובה הנכונה מול היריב, מהר',mgDebate],['seats','כמה מנדטים?','מנחשים תוצאות אמיתיות מההיסטוריה',mgSeats]];
+function mgHub(){const inG=G&&!$('#game').hidden;gModal(`<h2 style="margin:0">משחקונים</h2><p class="mute" style="margin:4px 0">כל משחקון מרוויח מטבעות לחנות. ${inG?'באמצע משחק, פעם אחת בכל סבב, הוא נותן גם בונוס: תקציב בקמפיין, מעמד בפריימריז או אמון בקדנציה.':'באמצע משחק הם נותנים גם בונוס בתוך המשחק.'}</p>
+ <div class="mggrid">${MGS.map(g=>`<button class="mgcard" data-mg="${g[0]}"><b>${g[1]}</b><span class="small">${g[2]}</span></button>`).join('')}</div><p class="small" style="margin:10px 0 0">יש לכם <b>${coins()} 🪙</b></p><div class="row" style="justify-content:flex-end;gap:8px"><button id="mgs2">לחנות</button><button class="pri" id="mx">סגירה</button></div>`);
+ $('#mx').onclick=gClose;$('#mgs2').onclick=shopOpen;$('#ownm').querySelectorAll('[data-mg]').forEach(b=>b.onclick=()=>MGS.find(g=>g[0]===b.dataset.mg)[3]())}
+/* חנות */
+const SHOP=[['donor','תורם גדול','+300K לקופת הקמפיין (בפריימריז: +100K)',150,()=>G.phase==='camp'||G.phase==='prim',()=>{G.money+=G.phase==='camp'?3e5:1e5}],
+ ['pr','יחצ"ן מנוסה','+5% אמון הציבור',200,()=>G.cred<1,()=>{G.cred=Math.min(1,G.cred+.05)}],
+ ['digital','קמפיין דיגיטלי','+6% תמיכה בכל קהלי היעד',300,()=>G.phase==='camp',()=>{G.rec=G.rec.map(r=>Math.min(1,r+.06))}],
+ ['adv','יועץ אסטרטגי','פעולה נוספת בכל סבב, עד סוף המשחק',400,()=>!(G.perks||{}).adv,()=>{G.perks=G.perks||{};G.perks.adv=true;G.ap=(G.ap||0)+1}],
+ ['med','מגשר קואליציוני','במשא ומתן: הרף לחתימה נמוך ב-10%, ו-7 ימים נוספים למנדט',250,()=>!(G.perks||{}).med,()=>{G.perks=G.perks||{};G.perks.med=true;if(G.ng&&G.ng.n===G.n)G.ng.days+=7}],
+ ['calm','שיחת פיוס','+10% יציבות לקואליציה',180,()=>G.phase==='term'&&G.inGov,()=>{G.stab=Math.min(100,(G.stab||0)+10)}]];
+function shopOpen(){const inG=G&&!$('#game').hidden&&!['won','retired','ousted','dead'].includes(G.phase);
+ gModal(`<h2 style="margin:0">חנות</h2><p class="mute" style="margin:4px 0">יש לכם <b>${coins()} 🪙</b>. מרוויחים מטבעות במשחקונים, כשעוברים את אחוז החסימה, כשמקימים ממשלה וכשמגשימים מטרה. ${inG?'':'<b>אפשר לקנות רק באמצע משחק.</b>'}</p>
+ <div class="shopl">${SHOP.map(s=>{const can=inG&&(()=>{try{return s[4]()}catch(e){return false}})(),aff=coins()>=s[3];return`<div class="shopi"><div><b>${s[1]}</b><div class="small mute">${s[2]}</div></div><button class="${can&&aff?'pri':''}" data-buy="${s[0]}" ${can&&aff?'':'disabled'}>${s[3]} 🪙${!inG?'':!can?' · לא זמין עכשיו':!aff?' · חסר':''}</button></div>`}).join('')}</div>
+ <div class="row" style="justify-content:flex-end;gap:8px;margin-top:10px"><button id="mgh">למשחקונים</button><button class="pri" id="mx">סגירה</button></div>`);
+ $('#mx').onclick=gClose;$('#mgh').onclick=mgHub;
+ $('#ownm').querySelectorAll('[data-buy]').forEach(b=>b.onclick=()=>{const s=SHOP.find(x=>x[0]===b.dataset.buy);if(coins()<s[3])return;ls.set('kn-coins',coins()-s[3]);coinLab();s[5]();gLog(`🛒 קניתם בחנות: ${s[1]}.`);ls.set('kn-game',G);try{gRender()}catch(e){}stats();shopOpen()})}
+/* כפתורים בכותרת */
+try{const mb=$('#mus');if(mb&&!$('#shopb')){const mk=(id,svg,fn)=>{const b=document.createElement('button');b.id=id;b.className='tbtn';b.innerHTML=svg+'<span></span>';b.onclick=fn;mb.before(b);return b};
+ mk('mgb2','<svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="7" width="20" height="11" rx="5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M7 10v5M4.5 12.5h5" stroke="currentColor" stroke-width="2.2"/><circle cx="16" cy="11" r="1.4" fill="currentColor"/><circle cx="18" cy="14" r="1.4" fill="currentColor"/></svg>',mgHub).querySelector('span').textContent='משחקונים';
+ mk('shopb','<svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16l-1.5 12h-13z M8 8V6a4 4 0 0 1 8 0v2" fill="none" stroke="currentColor" stroke-width="2.2"/></svg>',shopOpen);coinLab()}}catch(e){}
+/* מטבעות על הישגים במשחק */
+{const _ge=gElection;gElection=function(){_ge.apply(this,arguments);try{const s=(G.result||{})[myKey()]||0,key='e'+G.n+':'+(G.cycle||1);if(s>0&&G.cK!==key){G.cK=key;coinAdd(50+s*3,`עברתם את אחוז החסימה עם ${s} מנדטים`)}}catch(e){}}}
+{const _gr=gRoles;gRoles=function(){try{if(G.inGov&&G.ccK!==G.n){G.ccK=G.n;coinAdd(120,'הקמתם ממשלה')}}catch(e){}return _gr.apply(this,arguments)}}
+{const _gv=gVictory;gVictory=function(f){try{if(!G.won)coinAdd(300,'הגשמתם את המטרה')}catch(e){}return _gv(f)}}
+
+window.__kn={ngOpen:i=>ngOpen(i),ngSt:()=>ngSt(),mgHub:()=>mgHub(),shopOpen:()=>shopOpen(),coins:()=>coins(),ageRetire:f=>ageRetire(f),setLang:l=>setLang(l),trivGen:n=>trivGen(n),buildQs:()=>buildQs(),termList:()=>termList(),fuPick:(a,b)=>fuPick(a,b),chRec:(a,b,c)=>chRec(a,b,c),gShares:()=>gShares(),myKey:()=>myKey(),vwSay:j=>vwSay(j),vwSt:()=>vwSt(),gPrim:()=>gPrim(),primDay:()=>primDay(),triviaAsk:()=>triviaAsk(),quizOpen:()=>quizOpen(),TRIV,tourOpen:()=>tourOpen(),gDeadlock:()=>gDeadlock(),gCoalition:()=>gCoalition(),coalTry:e=>coalTry(e),gVictory:f=>gVictory(f),gRoles:()=>gRoles(),gCabinet:()=>gCabinet(),evSplit:l=>evSplit(l),MU,label:()=>label(),get G(){return G},gRender:()=>gRender()};
 }
 </script>
 <style id="skins2">
@@ -2190,6 +2337,38 @@ window.__kn={ageRetire:f=>ageRetire(f),setLang:l=>setLang(l),trivGen:n=>trivGen(
 :root[data-skin=cards] footer{color:var(--mute)}
 :root[data-skin=cards] .volw{background:#13284d;border-color:#2f5aa0}
 :root[data-skin=cards] a{color:#ffd765}
+</style>
+<style id="gamescss">
+.ngl{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+.ngd{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 12px;border-radius:12px;background:rgba(127,127,127,.12)}
+.ngb{display:flex;gap:4px;flex-shrink:0}
+.ngb button{padding:6px 10px;min-height:34px;opacity:.75}
+.ngb button.on{opacity:1;outline:2px solid currentColor;font-weight:700}
+.ngb button[data-v="0"].on{background:#c0392b;color:#fff}.ngb button[data-v="1"].on{background:#d9a21b;color:#111}.ngb button[data-v="2"].on{background:#2e8b57;color:#fff}
+.ngneed{position:absolute;top:-4px;bottom:-4px;width:3px;background:currentColor;border-radius:2px}
+.ngc h3{font-size:1.05em}
+@media (max-width:560px){.ngd{flex-direction:column;align-items:stretch}.ngb{justify-content:stretch}.ngb button{flex:1}}
+.mgfield{position:relative;height:300px;border-radius:14px;background:linear-gradient(#eef2f8,#cfd8e6);overflow:hidden;margin-top:8px;touch-action:manipulation}
+#ownm .mgnote{position:absolute;width:24%;min-height:52px;background:#fff;color:#111;border:0;border-top:8px solid var(--pc);border-radius:6px;box-shadow:0 4px 10px rgba(0,0,0,.18);padding:6px;font-size:14px;line-height:1.15;animation:mgIn .2s ease-out;cursor:pointer}
+#ownm .mgnote.ok{background:#bdf0c9;transform:scale(1.1)}#ownm .mgnote.no{background:#f7c1bb;transform:rotate(8deg)}
+@keyframes mgIn{from{transform:scale(.4);opacity:0}}
+.mgbar{position:relative;height:64px;border-radius:12px;background:linear-gradient(#bcd6f2,#e6eef7);margin-top:12px;overflow:hidden}
+.mgbar .z{position:absolute;top:0;bottom:0;background:rgba(46,139,87,.45);border-inline:3px dashed #2e8b57}
+.mgbar .m{position:absolute;top:8px;width:56px;height:40px;margin-left:-28px;background:var(--acc,#e5007d);border:3px solid #fff;border-radius:4px;box-shadow:0 3px 0 rgba(0,0,0,.25)}
+.mgbar .m::before{content:'';position:absolute;left:50%;top:-14px;width:2px;height:14px;background:#333}
+.mgbar .m.ok{background:#2e8b57}.mgbar .m.no{background:#c0392b}
+.mgq{font-size:1.25em;font-weight:700;margin:10px 0;line-height:1.35}
+.copt.good{outline:3px solid #2e8b57}
+.mggrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.mgcard{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:start;padding:14px;border-radius:14px;min-height:84px}
+.mgcard b{font-size:1.1em}
+@media (max-width:480px){.mggrid{grid-template-columns:1fr}}
+.shopl{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.shopi{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 12px;border-radius:12px;background:rgba(127,127,127,.12)}
+.shopi button{flex-shrink:0;white-space:nowrap}
+.cointoast{position:fixed;top:70px;left:50%;transform:translateX(-50%);background:#ffd34d;color:#111;font-weight:700;padding:8px 18px;border-radius:999px;box-shadow:0 6px 20px rgba(0,0,0,.25);z-index:9999;animation:ctIn 1.8s ease-out both;pointer-events:none}
+@keyframes ctIn{0%{opacity:0;transform:translate(-50%,10px)}15%{opacity:1;transform:translate(-50%,0)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-14px)}}
+@media (prefers-reduced-motion:reduce){.mgnote,.cointoast{animation:none}}
 </style>
 </body>
 </html>
