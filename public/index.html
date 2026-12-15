@@ -2164,17 +2164,29 @@ function crFire(){if(!G||G.phase!=='term')return;const key=G.n+':'+G.tr;if(G.crK
    כל שורה קבועה מזוהה במזהה. כשקובץ voices/<מזהה>.mp3 קיים ורשום ב-VOXF, הוא מתנגן. אחרת: כתוביות בלבד */
 const VOXF=new Set([]);
 /* קולות אמיתיים שהוקלטו באישור: השם על המסך מתחלף לשם המקליט רק בשורה שיש לה הקלטה */
-const VOXW={segal:'עמית סגל',arbel:'יורם ארבל',yavin:'חיים יבין'};
+const VOXW={segal:'רון הדר',arbel:'גדעון שפי',yavin:'שמואל אורן'};
 function clReal(o,who){try{if(VOXF.has(voId(o.t))){o.vox.nm=VOXW[who];o.fem=false;o.vox.tag=who==='arbel'?'פרשן · נגד':'פרשן · בעד'}}catch(e){}return o}
-const VO={want:()=>ls.get('kn-voice',true)!==false,on:()=>VOXF.size>0&&ls.get('kn-voice',true)!==false};
+const TTS=(()=>{try{return 'speechSynthesis' in window&&typeof SpeechSynthesisUtterance!=='undefined'}catch(e){return false}})();
+const VO={want:()=>ls.get('kn-voice',true)!==false,on:()=>(VOXF.size>0||TTS)&&ls.get('kn-voice',true)!==false};
+/* קולות ממוחשבים: לכל דובר קול משלו לפי מגדר, מבטא וזהות */
+let VHE=null;const vHe=()=>{try{const L=speechSynthesis.getVoices();if(L.length){VHE=L.filter(v=>/^he|^iw/i.test(v.lang));VHE.sort((a,b)=>(b.localService?0:1)-(a.localService?0:1))}}catch(e){}return VHE||[]};
+try{if(TTS){vHe();speechSynthesis.onvoiceschanged=()=>{VHE=null;vHe()}}}catch(e){}
+const V_F=/carmit|hila|female|woman|אישה|zira|sarah|noa|yael|michal/i,V_M=/asaf|avri|male|man|גבר|david|daniel|ido/i;
+function vPick(fem,k){const L=vHe();if(!L.length)return null;const g=L.filter(v=>fem?V_F.test(v.name)&&!/\bmale/i.test(v.name.replace(/female/i,'')):V_M.test(v.name)&&!/female/i.test(v.name));const P=g.length?g:L;return{v:P[k%P.length],own:!!g.length}}
+/* מבטא: מהירות וגובה שונים לכל קהילה */
+const V_ACC={ar:{r:.9,p:.94},ru:{r:.86,p:.9},hr:{r:.94,p:1.04},sf:{r:1.06,p:1.02}};
+function vProf(key,fem,acc){const h=Math.abs(clHash('v:'+key));const pk=vPick(fem,h);const a=V_ACC[acc]||{r:1,p:1};
+ let pitch=(pk&&pk.own?1:(fem?1.3:.72))*a.p*(.84+(h%9)*.04),rate=a.r*(.9+(Math.floor(h/8)%8)*.03);return{voice:pk&&pk.v,pitch:Math.max(.1,Math.min(2,pitch)),rate}}
+function ttsSay(text,prof,done){let fin=false;const end=ok=>{if(fin)return;fin=true;done&&done(ok)};
+ try{if(!TTS||!vHe().length)return end(false);speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(String(text).replace(/^["״]|["״]$/g,''));u.lang='he-IL';if(prof.voice)u.voice=prof.voice;u.pitch=prof.pitch;u.rate=prof.rate;u.onend=()=>end(true);u.onerror=()=>end(false);speechSynthesis.speak(u);setTimeout(()=>end(false),3000+String(text).length*140)}catch(e){end(false)}}
 let VAU=null;
 function voSay(vid,done){let fin=false;const end=ok=>{if(fin)return;fin=true;done&&done(ok)};
  if(!VO.on()||!vid||!VOXF.has(vid))return end(false);
  try{VAU=VAU||new Audio();VAU.muted=false;VAU.src='voices/'+vid+'.mp3';VAU.onended=()=>end(true);VAU.onerror=()=>end(false);const p=VAU.play();if(p&&p.catch)p.catch(()=>end(false));setTimeout(()=>end(false),15000)}catch(e){end(false)}}
 /* מזהה קבוע לכל משפט: הקלטה בשם הזה מתנגנת כשהמשפט מופיע */
 const voId=t=>{t=String(t||'').replace(/^["״]|["״]$/g,'').trim();let h=2166136261;for(const c of t){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return 'r'+(h>>>0).toString(36)};
-function voStop(){try{if(VAU){VAU.pause();VAU.onended=null}}catch(e){}}
-function voUnlock(){try{if(!VO.on())return;VAU=VAU||new Audio();const f=[...VOXF][0];VAU.src='voices/'+f+'.mp3';VAU.muted=true;const p=VAU.play();if(p&&p.then)p.then(()=>{VAU.pause();VAU.muted=false},()=>{VAU.muted=false})}catch(e){}}
+function voStop(){try{if(VAU){VAU.pause();VAU.onended=null}}catch(e){}try{if(TTS)speechSynthesis.cancel()}catch(e){}}
+function voUnlock(){try{if(TTS&&VO.on()){const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u)}}catch(e){}try{if(!VO.on()||!VOXF.size)return;VAU=VAU||new Audio();const f=[...VOXF][0];VAU.src='voices/'+f+'.mp3';VAU.muted=true;const p=VAU.play();if(p&&p.then)p.then(()=>{VAU.pause();VAU.muted=false},()=>{VAU.muted=false})}catch(e){}}
 /* השורות הקבועות של המגישים: [מי מקליט, הטקסט] */
 const VL={n_radio_open:['קריין רדיו, גבר','כאן קול המדינה, והנה החדשות.'],n_radio_more:['קריין רדיו, גבר','ובחדשות נוספות:'],n_radio_close:['קריין רדיו, גבר','עד כאן החדשות.'],
  n_reel_open:['קריין יומן קולנוע, גבר, בסגנון ישן','יומן הבד מציג.'],n_reel_close:['קריין יומן קולנוע, גבר, בסגנון ישן','סוף היומן.'],
@@ -2236,7 +2248,7 @@ function clOp(ax,v){try{const pr=PR_PRAISE[ax][v>0?1:0],cr=PR_CRIT[ax][v<0?0:1];
 const NW={
  open:['ערב טוב. אנחנו פותחים במה שהעסיק היום את הכנסת.','ערב טוב. ההחלטה שעל סדר היום מעוררת סערה, ואנחנו נצלול לתוכה.','שלום רב. מהכנסת מגיעה הכרעה שכדאי להתעכב עליה.','ערב טוב, ואנחנו נכנסים ישר לעניין.'],
  openR:['כאן קול המדינה. מהכנסת מדווחים על הכרעה חשובה.','כאן קול המדינה, והנה החדשות. בכנסת התקבלה היום החלטה.'],
- to:['עמית, אני מניח שאתה רואה את זה אחרת.','עמית, אתה מהנהן בחוסר שכנוע.','ועכשיו לצד השני. עמית?'],
+ to:['רון, אני מניח שאתה רואה את זה אחרת.','רון, אתה מהנהן בחוסר שכנוע.','ועכשיו לצד השני. רון?'],
  close:['נמשיך לעקוב. לילה טוב.','המחלוקת הזאת עוד תלווה אותנו. ערב טוב.','הציבור יכריע בקלפי, ואנחנו נמשיך לדווח.'],
  Y:[[['נדרש אומץ כדי להושיט יד. זו החלטה של מנהיגות שמביטה אל העתיד.','הסדר מדיני הוא לא חולשה. הוא הביטחון האמיתי של הדור הבא.','סוף סוף מישהו שמבין שאת המציאות משנים גם ליד שולחן המשא ומתן.','יש כאן שיקול דעת מפוכח, שמעדיף פתרון ארוך טווח על פני כותרת חולפת.'],
      ['זו החלטה שמשדרת נחישות. בשכונה שלנו, הרתעה היא שם המשחק.','ביטחון אינו מותרות. מדינה שמהססת ברגע האמת משלמת על כך ביוקר.','יש כאן עמידה איתנה על האינטרס הלאומי, בלי להתנצל ובלי לגמגם.','ההכרעה הזאת מחזירה לצבא את חופש הפעולה, ובצדק.']],
@@ -2375,10 +2387,10 @@ function clDlg(a,i,bad,s){const mk=myKey(),me=G.name||'ראש הרשימה',SL=(
  paper:[[0,'המודעה',`${mk}: הקול שלכם, העתיד שלכם.`],[1,'קורא בבית קפה',bad?'מודעה יפה, ומה עם התוכן?':'תראי, מודעה של '+mk+'. נשמע רציני.']],
  truck:[[0,'הרמקול',`"${SL}" הצביעו ${mk}!`],[1,'תושבת השכונה',bad?'שוב הרעש הזה באמצע היום?':`יאללה ${mk}!`]],
  whatsapp:[[0,'הודעה בקבוצה',`${mk} הם היחידים שמבינים אותנו. תעבירו הלאה!`],[1,'חבר בקבוצה',bad?'מי הכניס את הספאם הזה לקבוצה?':'הועבר. 👍']],
- podcast:[[1,'יורם ארבל',pk(ARB.pod,'a')],[0,me,sd?`שאלו אותי על ${sd[2]}. אמרתי "${sd[3]}", ואני מאחורי זה.`:'נמאס לי לראות איך מזניחים את האנשים.'],[1,'יורם ארבל',pk(ARB.pers,'b')],[0,me,pk(['קפה, עיתון ושעה עם הילדים, בלי טלפון.','ריצה בפארק, ואז ארוחה אצל אמא.','האמת? ישן עד עשר.'],'p')]],
+ podcast:[[1,VOXW.arbel,pk(ARB.pod,'a')],[0,me,sd?`שאלו אותי על ${sd[2]}. אמרתי "${sd[3]}", ואני מאחורי זה.`:'נמאס לי לראות איך מזניחים את האנשים.'],[1,VOXW.arbel,pk(ARB.pers,'b')],[0,me,pk(['קפה, עיתון ושעה עם הילדים, בלי טלפון.','ריצה בפארק, ואז ארוחה אצל אמא.','האמת? ישן עד עשר.'],'p')]],
  rally:[[0,me,clQuote(i.ax|0,1)],[1,'הקהל',i.cold?'(מחיאות כפיים מנומסות)':`${mk}! ${mk}! ${mk}!`]],
  door:[[0,'מתנדבת',`שלום, אנחנו מ${mk}. יש לך דקה?`],[1,'דייר',bad?'שמעתי את זה כבר בבחירות הקודמות.':'יש לי שאלה אחת: מה תעשו עם יוקר המחיה?'],[0,'מתנדבת',clQuote(2,0)],[1,'דייר',bad?'נראה. שלום.':'בסדר. אני אחשוב על זה.']],
- interview:[[1,'יורם ארבל',pk(ARB.q,'q')],[0,me,i.ch===0?'אני אגיד את זה בפשטות: נוריד מחירים, נחזק את הביטחון ונגמור עם השחיתות.':i.ch===1?'זה נושא מורכב, ואני לא אתן תשובות קלות.':'השאלה האמיתית היא בכלל משהו אחר.'],[1,'יורם ארבל',pk(i.ch===2?ARB.dodge:i.ch===0&&bad?ARB.doubt:i.ch===1?ARB.care:ARB.ok,'f')]],
+ interview:[[1,VOXW.arbel,pk(ARB.q,'q')],[0,me,i.ch===0?'אני אגיד את זה בפשטות: נוריד מחירים, נחזק את הביטחון ונגמור עם השחיתות.':i.ch===1?'זה נושא מורכב, ואני לא אתן תשובות קלות.':'השאלה האמיתית היא בכלל משהו אחר.'],[1,VOXW.arbel,pk(i.ch===2?ARB.dodge:i.ch===0&&bad?ARB.doubt:i.ch===1?ARB.care:ARB.ok,'f')]],
  speech:[[0,me,clQuote(i.ax|0,i.tone)],[1,'קריאת ביניים',i.tone?'בושה! תתבייש!':'כל הכבוד!'],[1,'יו"ר הכנסת','חבר הכנסת, הזמן שלך נגמר.']],
  funds:[[1,'תורם',`כמה אתם צריכים כדי לנצח?`],[0,me,'כל שקל כאן הוא קול ביום הבחירות.'],[1,'תורם','אתם יכולים לסמוך עליי.']],
  recruit:[[1,'המועמד החדש','החלטתי להצטרף, כי צריך מישהו שמחליט.'],[0,me,'ברוך הבא לרשימה. עכשיו מתחילים לעבוד.']],
@@ -2388,7 +2400,7 @@ function clDlg(a,i,bad,s){const mk=myKey(),me=G.name||'ראש הרשימה',SL=(
  tour:[[1,'בעל דוכן בשוק','אף שר לא הגיע לכאן עשרים שנה.'],[0,me,'באתי לשמוע, לא לדבר. מה הכי קשה פה?'],[1,'בעל דוכן בשוק','המחירים. פשוט המחירים.']],
  mem:[[0,me,'תתפקדו, ותכריעו מי יהיה ברשימה.'],[1,'עובר בקניון',bad?'לא תודה, אני ממהר.':'איפה חותמים?']],
  branch:[[1,'יו"ר הסניף','מזמן לא ראינו פה מישהו מההנהגה.'],[0,me,'המפלגה מתחילה בסניפים. אני כאן כדי להקשיב.']],
- media:[[1,'יורם ארבל',pk(ARB.med,'m')],[0,me,'הגיע הזמן לדור חדש.']],
+ media:[[1,VOXW.arbel,pk(ARB.med,'m')],[0,me,'הגיע הזמן לדור חדש.']],
  homes:[[1,'חבר מרכז','למה שנצביע לך בפריימריז?'],[0,me,clQuote(2,0)],[1,'חברת מרכז',bad?'שמענו כבר.':'זה נשמע רציני.']],
  senior:[[1,'השר הבכיר','אני תומך בך. אל תאכזב אותי.'],[0,me,'תודה. לא אאכזב.']]};
  L.fund=L.funds;return L[a]||[[0,me,`${mk}.`]]}
@@ -2431,7 +2443,11 @@ function clipNext(){const c=CLQ.shift();if(!c){CLB=false;return}CLB=true;if(!CLF
   sub.textContent='';const t0=performance.now(),minD=Math.max(1500,Math.min(4200,cp.t.length*45));let typed=false,spoke=false,adv=false;
   const go=()=>{if(adv)return;if(!typed||!spoke)return;adv=true;const w=Math.max(0,minD-(performance.now()-t0));CLT.push(setTimeout(()=>show(k+1),w+250))};
   if(rm){sub.textContent=cp.t;typed=true}else{let n=0;const ty=()=>{n+=2;sub.textContent=cp.t.slice(0,n);if(n<cp.t.length)CLT.push(setTimeout(ty,26));else{typed=true;go()}};ty()}
-  const vid=cp.vid&&VOXF.has(cp.vid)?cp.vid:voId(cp.sp||cp.t);if(VO.on()&&!cp.poll&&VOXF.has(vid)){voSay(vid,()=>{spoke=true;scr.className=scr.className.replace(/ talk\d/g,'');go()})}else{spoke=true;CLT.push(setTimeout(()=>{scr.className=scr.className.replace(/ talk\d/g,'');go()},minD))}
+  const vid=cp.vid&&VOXF.has(cp.vid)?cp.vid:voId(cp.sp||cp.t),after=()=>{spoke=true;scr.className=scr.className.replace(/ talk\d/g,'');go()};
+  if(VO.on()&&!cp.poll&&VOXF.has(vid)){voSay(vid,after)}
+  else if(VO.on()&&!cp.poll&&TTS&&vHe().length){const lab=cp.sp?String(cp.t).split(':')[0]:'',key=cp.vox?cp.vox.nm:lab||(cp.w===0?(c.an||'anchor'):'w'+cp.w+':'+c.seed),me=G&&(G.name||myKey());let acc='';try{acc=lab&&(lab===me||lab===G.name)?ethOf(myKey()):''}catch(e){}
+   const lf=/(עוברת|תושבת|מתנדבת|חברת|המגישה|המראיינת|פרשנית|קוראת|נציגת|מגישת|השרה|מורה|אמא)/.test(lab)?true:/(עובר|דייר|בעל |תורם|המועמד|ראש |נציג|עיתונאי|יו"ר|קורא|חבר |מגיש|השר |קריין|צופה|רמקול|הקהל)/.test(lab)?false:null;
+   ttsSay(cp.sp||cp.t,vProf(key,lf!=null?lf:!!femOf(cp),acc),after)}else{spoke=true;CLT.push(setTimeout(()=>{scr.className=scr.className.replace(/ talk\d/g,'');go()},minD))}
   if(rm)go()};
  CLT.push(setTimeout(()=>show(0),lead))}
 
