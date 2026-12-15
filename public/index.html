@@ -2011,20 +2011,39 @@ const ACH=[['start','צעד ראשון','התחלתם משחק בכנסת הזו
  ['oppl','ראש האופוזיציה','הובלתם את האופוזיציה','📣'],['full','קדנציה מלאה','הממשלה שלכם שרדה עד הסוף','🧱'],['fell','נפילה','הממשלה נפלה תחתיכם','💥'],['laws3','מצע מתממש','שלוש החלטות ברוח המצע בקדנציה אחת','📜'],['goal','חלום שהתגשם','הגשמתם מטרה','🏆'],
  ['cyc2','סיבוב שני','שתי מערכות בחירות במשחק אחד','🔂'],['cyc3','שורדים','שלוש מערכות בחירות במשחק אחד','🔁'],['crisis1','מנהלי משברים','עברתם משבר בקדנציה','🧯'],['crisis3','חסיני משברים','שלושה משברים בקדנציה אחת','🚒'],['rival1','מתגוננים','הדפתם התקפה של יריבים','🛡'],
  ['rival3','חסינים','הדפתם שלוש התקפות במשחק אחד','🏰'],['trust80','אמינים','אמון הציבור הגיע ל-80%','💎'],['noflip','עקביים','נכנסתם לממשלה בלי לשנות עמדה','🧭'],['clean','קמפיין נקי','נכנסתם לממשלה בלי קמפיין שלילי','🕊'],['speech','מעל הדוכן','נאמתם במליאה','🎤']];
-/* 15 הישגים לכל כנסת. כל השנים פתוחות */
-{const keep=['start','pass','s5','s10','s20','coal','minister','senior','pm','full','crisis1','rival1','trust80','clean','goal'];const k=ACH.filter(x=>keep.includes(x[0]));ACH.length=0;k.forEach(x=>ACH.push(x))}
-const ACH_N=ACH.length;
-/* ההישגים נספרים לכל כנסת לחוד: הכנסת שבה התחלתם את המשחק */
-const achAll=()=>ls.get('kn-ach2',{})||{};
+/* ================= 15 הישגים לכל אחת מ-26 מערכות הבחירות (390 בסך הכול) =================
+   8 כלליים, בתמהיל שמתחלף בין השנים, ו-7 שקשורים לתקופה עצמה. מתחילים מאפס (kn-ach3) */
+const ACH_BASE=ACH.slice();
+const ACH_N=15;
+const achHash=s=>{let h=2166136261;for(const c of String(s)){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0};
+const ACH_POOL=['s5','s10','s15','s20','big','broad','coal','minister','senior','pm','oppl','full','fell','laws3','goal','cyc2','crisis1','crisis3','rival1','rival3','trust80','noflip','clean','speech','own','join','prim'];
+const ACH_L={};
+function achList(n){if(ACH_L[n])return ACH_L[n];const k=K.find(x=>x.n===n);if(!k)return[];const B=id=>ACH_BASE.find(a=>a[0]===id);
+ const ps=k.p.slice().sort((a,b)=>b[1]-a[1]),W=ps[0],S=ps[1],real=(k.real||[]).filter(x=>W&&x!==W[0]),aq=(AQ[n]||[]).slice(0,10),aqT=(AQ[n+1]||[]).slice(0,10),ev=(EVT[n]||[])[0];
+ const P=[];
+ if(W)P.push(['beatW',`לעקוף את ${W[0]}`,`לקבל יותר מנדטים מ${W[0]}, שזכתה במציאות ב-${W[1]}`,'🥇']);
+ if(S)P.push(['beatS',`לגבור על ${S[0]}`,`לקבל יותר מנדטים מ${S[0]}, שזכתה במציאות ב-${S[1]}`,'🥈']);
+ if(aq.length){const a=aq[achHash(n+'a')%aq.length];P.push(['q1',`להכריע: ${a[0]}`,'לענות על השאלה הזאת בקמפיין','🗳',a[0]]);const r=aq.filter(x=>x!==a);if(r.length){const b=r[achHash(n+'b')%r.length];P.push(['q2',`להכריע: ${b[0]}`,'לענות על השאלה הזאת בקמפיין','📰',b[0]])}}
+ if(aqT.length){const t=aqT[achHash(n+'t')%aqT.length];P.push(['t1',`להחליט בקדנציה: ${t[0]}`,'להגיע להחלטה הזאת בקדנציה','⚖️',t[0]])}
+ if(real.length){const c=real[achHash(n+'c')%real.length];P.push(['cw',`בקואליציה עם ${c}`,`לשבת בממשלה אחת עם ${c}, כמו בממשלה של ${k.y}`,'🤝',c])}
+ if(ev)P.push(['ev',`להכריע: ${ev[0]}`,'להחליט באירוע ההיסטורי של התקופה','📜',ev[0]]);
+ const gen=['start','pass'],pool=ACH_POOL.slice();let h=achHash('g'+n);while(gen.length<ACH_N-P.length&&pool.length){const i=h%pool.length;gen.push(pool.splice(i,1)[0]);h=achHash(h+'x')}
+ return ACH_L[n]=gen.map(B).filter(Boolean).concat(P).slice(0,ACH_N)}
+const achAll=()=>ls.get('kn-ach3',{})||{};
 const achK=()=>(G&&G.k0)||(cur&&cur.n)||1;
 const achGot=(n)=>achAll()[n==null?achK():n]||{};
-const achCnt=n=>Object.keys(achGot(n)).filter(id=>ACH.some(a=>a[0]===id)).length;
-function achGive(id){const a=ACH.find(x=>x[0]===id);if(!a)return;const n=achK(),all=achAll(),g=all[n]=all[n]||{};if(g[id])return;g[id]=new Date().toISOString().slice(0,10);ls.set('kn-ach2',all);try{if(G){(G.achs=G.achs||[]).includes(id)||G.achs.push(id)}}catch(e){}
- const c=achCnt(n),t=document.createElement('div');t.className='achtoast';t.setAttribute('role','status');t.innerHTML=`<span>${a[3]}</span><div><small>הישג חדש · ${c}/${ACH_N} בכנסת ה-${n}</small><b>${a[1]}</b></div>`;document.body.appendChild(t);setTimeout(()=>t.remove(),3600);achLab();
- if(c===ACH_N){const nx=K.find(k=>k.n===n);if(nx)setTimeout(()=>{gModal(`<h2>השלמתם את הכנסת ה-${n}!</h2><p>השגתם את כל ${ACH_N} ההישגים בבחירות של ${nx.y}. אפשר לנסות להשלים גם שנים אחרות.</p><div class="row" style="justify-content:flex-end"><button class="pri" id="mx">מעולה</button></div>`);$('#mx').onclick=gClose},900)}try{lkPaint()}catch(e){}}
-function achLab(){const b=$('#achb');if(b){const n=achK();b.querySelector('span').textContent=`הישגים ${achCnt(n)}/${ACH_N}`}}
-function achOpen(){const n=achK(),g=achGot(n),k=K.find(x=>x.n===n)||{y:''},nx=K.find(x=>x.n===n+1);gModal(`<h2 style="margin:0">הישגים · הכנסת ה-${n} (${k.y})</h2><p class="mute" style="margin:4px 0">השגתם ${achCnt(n)} מתוך ${ACH_N}. ההישגים נספרים לפי הכנסת שבה התחלתם את המשחק.</p>
- <div class="achgrid">${ACH.map(a=>`<div class="ach${g[a[0]]?' on':''}"><span aria-hidden="true">${g[a[0]]?a[3]:'🔒'}</span><b>${a[1]}</b><small>${a[2]}</small></div>`).join('')}</div><div class="row" style="justify-content:flex-end;margin-top:10px"><button class="pri" id="mx">סגירה</button></div>`);$('#mx').onclick=gClose}
+const achCnt=n=>{const L=achList(n==null?achK():n),g=achGot(n);return L.filter(a=>g[a[0]]).length};
+const achFind=id=>achList(achK()).find(a=>a[0]===id)||ACH_BASE.find(a=>a[0]===id);
+function achGive(id){const n=achK(),a=achList(n).find(x=>x[0]===id);if(!a)return;const all=achAll(),g=all[n]=all[n]||{};if(g[id])return;g[id]=new Date().toISOString().slice(0,10);ls.set('kn-ach3',all);try{if(G){(G.achs=G.achs||[]).includes(id)||G.achs.push(id)}}catch(e){}
+ const c=achCnt(n),t=document.createElement('div');t.className='achtoast';t.setAttribute('role','status');t.innerHTML=`<span>${a[3]}</span><div><small>הישג חדש · ${c}/${ACH_N} בכנסת ה-${n}</small><b>${esc(a[1])}</b></div>`;document.body.appendChild(t);setTimeout(()=>t.remove(),3600);achLab();
+ if(c===ACH_N){const nx=K.find(k=>k.n===n);if(nx)setTimeout(()=>{gModal(`<h2>השלמתם את הכנסת ה-${n}!</h2><p>השגתם את כל ${ACH_N} ההישגים בבחירות של ${nx.y}. אפשר לנסות להשלים גם שנים אחרות.</p><div class="row" style="justify-content:flex-end"><button class="pri" id="mx">מעולה</button></div>`);$('#mx').onclick=gClose},900)}}
+function achLab(){const b=$('#achb');if(b){const n=achK(),tot=K.reduce((a,k)=>a+achCnt(k.n),0);b.querySelector('span').textContent=`הישגים ${achCnt(n)}/${ACH_N}`;b.title=`בסך הכול: ${tot} מתוך ${K.length*ACH_N}`}}
+function achOpen(n0){const n=typeof n0==='number'?n0:achK(),L=achList(n),g=achGot(n),k=K.find(x=>x.n===n)||{y:''},tot=K.reduce((a,x)=>a+achCnt(x.n),0),done=K.filter(x=>achCnt(x.n)>=ACH_N).length;
+ gModal(`<h2 style="margin:0">הישגים · הכנסת ה-${n} (${k.y})</h2><p class="mute" style="margin:4px 0">בשנה הזו: ${achCnt(n)} מתוך ${ACH_N}. בכל המשחק: ${tot} מתוך ${K.length*ACH_N}, ו-${done} שנים הושלמו. ההישגים נספרים לפי הכנסת שבה התחלתם את המשחק.</p>
+ <label class="small" for="achsel">שנה:</label> <select id="achsel" class="inp" style="width:auto;display:inline-block">${K.slice().sort((a,b)=>a.n-b.n).map(x=>`<option value="${x.n}" ${x.n===n?'selected':''}>${x.y} · הכנסת ה-${x.n} (${achCnt(x.n)}/${ACH_N})</option>`).join('')}</select>
+ <div class="achgrid">${L.map(a=>`<div class="ach${g[a[0]]?' on':''}"><span aria-hidden="true">${g[a[0]]?a[3]:'🔒'}</span><b>${esc(a[1])}</b><small>${esc(a[2])}</small></div>`).join('')}</div><div class="row" style="justify-content:flex-end;margin-top:10px"><button class="pri" id="mx">סגירה</button></div>`);
+ $('#mx').onclick=gClose;$('#achsel').onchange=e=>achOpen(+e.target.value)}
+
 /* ================= שנים נעולות: מתחילים ב-1949, וכל 30 הישגים פותחים את הבחירות הבאות ================= */
 const LK0=()=>Math.max(0,K.findIndex(k=>k.n===1));
 function lkOpen(n){return true}
@@ -2059,7 +2078,7 @@ try{if(G&&G.hist&&typeof G.hist==='object'){G.hst=G.hist;delete G.hist;ls.set('k
 /* ================= כרטיס קריירה לשיתוף ================= */
 function crdData(){const h=HI(),mk=myKey(),car=G.career||[],age=G.car?21+(G.y-G.car.y0):null;
  const title=h.pm>=2?'שורד/ת בבית ראש הממשלה':h.pm?'ראש/ת ממשלה':h.fell>=2?'מפיל/ת ממשלות':G.role==='oppl'?'קול האופוזיציה':h.gov>=2?'שר/ה ותיק/ה':h.gov?'חבר/ת ממשלה':h.max>=10?'כוח פוליטי':G.phase==='ousted'?'כוכב/ת שכבה':h.el>=3?'לא מוותרים':'פוליטיקאי/ת מן השורה';
- const score=h.max*3+h.gov*25+h.pm*60+(G.won?80:0)+h.cr*5+h.rv*3;return{title,score,mk,name:G.name||'',y0:G.car?G.car.y0:(G.ed||G.y),y:G.y,age,h,ach:(G.achs||[]).map(id=>ACH.find(a=>a[0]===id)).filter(Boolean),lines:car.slice(-4)}}
+ const score=h.max*3+h.gov*25+h.pm*60+(G.won?80:0)+h.cr*5+h.rv*3;return{title,score,mk,name:G.name||'',y0:G.car?G.car.y0:(G.ed||G.y),y:G.y,age,h,ach:(G.achs||[]).map(id=>achFind(id)).filter(Boolean),lines:car.slice(-4)}}
 const SITE='https://yourgoverment.il-games.workers.dev/';
 function crdHTML(){const d=crdData();return`<div class="crd" id="crd"><div class="crdh"><small>הממשלה שלך · כרטיס קריירה</small><b>${esc(d.title)}</b><span>${esc(d.name?d.name+' · ':'')}${esc(d.mk)} · ${d.y0}–${d.y}</span></div>
  <div class="crds"><div><b>${d.score}</b><small>נקודות</small></div><div><b>${d.h.el}</b><small>מערכות בחירות</small></div><div><b>${d.h.max}</b><small>שיא מנדטים</small></div><div><b>${d.h.gov}</b><small>קדנציות בממשלה</small></div></div>
@@ -2759,7 +2778,15 @@ let ACH_A=null;{const _gaA=gAction;gAction=function(a){ACH_A=a;return _gaA(a)}}
 {const _gtA=gTerm;gTerm=function(){const r=_gtA.apply(this,arguments);try{if(G&&G.cred>=.8)achGive('trust80')}catch(e){}return r}}
 try{achLab()}catch(e){}
 
-window.__kn={clDlg:(a,i,b,s)=>clDlg(a,i,b,s),voId:t=>voId(t),OPN:()=>OPN,achCnt:n=>achCnt(n),achOpen:()=>achOpen(),goalCheck:()=>goalCheck(),goalMet:()=>goalMet(),goalProg:()=>goalProg(),AQ,aqPool:n=>aqPool(n),achGive:i=>achGive(i),achGot:()=>achGot(),lkOpen:n=>lkOpen(n),dSpec:d=>dSpec(d),rvAns:a=>rvAns(a),crFire:()=>crFire(),crdPut:()=>crdPut(),gTerm:()=>gTerm(),gEnd:()=>gEnd(),gRetire:()=>gRetire(),ageRetire:f=>ageRetire(f),setLang:l=>setLang(l),trivGen:n=>trivGen(n),buildQs:()=>buildQs(),termList:()=>termList(),fuPick:(a,b)=>fuPick(a,b),chRec:(a,b,c)=>chRec(a,b,c),gShares:()=>gShares(),myKey:()=>myKey(),vwSay:j=>vwSay(j),vwSt:()=>vwSt(),gPrim:()=>gPrim(),primDay:()=>primDay(),triviaAsk:()=>triviaAsk(),quizOpen:()=>quizOpen(),TRIV,tourOpen:()=>tourOpen(),gDeadlock:()=>gDeadlock(),gCoalition:()=>gCoalition(),coalTry:e=>coalTry(e),gVictory:f=>gVictory(f),gRoles:()=>gRoles(),gCabinet:()=>gCabinet(),evSplit:l=>evSplit(l),MU,label:()=>label(),get G(){return G},gRender:()=>gRender()};
+/* ================= הישגים של התקופה: לעקוף, להכריע, לשבת בקואליציה ================= */
+const achP=t=>{try{if(!G||G.n!==achK())return null;return achList(G.n).filter(a=>a[0]===t||(t==='q'&&/^q\d|^ev$/.test(a[0]))||(t==='t'&&/^t1$|^ev$/.test(a[0])))}catch(e){return null}};
+{const _geP=gElection;gElection=function(){_geP.apply(this,arguments);try{const L=achP('x');if(!L)return;const R0=G.result||{},me=R0[myKey()]||0;achList(G.n).forEach(a=>{if((a[0]==='beatW'||a[0]==='beatS')){const nm=a[1].replace(/^(לעקוף את|לגבור על) /,'');if(nm!==myKey()&&me>0&&me>(R0[nm]||0))achGive(a[0])}})}catch(e){}}}
+{const _gdP=gDecide;gDecide=function(j,opts,ax,share,line,qt){_gdP(j,opts,ax,share,line,qt);try{const L=achP('q');if(!L)return;const t=String(qt).split(':')[0].trim();L.forEach(a=>{if(a[4]===t)achGive(a[0])})}catch(e){}}}
+{const _gtP=gTerm;gTerm=function(){const r=_gtP.apply(this,arguments);try{if(G&&G.phase==='term'&&G.tdone){const L=achP('t'),e=G.tlist&&G.tlist[G.tr-1];if(L&&e){const t=String(e[0]).split(':')[0].trim();L.forEach(a=>{if(a[4]===t)achGive(a[0])})}}}catch(x){}return r}}
+{const _rgP=roleGo;roleGo=function(){try{const L=achP('cw');if(L&&G.inGov)L.forEach(a=>{if((G.coal||[]).includes(a[4]))achGive('cw')})}catch(e){}return _rgP.apply(this,arguments)}}
+try{achLab()}catch(e){}
+
+window.__kn={achList:n=>achList(n),clDlg:(a,i,b,s)=>clDlg(a,i,b,s),voId:t=>voId(t),OPN:()=>OPN,achCnt:n=>achCnt(n),achOpen:()=>achOpen(),goalCheck:()=>goalCheck(),goalMet:()=>goalMet(),goalProg:()=>goalProg(),AQ,aqPool:n=>aqPool(n),achGive:i=>achGive(i),achGot:()=>achGot(),lkOpen:n=>lkOpen(n),dSpec:d=>dSpec(d),rvAns:a=>rvAns(a),crFire:()=>crFire(),crdPut:()=>crdPut(),gTerm:()=>gTerm(),gEnd:()=>gEnd(),gRetire:()=>gRetire(),ageRetire:f=>ageRetire(f),setLang:l=>setLang(l),trivGen:n=>trivGen(n),buildQs:()=>buildQs(),termList:()=>termList(),fuPick:(a,b)=>fuPick(a,b),chRec:(a,b,c)=>chRec(a,b,c),gShares:()=>gShares(),myKey:()=>myKey(),vwSay:j=>vwSay(j),vwSt:()=>vwSt(),gPrim:()=>gPrim(),primDay:()=>primDay(),triviaAsk:()=>triviaAsk(),quizOpen:()=>quizOpen(),TRIV,tourOpen:()=>tourOpen(),gDeadlock:()=>gDeadlock(),gCoalition:()=>gCoalition(),coalTry:e=>coalTry(e),gVictory:f=>gVictory(f),gRoles:()=>gRoles(),gCabinet:()=>gCabinet(),evSplit:l=>evSplit(l),MU,label:()=>label(),get G(){return G},gRender:()=>gRender()};
 }
 </script>
 <style id="skins2">
