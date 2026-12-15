@@ -2164,7 +2164,7 @@ function crFire(){if(!G||G.phase!=='term')return;const key=G.n+':'+G.tr;if(G.crK
    כל שורה קבועה מזוהה במזהה. כשקובץ voices/<מזהה>.mp3 קיים ורשום ב-VOXF, הוא מתנגן. אחרת: כתוביות בלבד */
 const VOXF=new Set([]);
 /* קולות אמיתיים שהוקלטו באישור: השם על המסך מתחלף לשם המקליט רק בשורה שיש לה הקלטה */
-const VOXW={segal:'רון הדר',arbel:'גדעון שפי',yavin:'שמואל אורן'};
+const VOXW={segal:'רון הדר',arbel:'גדעון שפי',yavin:'שמואל אורן',left:'תמר גלעד'};
 function clReal(o,who){try{if(VOXF.has(voId(o.t))){o.vox.nm=VOXW[who];o.fem=false;o.vox.tag=who==='arbel'?'פרשן · נגד':'פרשן · בעד'}}catch(e){}return o}
 const TTS=(()=>{try{return 'speechSynthesis' in window&&typeof SpeechSynthesisUtterance!=='undefined'}catch(e){return false}})();
 const VO={want:()=>ls.get('kn-voice',true)!==false,on:()=>(VOXF.size>0||TTS)&&ls.get('kn-voice',true)!==false};
@@ -2248,7 +2248,7 @@ function clOp(ax,v){try{const pr=PR_PRAISE[ax][v>0?1:0],cr=PR_CRIT[ax][v<0?0:1];
 const NW={
  open:['ערב טוב. אנחנו פותחים במה שהעסיק היום את הכנסת.','ערב טוב. ההחלטה שעל סדר היום מעוררת סערה, ואנחנו נצלול לתוכה.','שלום רב. מהכנסת מגיעה הכרעה שכדאי להתעכב עליה.','ערב טוב, ואנחנו נכנסים ישר לעניין.'],
  openR:['כאן קול המדינה. מהכנסת מדווחים על הכרעה חשובה.','כאן קול המדינה, והנה החדשות. בכנסת התקבלה היום החלטה.'],
- to:['רון, אני מניח שאתה רואה את זה אחרת.','רון, אתה מהנהן בחוסר שכנוע.','ועכשיו לצד השני. רון?'],
+ toR:['רון, איך זה נראה מימין?','רון הדר, מה אומרים בימין?','רון, ומה אומרים בימין?'],toL:['תמר, ומה אומרים בשמאל?','תמר גלעד, איך זה נראה משמאל?','תמר, הצד השני של המפה.'],
  close:['נמשיך לעקוב. לילה טוב.','המחלוקת הזאת עוד תלווה אותנו. ערב טוב.','הציבור יכריע בקלפי, ואנחנו נמשיך לדווח.'],
  Y:[[['נדרש אומץ כדי להושיט יד. זו החלטה של מנהיגות שמביטה אל העתיד.','הסדר מדיני הוא לא חולשה. הוא הביטחון האמיתי של הדור הבא.','סוף סוף מישהו שמבין שאת המציאות משנים גם ליד שולחן המשא ומתן.','יש כאן שיקול דעת מפוכח, שמעדיף פתרון ארוך טווח על פני כותרת חולפת.'],
      ['זו החלטה שמשדרת נחישות. בשכונה שלנו, הרתעה היא שם המשחק.','ביטחון אינו מותרות. מדינה שמהססת ברגע האמת משלמת על כך ביוקר.','יש כאן עמידה איתנה על האינטרס הלאומי, בלי להתנצל ובלי לגמגם.','ההכרעה הזאת מחזירה לצבא את חופש הפעולה, ובצדק.']],
@@ -2267,14 +2267,14 @@ const NW={
 /* החדשות אחרי כל שאלה: חיים יבין מגיש ותומך, עמית סגל מתנגד */
 function clNews(d){if(!G||!CLIP_ON())return;G.clipN=(G.clipN||0)+1;const seed=G.n+':'+G.clipN+':'+(d.topic||''),fmt=G.y<1968?'radio':'desk',an=VOXW.yavin,pk=(a,k)=>clPick(a,seed+k);
  const who=G.name?`${G.name} (${myKey()})`:myKey(),res=clSent(clTx(d.res)).filter(x=>!x.startsWith(d.ans)).slice(0,1),C=[];
- const v=+d.v||0,ax=d.ax,gen=ax==null||!v||!NW.Y[ax],dir=v>0?1:0;
- const yv=gen?pk(NW.YG,'y'):pk(NW.Y[ax][dir],'y'),sg=gen?pk(NW.SG,'s'):pk(NW.S[ax][dir],'s');
+ const v=+d.v||0,ax=d.ax,gen=ax==null||!v||!NW.Y[ax],dir=v>0?1:0,flip=clHash(seed+'g')%2;
+ /* ימין: מרוצה כשההחלטה זזה ימינה (ניצי, דתי, שוק חופשי), מבקר כשהיא זזה שמאלה. שמאל: להפך */
+ const rt=gen?pk(flip?NW.YG:NW.SG,'r'):dir?pk(NW.Y[ax][1],'r'):pk(NW.S[ax][0],'r'),lt=gen?pk(flip?NW.SG:NW.YG,'l'):dir?pk(NW.S[ax][1],'l'):pk(NW.Y[ax][0],'l');
  C.push({t:pk(fmt==='radio'?NW.openR:NW.open,'o'),w:0});
  C.push({t:`${who} על ${d.topic}: "${d.ans}"`,w:0});res.forEach(x=>C.push({t:x,w:0}));
  try{if(d.dl){const bars=SEG3.map((x,i)=>[x[0],Math.round((d.dl[i]||0)*100)]).filter(x=>x[1]).sort((a,b)=>Math.abs(b[1])-Math.abs(a[1])).slice(0,4);if(bars.length){const up=bars.filter(x=>x[1]>0).map(x=>x[0]),dn=bars.filter(x=>x[1]<0).map(x=>x[0]);C.push({t:`סקר בזק: ${up.length?'עלייה בקרב '+up.join(' ו'):''}${up.length&&dn.length?', ':''}${dn.length?'ירידה בקרב '+dn.join(' ו'):''}.`,poll:bars})}}}catch(e){}
- C.push({t:yv,w:1,fem:false,vox:{nm:VOXW.yavin,city:'',tag:'מגיש · בעד'}});
- C.push({t:pk(NW.to,'t'),w:1,fem:false,vox:{nm:VOXW.yavin,city:'',tag:'מגיש'}});
- C.push({t:sg,w:2,fem:false,vox:{nm:VOXW.segal,city:'',tag:'פרשן · נגד'}});
+ const R=[{t:pk(NW.toR,'tr'),w:0},{t:rt,w:1,fem:false,vox:{nm:VOXW.segal,city:'',tag:'פרשן · ימין'}}],Lf=[{t:pk(NW.toL,'tl'),w:0},{t:lt,w:2,fem:true,vox:{nm:VOXW.left,city:'',tag:'פרשנית · שמאל'}}];
+ (clHash(seed+'o')%2?R.concat(Lf):Lf.concat(R)).forEach(x=>C.push(x));
  C.push({t:pk(NW.close,'c'),w:0});
  clipPlay({fmt,head:d.topic,ans:d.ans,an,caps:C,seed,kind:'news'})}
 /* ליל הבחירות: מהדורה שמקריאה את התוצאות */
@@ -2286,7 +2286,7 @@ function clElect(){if(!G||!CLIP_ON()||!G.result)return;const R0=G.result,mk=myKe
  say(me?`${mk}${ids.indexOf(mk)>3?', המפלגה שלכם,':''} מקבלת ${num(me)}.`:`${mk} לא עוברת את אחוז החסימה.`);
  const bloc=ids.filter(k=>R0[k]>0).length;say(`${bloc} רשימות נכנסות לכנסת. עכשיו מתחילים המגעים להרכבת הממשלה.`);
  {const pm=clPick(PUN_M,seed+'m'),pf=clPick(PUN_F,seed+'f'),pro=me?(me>=15?`${mk} הפתיעה את כולם הערב. זה ניצחון גדול.`:`${num(me)} זו התחלה מכובדת. ${mk} תהיה לשון המאזניים.`):'זו רק ההתחלה. הם יחזרו חזקים יותר.',con=me?(me>=15?'הניצחון הזה עוד יתפרק במשא ומתן הקואליציוני.':`${num(me)} זה לא מספיק כדי להשפיע באמת.`):'הבוחרים אמרו את דברם. אין להם מקום בכנסת.';
-  C.push({t:`"${pro}"`,w:1,fem:false,vox:{nm:VOXW.yavin,city:'',tag:'מגיש · בעד'}},{t:`"${con}"`,w:2,fem:false,vox:{nm:VOXW.segal,city:'',tag:'פרשן · נגד'}})}
+  const rs=(G.pos||[0,0,0]).reduce((a,b)=>a+b,0)>=0,RP={nm:VOXW.segal,city:'',tag:'פרשן · ימין'},LP={nm:VOXW.left,city:'',tag:'פרשנית · שמאל'};C.push({t:`"${pro}"`,w:1,fem:!rs,vox:rs?RP:LP},{t:`"${con}"`,w:2,fem:rs,vox:rs?LP:RP})}
  say(G.y<1968?'עד כאן החדשות.':'נמשיך ללוות אתכם כל הלילה.');
  clipPlay({fmt,head:`הבחירות לכנסת ה-${G.n}`,ans:me?`${mk}: ${num(me)}`:`${mk} מתחת לאחוז החסימה`,an,caps:C,seed,since:ids.slice(0,6).map(k=>`${k} ${R0[k]}`),kind:'news'})}
 function clNewsOld(d){if(!G||!CLIP_ON())return;const L=CL_FMT(G.y);G.clipN=(G.clipN||0)+1;let fmt=L[(G.clipN-1+clHash(G.n))%L.length];if(fmt===G._lastFmt)fmt=L[(L.indexOf(fmt)+1)%L.length];G._lastFmt=fmt;
