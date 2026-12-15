@@ -2140,6 +2140,8 @@ let VAU=null;
 function voSay(vid,done){let fin=false;const end=ok=>{if(fin)return;fin=true;done&&done(ok)};
  if(!VO.on()||!vid||!VOXF.has(vid))return end(false);
  try{VAU=VAU||new Audio();VAU.muted=false;VAU.src='voices/'+vid+'.mp3';VAU.onended=()=>end(true);VAU.onerror=()=>end(false);const p=VAU.play();if(p&&p.catch)p.catch(()=>end(false));setTimeout(()=>end(false),15000)}catch(e){end(false)}}
+/* מזהה קבוע לכל משפט: הקלטה בשם הזה מתנגנת כשהמשפט מופיע */
+const voId=t=>{t=String(t||'').replace(/^["״]|["״]$/g,'').trim();let h=2166136261;for(const c of t){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return 'r'+(h>>>0).toString(36)};
 function voStop(){try{if(VAU){VAU.pause();VAU.onended=null}}catch(e){}}
 function voUnlock(){try{if(!VO.on())return;VAU=VAU||new Audio();const f=[...VOXF][0];VAU.src='voices/'+f+'.mp3';VAU.muted=true;const p=VAU.play();if(p&&p.then)p.then(()=>{VAU.pause();VAU.muted=false},()=>{VAU.muted=false})}catch(e){}}
 /* השורות הקבועות של המגישים: [מי מקליט, הטקסט] */
@@ -2328,7 +2330,7 @@ function clActPlay(a,info,msg){if(!G||!CLIP_ON())return;const mk=myKey(),me=G.na
   interview:i.ch===0?'"אני אגיד את זה בפשטות, בלי לגמגם."':i.ch===1?'"זה נושא מורכב, ואני לא אתן תשובות קלות."':'"השאלה האמיתית היא בכלל משהו אחר."',speech:`"${clQuote(i.ax|0,i.tone)}"`,funds:'"כל שקל כאן הוא קול ביום הבחירות."',fund:'"כל שקל כאן הוא קול ביום הבחירות."',
   recruit:`"${m.replace(/^.*מצרפים לרשימה\s*/,'').replace(/\.$/,'')||'מועמד חדש'} מצטרף אלינו."`,faction:'"אנחנו מאוחדים."',calm:'"הקואליציה הזאת תשרוד."',press:'"אין לנו מה להסתיר."',tour:'"באתי לשמוע, לא לדבר."',mem:'"כל אחד מכם יכול להכריע את הפריימריז."',branch:'"המפלגה מתחילה בסניפים."',media:'"הגיע הזמן לדור חדש."',homes:`"${clQuote(2,0)}"`,senior:'"קיבלנו גיבוי מההנהגה."'}[a]||`"${mk}."`;
  const head={bill:'שלט חוצות',video:'סרטון בחירות',paper:'מודעה בעיתון',truck:'משאית רמקולים',whatsapp:'קבוצות וואטסאפ',podcast:'ראיון בפודקאסט',rally:'כנס בחירות',door:'דלת לדלת',interview:'ראיון באולפן',speech:'נאום במליאה',funds:'ערב התרמה',fund:'ערב התרמה',recruit:'מועמד חדש',faction:'ישיבת סיעה',calm:'שיחה עם השותפות',press:'מסיבת עיתונאים',tour:'סיור בשטח',mem:'גיוס מתפקדים',branch:'בסניפים',media:'בתקשורת',homes:'חוג בית',senior:'תמיכה של בכיר'}[a]||a;
- const DL=clDlg(a,i,bad,s);DL.forEach(([w,l,t])=>C.push({t:`${l}: ${t}`,w}));i.dlg=DL;
+ const DL=clDlg(a,i,bad,s);DL.forEach(([w,l,t])=>C.push({t:`${l}: ${t}`,w,sp:t}));i.dlg=DL;
  const O=OPN[a]||[['צעד נכון.'],['צעד מיותר.']],k=clHash(s)%2,pm=clPick(PUN_M,s+'m'),pf=clPick(PUN_F,s+'f');
  const pro={t:`"${a==='interview'&&i.ch===2?'ידע לא ליפול לפח של המראיינת.':O[0][k%O[0].length]}"`,w:1,fem:false,vox:{nm:pm,city:'',tag:'פרשן · בעד'}},con={t:`"${(a==='video'&&i.t===3)?'קמפיין שלילי. זה מוריד את כולנו.':(a==='rally'&&i.cold)?'אפילו התומכים לא הגיעו.':O[1][k%O[1].length]}"`,w:2,fem:true,vox:{nm:pf,city:'',tag:'פרשנית · נגד'}};
  if(bad)C.push(con,pro);else C.push(pro,con);
@@ -2358,7 +2360,7 @@ function clipNext(){const c=CLQ.shift();if(!c){CLB=false;return}CLB=true;if(!CLF
   sub.textContent='';const t0=performance.now(),minD=Math.max(1500,Math.min(4200,cp.t.length*45));let typed=false,spoke=false,adv=false;
   const go=()=>{if(adv)return;if(!typed||!spoke)return;adv=true;const w=Math.max(0,minD-(performance.now()-t0));CLT.push(setTimeout(()=>show(k+1),w+250))};
   if(rm){sub.textContent=cp.t;typed=true}else{let n=0;const ty=()=>{n+=2;sub.textContent=cp.t.slice(0,n);if(n<cp.t.length)CLT.push(setTimeout(ty,26));else{typed=true;go()}};ty()}
-  if(VO.on()&&!cp.poll&&cp.vid&&VOXF.has(cp.vid)){voSay(cp.vid,()=>{spoke=true;scr.className=scr.className.replace(/ talk\d/g,'');go()})}else{spoke=true;CLT.push(setTimeout(()=>{scr.className=scr.className.replace(/ talk\d/g,'');go()},minD))}
+  const vid=cp.vid&&VOXF.has(cp.vid)?cp.vid:voId(cp.sp||cp.t);if(VO.on()&&!cp.poll&&VOXF.has(vid)){voSay(vid,()=>{spoke=true;scr.className=scr.className.replace(/ talk\d/g,'');go()})}else{spoke=true;CLT.push(setTimeout(()=>{scr.className=scr.className.replace(/ talk\d/g,'');go()},minD))}
   if(rm)go()};
  CLT.push(setTimeout(()=>show(0),lead))}
 
@@ -2757,7 +2759,7 @@ let ACH_A=null;{const _gaA=gAction;gAction=function(a){ACH_A=a;return _gaA(a)}}
 {const _gtA=gTerm;gTerm=function(){const r=_gtA.apply(this,arguments);try{if(G&&G.cred>=.8)achGive('trust80')}catch(e){}return r}}
 try{achLab()}catch(e){}
 
-window.__kn={achCnt:n=>achCnt(n),achOpen:()=>achOpen(),goalCheck:()=>goalCheck(),goalMet:()=>goalMet(),goalProg:()=>goalProg(),AQ,aqPool:n=>aqPool(n),achGive:i=>achGive(i),achGot:()=>achGot(),lkOpen:n=>lkOpen(n),dSpec:d=>dSpec(d),rvAns:a=>rvAns(a),crFire:()=>crFire(),crdPut:()=>crdPut(),gTerm:()=>gTerm(),gEnd:()=>gEnd(),gRetire:()=>gRetire(),ageRetire:f=>ageRetire(f),setLang:l=>setLang(l),trivGen:n=>trivGen(n),buildQs:()=>buildQs(),termList:()=>termList(),fuPick:(a,b)=>fuPick(a,b),chRec:(a,b,c)=>chRec(a,b,c),gShares:()=>gShares(),myKey:()=>myKey(),vwSay:j=>vwSay(j),vwSt:()=>vwSt(),gPrim:()=>gPrim(),primDay:()=>primDay(),triviaAsk:()=>triviaAsk(),quizOpen:()=>quizOpen(),TRIV,tourOpen:()=>tourOpen(),gDeadlock:()=>gDeadlock(),gCoalition:()=>gCoalition(),coalTry:e=>coalTry(e),gVictory:f=>gVictory(f),gRoles:()=>gRoles(),gCabinet:()=>gCabinet(),evSplit:l=>evSplit(l),MU,label:()=>label(),get G(){return G},gRender:()=>gRender()};
+window.__kn={clDlg:(a,i,b,s)=>clDlg(a,i,b,s),voId:t=>voId(t),OPN:()=>OPN,achCnt:n=>achCnt(n),achOpen:()=>achOpen(),goalCheck:()=>goalCheck(),goalMet:()=>goalMet(),goalProg:()=>goalProg(),AQ,aqPool:n=>aqPool(n),achGive:i=>achGive(i),achGot:()=>achGot(),lkOpen:n=>lkOpen(n),dSpec:d=>dSpec(d),rvAns:a=>rvAns(a),crFire:()=>crFire(),crdPut:()=>crdPut(),gTerm:()=>gTerm(),gEnd:()=>gEnd(),gRetire:()=>gRetire(),ageRetire:f=>ageRetire(f),setLang:l=>setLang(l),trivGen:n=>trivGen(n),buildQs:()=>buildQs(),termList:()=>termList(),fuPick:(a,b)=>fuPick(a,b),chRec:(a,b,c)=>chRec(a,b,c),gShares:()=>gShares(),myKey:()=>myKey(),vwSay:j=>vwSay(j),vwSt:()=>vwSt(),gPrim:()=>gPrim(),primDay:()=>primDay(),triviaAsk:()=>triviaAsk(),quizOpen:()=>quizOpen(),TRIV,tourOpen:()=>tourOpen(),gDeadlock:()=>gDeadlock(),gCoalition:()=>gCoalition(),coalTry:e=>coalTry(e),gVictory:f=>gVictory(f),gRoles:()=>gRoles(),gCabinet:()=>gCabinet(),evSplit:l=>evSplit(l),MU,label:()=>label(),get G(){return G},gRender:()=>gRender()};
 }
 </script>
 <style id="skins2">
