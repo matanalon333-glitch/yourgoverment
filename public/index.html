@@ -2011,8 +2011,8 @@ const ACH=[['start','צעד ראשון','התחלתם משחק בכנסת הזו
  ['oppl','ראש האופוזיציה','הובלתם את האופוזיציה','📣'],['full','קדנציה מלאה','הממשלה שלכם שרדה עד הסוף','🧱'],['fell','נפילה','הממשלה נפלה תחתיכם','💥'],['laws3','מצע מתממש','שלוש החלטות ברוח המצע בקדנציה אחת','📜'],['goal','חלום שהתגשם','הגשמתם מטרה','🏆'],
  ['cyc2','סיבוב שני','שתי מערכות בחירות במשחק אחד','🔂'],['cyc3','שורדים','שלוש מערכות בחירות במשחק אחד','🔁'],['crisis1','מנהלי משברים','עברתם משבר בקדנציה','🧯'],['crisis3','חסיני משברים','שלושה משברים בקדנציה אחת','🚒'],['rival1','מתגוננים','הדפתם התקפה של יריבים','🛡'],
  ['rival3','חסינים','הדפתם שלוש התקפות במשחק אחד','🏰'],['trust80','אמינים','אמון הציבור הגיע ל-80%','💎'],['noflip','עקביים','נכנסתם לממשלה בלי לשנות עמדה','🧭'],['clean','קמפיין נקי','נכנסתם לממשלה בלי קמפיין שלילי','🕊'],['speech','מעל הדוכן','נאמתם במליאה','🎤']];
-/* 10 הישגים לכל כנסת */
-{const keep=['start','pass','s5','s10','coal','minister','full','crisis1','rival1','goal'];const k=ACH.filter(x=>keep.includes(x[0]));ACH.length=0;k.forEach(x=>ACH.push(x))}
+/* 15 הישגים לכל כנסת. כל השנים פתוחות */
+{const keep=['start','pass','s5','s10','s20','coal','minister','senior','pm','full','crisis1','rival1','trust80','clean','goal'];const k=ACH.filter(x=>keep.includes(x[0]));ACH.length=0;k.forEach(x=>ACH.push(x))}
 const ACH_N=ACH.length;
 /* ההישגים נספרים לכל כנסת לחוד: הכנסת שבה התחלתם את המשחק */
 const achAll=()=>ls.get('kn-ach2',{})||{};
@@ -2021,13 +2021,13 @@ const achGot=(n)=>achAll()[n==null?achK():n]||{};
 const achCnt=n=>Object.keys(achGot(n)).filter(id=>ACH.some(a=>a[0]===id)).length;
 function achGive(id){const a=ACH.find(x=>x[0]===id);if(!a)return;const n=achK(),all=achAll(),g=all[n]=all[n]||{};if(g[id])return;g[id]=new Date().toISOString().slice(0,10);ls.set('kn-ach2',all);try{if(G){(G.achs=G.achs||[]).includes(id)||G.achs.push(id)}}catch(e){}
  const c=achCnt(n),t=document.createElement('div');t.className='achtoast';t.setAttribute('role','status');t.innerHTML=`<span>${a[3]}</span><div><small>הישג חדש · ${c}/${ACH_N} בכנסת ה-${n}</small><b>${a[1]}</b></div>`;document.body.appendChild(t);setTimeout(()=>t.remove(),3600);achLab();
- if(c===ACH_N){const nx=K.find(k=>k.n===n+1);if(nx)setTimeout(()=>{gModal(`<h2>נפתחה מערכת בחירות חדשה!</h2><p>השגתם את כל ${ACH_N} ההישגים בכנסת ה-${n}. עכשיו אפשר לשחק את הבחירות לכנסת ה-${nx.n} (${nx.y}).</p><div class="row" style="justify-content:flex-end"><button class="pri" id="mx">מעולה</button></div>`);$('#mx').onclick=gClose},900)}try{lkPaint()}catch(e){}}
+ if(c===ACH_N){const nx=K.find(k=>k.n===n);if(nx)setTimeout(()=>{gModal(`<h2>השלמתם את הכנסת ה-${n}!</h2><p>השגתם את כל ${ACH_N} ההישגים בבחירות של ${nx.y}. אפשר לנסות להשלים גם שנים אחרות.</p><div class="row" style="justify-content:flex-end"><button class="pri" id="mx">מעולה</button></div>`);$('#mx').onclick=gClose},900)}try{lkPaint()}catch(e){}}
 function achLab(){const b=$('#achb');if(b){const n=achK();b.querySelector('span').textContent=`הישגים ${achCnt(n)}/${ACH_N}`}}
-function achOpen(){const n=achK(),g=achGot(n),k=K.find(x=>x.n===n)||{y:''},nx=K.find(x=>x.n===n+1);gModal(`<h2 style="margin:0">הישגים · הכנסת ה-${n} (${k.y})</h2><p class="mute" style="margin:4px 0">השגתם ${achCnt(n)} מתוך ${ACH_N}.${nx?` השגת כל ההישגים בכנסת הזו פותחת את הבחירות לכנסת ה-${nx.n} (${nx.y}).`:''} ההישגים נספרים לפי הכנסת שבה התחלתם את המשחק.</p>
+function achOpen(){const n=achK(),g=achGot(n),k=K.find(x=>x.n===n)||{y:''},nx=K.find(x=>x.n===n+1);gModal(`<h2 style="margin:0">הישגים · הכנסת ה-${n} (${k.y})</h2><p class="mute" style="margin:4px 0">השגתם ${achCnt(n)} מתוך ${ACH_N}. ההישגים נספרים לפי הכנסת שבה התחלתם את המשחק.</p>
  <div class="achgrid">${ACH.map(a=>`<div class="ach${g[a[0]]?' on':''}"><span aria-hidden="true">${g[a[0]]?a[3]:'🔒'}</span><b>${a[1]}</b><small>${a[2]}</small></div>`).join('')}</div><div class="row" style="justify-content:flex-end;margin-top:10px"><button class="pri" id="mx">סגירה</button></div>`);$('#mx').onclick=gClose}
 /* ================= שנים נעולות: מתחילים ב-1949, וכל 30 הישגים פותחים את הבחירות הבאות ================= */
 const LK0=()=>Math.max(0,K.findIndex(k=>k.n===1));
-function lkOpen(n){return n<=1||achCnt(n-1)>=ACH_N}
+function lkOpen(n){return true}
 function lkPaint(){document.querySelectorAll('#years button').forEach((b,i)=>{const k=K[i];if(!k)return;const o=lkOpen(k.n);b.classList.toggle('lk',!o);b.title=o?'':`נעולה: השיגו את כל ${ACH_N} ההישגים בכנסת ה-${k.n-1}`;const s=b.querySelector('span');if(s)s.textContent=(o?'':'🔒 ')+'הכנסת ה-'+k.n})}
 function lkCheck(){lkPaint()}
 {const _ld=load;load=function(i){const k=K[i];if(k&&!lkOpen(k.n)){const p=k.n-1;gModal(`<h2>${k.y} עדיין נעולה</h2><p>כדי לפתוח את הבחירות לכנסת ה-${k.n}, צריך להשיג את כל ${ACH_N} ההישגים בכנסת ה-${p}. השגתם עד עכשיו <b>${achCnt(p)}/${ACH_N}</b>.</p><p class="mute">מתחילים ב-1949, וכל פעם שמשיגים את כל ההישגים נפתחת מערכת הבחירות הבאה.</p><div class="row" style="justify-content:flex-end"><button class="pri" id="mx">הבנתי</button></div>`);$('#mx').onclick=gClose;if(cur&&lkOpen(cur.n))return;i=LK0()}const r=_ld(i);try{achLab()}catch(e){}return r};
