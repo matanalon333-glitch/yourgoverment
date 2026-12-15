@@ -2163,6 +2163,9 @@ function crFire(){if(!G||G.phase!=='term')return;const key=G.n+':'+G.tr;if(G.crK
 /* ================= קולות מוקלטים: רק הקלטות של אנשים אמיתיים, בלי קול ממוחשב =================
    כל שורה קבועה מזוהה במזהה. כשקובץ voices/<מזהה>.mp3 קיים ורשום ב-VOXF, הוא מתנגן. אחרת: כתוביות בלבד */
 const VOXF=new Set([]);
+/* קולות אמיתיים שהוקלטו באישור: השם על המסך מתחלף לשם המקליט רק בשורה שיש לה הקלטה */
+const VOXW={segal:'עמית סגל',arbel:'יורם ארבל',yavin:'חיים יבין'};
+function clReal(o,who){try{if(VOXF.has(voId(o.t))){o.vox.nm=VOXW[who];o.fem=false;o.vox.tag=who==='arbel'?'פרשן · נגד':'פרשן · בעד'}}catch(e){}return o}
 const VO={on:()=>VOXF.size>0&&ls.get('kn-voice',true)!==false};
 let VAU=null;
 function voSay(vid,done){let fin=false;const end=ok=>{if(fin)return;fin=true;done&&done(ok)};
@@ -2233,14 +2236,14 @@ function clOp(ax,v){try{const pr=PR_PRAISE[ax][v>0?1:0],cr=PR_CRIT[ax][v<0?0:1];
 function clNews(d){return}
 /* ליל הבחירות: מהדורה שמקריאה את התוצאות */
 function clElect(){if(!G||!CLIP_ON()||!G.result)return;const R0=G.result,mk=myKey(),ids=Object.keys(R0).filter(k=>R0[k]>0).sort((a,b)=>R0[b]-R0[a]),me=R0[mk]||0,seed='el'+G.n+':'+(G.cycle||1);
- const fmt=G.y<1968?'radio':'desk',an=clAnchor(seed),g=clFem(an)?'f':'m',C=[],say=(t,w=0,vid)=>t&&C.push({t,w,vid}),num=n=>n===1?'מנדט אחד':n+' מנדטים';
+ const fmt=G.y<1968?'radio':'desk',an=['ערב טוב. הקלפיות נסגרו, והנה התוצאות.','כאן קול המדינה. הקלפיות נסגרו, והנה התוצאות.'].some(t=>VOXF.has(voId(t)))?VOXW.yavin:clAnchor(seed),g=clFem(an)?'f':'m',C=[],say=(t,w=0,vid)=>t&&C.push({t,w,vid}),num=n=>n===1?'מנדט אחד':n+' מנדטים';
  say(G.y<1968?'כאן קול המדינה. הקלפיות נסגרו, והנה התוצאות.':'ערב טוב. הקלפיות נסגרו, והנה התוצאות.',0);
  say(`הבחירות לכנסת ה-${G.n}: ${ids[0]} היא המפלגה הגדולה, עם ${num(R0[ids[0]])}.`);
  ids.slice(1,4).forEach((k,i)=>say(`${['אחריה','במקום השלישי','במקום הרביעי'][i]}: ${k}, עם ${num(R0[k])}.`));
  say(me?`${mk}${ids.indexOf(mk)>3?', המפלגה שלכם,':''} מקבלת ${num(me)}.`:`${mk} לא עוברת את אחוז החסימה.`);
  const bloc=ids.filter(k=>R0[k]>0).length;say(`${bloc} רשימות נכנסות לכנסת. עכשיו מתחילים המגעים להרכבת הממשלה.`);
  {const pm=clPick(PUN_M,seed+'m'),pf=clPick(PUN_F,seed+'f'),pro=me?(me>=15?`${mk} הפתיעה את כולם הערב. זה ניצחון גדול.`:`${num(me)} זו התחלה מכובדת. ${mk} תהיה לשון המאזניים.`):'זו רק ההתחלה. הם יחזרו חזקים יותר.',con=me?(me>=15?'הניצחון הזה עוד יתפרק במשא ומתן הקואליציוני.':`${num(me)} זה לא מספיק כדי להשפיע באמת.`):'הבוחרים אמרו את דברם. אין להם מקום בכנסת.';
-  C.push({t:`"${pro}"`,w:1,fem:false,vox:{nm:pm,city:'',tag:'פרשן · בעד'}},{t:`"${con}"`,w:2,fem:true,vox:{nm:pf,city:'',tag:'פרשנית · נגד'}})}
+  C.push(clReal({t:`"${pro}"`,w:1,fem:false,vox:{nm:pm,city:'',tag:'פרשן · בעד'}},'segal'),clReal({t:`"${con}"`,w:2,fem:true,vox:{nm:pf,city:'',tag:'פרשנית · נגד'}},'arbel'))}
  say(G.y<1968?'עד כאן החדשות.':'נמשיך ללוות אתכם כל הלילה.');
  clipPlay({fmt,head:`הבחירות לכנסת ה-${G.n}`,ans:me?`${mk}: ${num(me)}`:`${mk} מתחת לאחוז החסימה`,an,caps:C,seed,since:ids.slice(0,6).map(k=>`${k} ${R0[k]}`),kind:'news'})}
 function clNewsOld(d){if(!G||!CLIP_ON())return;const L=CL_FMT(G.y);G.clipN=(G.clipN||0)+1;let fmt=L[(G.clipN-1+clHash(G.n))%L.length];if(fmt===G._lastFmt)fmt=L[(L.indexOf(fmt)+1)%L.length];G._lastFmt=fmt;
@@ -2361,7 +2364,7 @@ function clActPlay(a,info,msg){if(!G||!CLIP_ON())return;const mk=myKey(),me=G.na
  const DL=clDlg(a,i,bad,s);DL.forEach(([w,l,t])=>C.push({t:`${l}: ${t}`,w,sp:t}));i.dlg=DL;
  const O=OPN[a]||[['צעד נכון.'],['צעד מיותר.']],k=clHash(s)%2,pm=clPick(PUN_M,s+'m'),pf=clPick(PUN_F,s+'f');
  const pro={t:`"${a==='interview'&&i.ch===2?'ידע לא ליפול לפח של המראיינת.':O[0][k%O[0].length]}"`,w:1,fem:false,vox:{nm:pm,city:'',tag:'פרשן · בעד'}},con={t:`"${(a==='video'&&i.t===3)?'קמפיין שלילי. זה מוריד את כולנו.':(a==='rally'&&i.cold)?'אפילו התומכים לא הגיעו.':O[1][k%O[1].length]}"`,w:2,fem:true,vox:{nm:pf,city:'',tag:'פרשנית · נגד'}};
- if(bad)C.push(con,pro);else C.push(pro,con);
+ clReal(pro,'segal');clReal(con,'arbel');if(bad)C.push(con,pro);else C.push(pro,con);
  clipPlay({fmt:'act',act:a,info:i,head,ans:me,caps:C,seed:s,kind:'act'})}
 
 /* הנגן */
