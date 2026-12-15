@@ -2169,7 +2169,7 @@ function clReal(o,who){try{if(VOXF.has(voId(o.t))){o.vox.nm=VOXW[who];o.fem=fals
 const TTS=(()=>{try{return 'speechSynthesis' in window&&typeof SpeechSynthesisUtterance!=='undefined'}catch(e){return false}})();
 const VO={want:()=>ls.get('kn-voice',true)!==false,on:()=>(VOXF.size>0||TTS)&&ls.get('kn-voice',true)!==false};
 /* קולות ממוחשבים: לכל דובר קול משלו לפי מגדר, מבטא וזהות */
-let VHE=null;const vHe=()=>{try{const L=speechSynthesis.getVoices();if(L.length){VHE=L.filter(v=>/^he|^iw/i.test(v.lang));VHE.sort((a,b)=>(b.localService?0:1)-(a.localService?0:1))}}catch(e){}return VHE||[]};
+let VHE=null;const vHe=()=>{try{const L=speechSynthesis.getVoices();if(L.length){VHE=L.filter(v=>/^he|^iw/i.test(v.lang));const q=v=>(/natural|neural|online|google|enhanced|premium/i.test(v.name)?2:0)+(v.localService?0:1);VHE.sort((a,b)=>q(b)-q(a))}}catch(e){}return VHE||[]};
 try{if(TTS){vHe();speechSynthesis.onvoiceschanged=()=>{VHE=null;vHe()}}}catch(e){}
 const V_F=/carmit|hila|female|woman|אישה|zira|sarah|noa|yael|michal/i,V_M=/asaf|avri|male|man|גבר|david|daniel|ido/i;
 function vPick(fem,k){const L=vHe();if(!L.length)return null;const g=L.filter(v=>fem?V_F.test(v.name)&&!/\bmale/i.test(v.name.replace(/female/i,'')):V_M.test(v.name)&&!/female/i.test(v.name));const P=g.length?g:L;return{v:P[k%P.length],own:!!g.length}}
@@ -2273,7 +2273,7 @@ function clNews(d){if(!G||!CLIP_ON())return;G.clipN=(G.clipN||0)+1;const seed=G.
  C.push({t:pk(fmt==='radio'?NW.openR:NW.open,'o'),w:0});
  C.push({t:`${who} על ${d.topic}: "${d.ans}"`,w:0});res.forEach(x=>C.push({t:x,w:0}));
  try{if(d.dl){const bars=SEG3.map((x,i)=>[x[0],Math.round((d.dl[i]||0)*100)]).filter(x=>x[1]).sort((a,b)=>Math.abs(b[1])-Math.abs(a[1])).slice(0,4);if(bars.length){const up=bars.filter(x=>x[1]>0).map(x=>x[0]),dn=bars.filter(x=>x[1]<0).map(x=>x[0]);C.push({t:`סקר בזק: ${up.length?'עלייה בקרב '+up.join(' ו'):''}${up.length&&dn.length?', ':''}${dn.length?'ירידה בקרב '+dn.join(' ו'):''}.`,poll:bars})}}}catch(e){}
- const R=[{t:pk(NW.toR,'tr'),w:0},{t:rt,w:1,fem:false,vox:{nm:VOXW.segal,city:'',tag:'פרשן · ימין'}}],Lf=[{t:pk(NW.toL,'tl'),w:0},{t:lt,w:2,fem:true,vox:{nm:VOXW.left,city:'',tag:'פרשנית · שמאל'}}];
+ const R=[{t:pk(NW.toR,'tr'),w:0},{t:rt,vid:voId('R:'+rt),w:1,fem:false,vox:{nm:VOXW.segal,city:'',tag:'פרשן · ימין'}}],Lf=[{t:pk(NW.toL,'tl'),w:0},{t:lt,vid:voId('L:'+lt),w:2,fem:true,vox:{nm:VOXW.left,city:'',tag:'פרשנית · שמאל'}}];
  (clHash(seed+'o')%2?R.concat(Lf):Lf.concat(R)).forEach(x=>C.push(x));
  C.push({t:pk(NW.close,'c'),w:0});
  clipPlay({fmt,head:d.topic,ans:d.ans,an,caps:C,seed,kind:'news'})}
@@ -2286,7 +2286,7 @@ function clElect(){if(!G||!CLIP_ON()||!G.result)return;const R0=G.result,mk=myKe
  say(me?`${mk}${ids.indexOf(mk)>3?', המפלגה שלכם,':''} מקבלת ${num(me)}.`:`${mk} לא עוברת את אחוז החסימה.`);
  const bloc=ids.filter(k=>R0[k]>0).length;say(`${bloc} רשימות נכנסות לכנסת. עכשיו מתחילים המגעים להרכבת הממשלה.`);
  {const pm=clPick(PUN_M,seed+'m'),pf=clPick(PUN_F,seed+'f'),pro=me?(me>=15?`${mk} הפתיעה את כולם הערב. זה ניצחון גדול.`:`${num(me)} זו התחלה מכובדת. ${mk} תהיה לשון המאזניים.`):'זו רק ההתחלה. הם יחזרו חזקים יותר.',con=me?(me>=15?'הניצחון הזה עוד יתפרק במשא ומתן הקואליציוני.':`${num(me)} זה לא מספיק כדי להשפיע באמת.`):'הבוחרים אמרו את דברם. אין להם מקום בכנסת.';
-  const rs=(G.pos||[0,0,0]).reduce((a,b)=>a+b,0)>=0,RP={nm:VOXW.segal,city:'',tag:'פרשן · ימין'},LP={nm:VOXW.left,city:'',tag:'פרשנית · שמאל'};C.push({t:`"${pro}"`,w:1,fem:!rs,vox:rs?RP:LP},{t:`"${con}"`,w:2,fem:rs,vox:rs?LP:RP})}
+  const rs=(G.pos||[0,0,0]).reduce((a,b)=>a+b,0)>=0,RP={nm:VOXW.segal,city:'',tag:'פרשן · ימין'},LP={nm:VOXW.left,city:'',tag:'פרשנית · שמאל'};C.push({t:`"${pro}"`,vid:voId((rs?'R:':'L:')+pro),w:1,fem:!rs,vox:rs?RP:LP},{t:`"${con}"`,vid:voId((rs?'L:':'R:')+con),w:2,fem:rs,vox:rs?LP:RP})}
  say(G.y<1968?'עד כאן החדשות.':'נמשיך ללוות אתכם כל הלילה.');
  clipPlay({fmt,head:`הבחירות לכנסת ה-${G.n}`,ans:me?`${mk}: ${num(me)}`:`${mk} מתחת לאחוז החסימה`,an,caps:C,seed,since:ids.slice(0,6).map(k=>`${k} ${R0[k]}`),kind:'news'})}
 function clNewsOld(d){if(!G||!CLIP_ON())return;const L=CL_FMT(G.y);G.clipN=(G.clipN||0)+1;let fmt=L[(G.clipN-1+clHash(G.n))%L.length];if(fmt===G._lastFmt)fmt=L[(L.indexOf(fmt)+1)%L.length];G._lastFmt=fmt;
