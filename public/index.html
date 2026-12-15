@@ -2002,7 +2002,123 @@ const _bqN=buildQs;buildQs=function(){const out=_bqN();if(!G||!G.hist)return out
 const _tlN=termList;termList=function(){const out=_tlN();if(!G||!G.hist)return out;const ns=nsPick('term',1);if(!ns.length)return out;const r=out.slice();r.splice(5,1,ns[0]);return r.slice(0,6)};
 
 try{const _ltM=listTracks;listTracks=function(){_ltM();try{label()}catch(e){}};setTimeout(()=>{try{label()}catch(e){}},1500)}catch(e){}
-window.__kn={ageRetire:f=>ageRetire(f),setLang:l=>setLang(l),trivGen:n=>trivGen(n),buildQs:()=>buildQs(),termList:()=>termList(),fuPick:(a,b)=>fuPick(a,b),chRec:(a,b,c)=>chRec(a,b,c),gShares:()=>gShares(),myKey:()=>myKey(),vwSay:j=>vwSay(j),vwSt:()=>vwSt(),gPrim:()=>gPrim(),primDay:()=>primDay(),triviaAsk:()=>triviaAsk(),quizOpen:()=>quizOpen(),TRIV,tourOpen:()=>tourOpen(),gDeadlock:()=>gDeadlock(),gCoalition:()=>gCoalition(),coalTry:e=>coalTry(e),gVictory:f=>gVictory(f),gRoles:()=>gRoles(),gCabinet:()=>gCabinet(),evSplit:l=>evSplit(l),MU,label:()=>label(),get G(){return G},gRender:()=>gRender()};
+/* ================= הישגים ותגים ================= */
+const ACH=[['start','צעד ראשון','התחלתם משחק ראשון','🎬'],['pass','מעל הקו','עברתם את אחוז החסימה','✅'],['s10','דו־ספרתי','10 מנדטים ומעלה','🔟'],['s20','מפלגת שלטון','20 מנדטים ומעלה','🏛'],['big','הכי גדולה','המפלגה הגדולה בכנסת','👑'],
+ ['coal','בפנים','חלק מקואליציה','🤝'],['minister','כבוד השר','קיבלתם תיק בממשלה','💼'],['senior','תיק בכיר','ביטחון, אוצר, חוץ או משפטים','🎖'],['pm','ראש הממשלה','הגעתם לבית ראש הממשלה','⭐'],['oppl','ראש האופוזיציה','הובלתם את האופוזיציה','📣'],
+ ['full','קדנציה מלאה','הממשלה שלכם שרדה עד הסוף','🧱'],['fell','נפילה','הממשלה נפלה תחתיכם','💥'],['goal','חלום שהתגשם','הגשמתם מטרה','🏆'],['cyc3','שורדים','שלוש מערכות בחירות במשחק אחד','🔁'],['prim','מקום ריאלי','נבחרתם למקום ריאלי בפריימריז','🗳'],
+ ['oust','לקח','הודחתם. קורה לטובים ביותר','🌧'],['pm50','דור המייסדים','ראש ממשלה לפני 1960','📜'],['pm70','שנות המהפך','ראש ממשלה בשנות ה-70 או ה-80','📻'],['pm90','עידן ההסכמים','ראש ממשלה בשנות ה-90','📡'],['pm10','עידן הרשתות','ראש ממשלה מ-2009 והלאה','📱'],
+ ['crisis3','מנהלי משברים','עברתם שלושה משברים בקדנציה אחת','🧯'],['rival5','חסינים','הדפתם חמש התקפות של יריבים','🛡'],['daily','אתגר יומי','השלמתם אתגר יומי','📅'],['streak3','שלושה ברצף','אתגר יומי שלושה ימים ברצף','🔥'],['streak7','שבוע שלם','אתגר יומי שבעה ימים ברצף','🌟'],['all','כל ההיסטוריה','פתחתם את כל השנים','🗝']];
+const achGot=()=>ls.get('kn-ach',{})||{};
+function achGive(id){const g=achGot();if(g[id])return;const a=ACH.find(x=>x[0]===id);if(!a)return;g[id]=new Date().toISOString().slice(0,10);ls.set('kn-ach',g);try{if(G){(G.achs=G.achs||[]).includes(id)||G.achs.push(id)}}catch(e){}
+ const t=document.createElement('div');t.className='achtoast';t.setAttribute('role','status');t.innerHTML=`<span>${a[3]}</span><div><small>הישג חדש</small><b>${a[1]}</b></div>`;document.body.appendChild(t);setTimeout(()=>t.remove(),3600);achLab();try{lkCheck()}catch(e){}}
+function achLab(){const b=$('#achb');if(b)b.querySelector('span').textContent=`הישגים ${Object.keys(achGot()).length}/${ACH.length}`}
+function achOpen(){const g=achGot();gModal(`<h2 style="margin:0">הישגים</h2><p class="mute" style="margin:4px 0">פתחתם ${Object.keys(g).length} מתוך ${ACH.length}. הישגים נשמרים בין משחקים ופותחים שנים חדשות.</p>
+ <div class="achgrid">${ACH.map(a=>`<div class="ach${g[a[0]]?' on':''}"><span aria-hidden="true">${g[a[0]]?a[3]:'🔒'}</span><b>${a[1]}</b><small>${a[2]}</small></div>`).join('')}</div><div class="row" style="justify-content:flex-end;margin-top:10px"><button class="pri" id="mx">סגירה</button></div>`);$('#mx').onclick=gClose}
+/* ================= שנים נעולות ================= */
+const LK=[[[26,25,24,1],null,''],[[23,22,21,20,19],'pass','עברו את אחוז החסימה פעם אחת'],[[18,17,16,15],'coal','היו חלק מקואליציה'],[[14,13,12,11],'minister','קבלו תיק בממשלה'],[[10,9,8,7],'goal','הגשימו מטרה'],[[6,5,4,3,2],'n8','פתחו 8 הישגים']];
+const lkTier=n=>LK.find(t=>t[0].includes(n));
+function lkOpen(n){const t=lkTier(n);if(!t||!t[1])return true;const g=achGot();return t[1]==='n8'?Object.keys(g).length>=8:!!g[t[1]]}
+function lkPaint(){document.querySelectorAll('#years button').forEach((b,i)=>{const k=K[i];if(!k)return;const o=lkOpen(k.n);b.classList.toggle('lk',!o);b.title=o?'':'נעול: '+lkTier(k.n)[2];const s=b.querySelector('span');if(s)s.textContent=(o?'':'🔒 ')+'הכנסת ה-'+k.n})}
+function lkCheck(){lkPaint();if(K.every(k=>lkOpen(k.n)))achGive('all')}
+{const _ld=load;load=function(i){const k=K[i];if(k&&!lkOpen(k.n)){const t=lkTier(k.n);gModal(`<h2>${k.y} עדיין נעולה</h2><p>כדי לפתוח את הכנסת ה-${k.n} ואת השנים שלידה: <b>${t[2]}</b>.</p><p class="mute">כל הצלחה במשחק פותחת תקופה נוספת, ואחורה בזמן המצבים קשים יותר.</p><div class="row" style="justify-content:flex-end"><button class="pri" id="mx">הבנתי</button></div>`);$('#mx').onclick=gClose;if(cur&&lkOpen(cur.n))return;i=0}return _ld(i)};
+ try{lkPaint();if(cur&&!lkOpen(cur.n)&&(!G||$('#game').hidden))_ld(0)}catch(e){}}
+/* ================= אתגר יומי ================= */
+const dToday=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const dPrev=s=>{const d=new Date(s+'T12:00:00');d.setDate(d.getDate()-1);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+function dSpec(day){let h=2166136261;for(const c of 'daily'+day){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}h>>>=0;const ks=K.filter(k=>k.n>=7),k=ks[h%ks.length],goals=['seats','minister','senior','pm'],g=goals[(h>>>5)%goals.length],tw=[['קמפיין דל','תקציב הפתיחה קטן בחצי',m=>G.money*=.5],['הציבור חשדן','אמון הציבור מתחיל נמוך יותר',m=>G.cred-=.1],['יריבים רעבים','היריבים תוקפים בכל סבב',m=>G.dRiv=1],['רוח גבית','מתחילים עם תנופה, אבל המטרה קשה',m=>G.mom=1.15]][(h>>>9)%4];return{day,n:k.n,y:k.y,goal:g,tw}}
+const dSt=()=>ls.get('kn-daily',{best:{},streak:0,last:null})||{best:{},streak:0,last:null};
+let D_PEND=null;
+function dScore(){if(!G||!G.daily)return;const s=(G.result||{})[myKey()]||0,sc=s*3+(G.inGov?20:0)+(G.role==='pm'?40:0)+(G.won?60:0);const st=dSt();if(sc>(st.best[G.daily]||0)){st.best[G.daily]=sc;
+ if(st.last!==G.daily){st.streak=st.last===dPrev(G.daily)?st.streak+1:1;st.last=G.daily}ls.set('kn-daily',st);achGive('daily');if(st.streak>=3)achGive('streak3');if(st.streak>=7)achGive('streak7');dPaint()}}
+function dPaint(){let c=$('#daily');const sp=dSpec(dToday()),st=dSt(),best=st.best[sp.day],str=st.last===dToday()||st.last===dPrev(dToday())?st.streak:0;
+ if(!c){c=document.createElement('section');c.id='daily';c.className='card dailyc';const yr=$('.yrow');if(yr)yr.before(c);else return}
+ c.innerHTML=`<div><span class="step">האתגר היומי · ${sp.day.split('-').reverse().join('.')}</span><h3 style="margin:6px 0 2px">הכנסת ה-${sp.n} (${sp.y}) · ${esc((GOALS[sp.goal]||'').split('(')[0])}</h3><p class="small mute" style="margin:0">תנאי היום: <b>${sp.tw[0]}</b>. ${sp.tw[1]}. מקימים מפלגה חדשה, ולכולם אותו מצב פתיחה.</p></div>
+ <div class="dailyr"><div class="small">${best?`השיא שלכם היום: <b>${best}</b> נקודות`:'עוד לא שיחקתם היום'}${str?` · 🔥 ${str} ימים ברצף`:''}</div><button class="pri" id="dgo">${best?'לנסות שוב':'לשחק את האתגר'}</button></div>`;
+ $('#dgo').onclick=()=>{const i=K.findIndex(k=>k.n===sp.n);D_PEND=sp;cur=K[i];try{history.replaceState(null,'','#k'+sp.n)}catch(e){}ls.set('kn-goal',sp.goal);ownForm()}}
+{const _sg=startGame;startGame=function(mode,p){if(D_PEND&&cur&&cur.n!==D_PEND.n)D_PEND=null;const dp=D_PEND;D_PEND=null;_sg(mode,p);try{achGive('start');if(dp&&G){G.daily=dp.day;G.goal=dp.goal;dp.tw[2]();gLog(`📅 <b>האתגר היומי:</b> ${dp.tw[0]}. ${dp.tw[1]}.`);ls.set('kn-game',G);gRender()}}catch(e){}}}
+/* ================= רישום הישגים מתוך המשחק ================= */
+const HI=()=>G.hist=G.hist||{max:0,pm:0,gov:0,fell:0,cr:0,rv:0,el:0};
+{const _ge=gElection;gElection=function(){_ge.apply(this,arguments);try{const mk=myKey(),R0=G.result||{},s=R0[mk]||0,h=HI();h.el++;h.max=Math.max(h.max,s);if(s>0)achGive('pass');if(s>=10)achGive('s10');if(s>=20)achGive('s20');if(s>0&&Object.keys(R0).every(k=>R0[k]<=s))achGive('big');if((G.cycle||1)>=3)achGive('cyc3');dScore()}catch(e){}}}
+{const _rg=roleGo;roleGo=function(){try{const h=HI();if(G.inGov){achGive('coal');h.gov++}const r=G.role,t=(ROLES.find(x=>x[0]===r)||[])[2];if(G.inGov&&t!=null&&t<=2&&r!=='pm')achGive('minister');if(G.inGov&&t===1)achGive('senior');
+ if(r==='pm'){h.pm++;achGive('pm');achGive('minister');const y=G.y;achGive(y<1960?'pm50':y<1990?'pm70':y<2000?'pm90':y>=2009?'pm10':'pm')}if(r==='oppl')achGive('oppl');dScore()}catch(e){}return _rg.apply(this,arguments)}}
+{const _en=gEnd;gEnd=function(){try{if(G.phase!=='end'){const fell=G.inGov&&G.stab<=0;if(fell){achGive('fell');HI().fell++}else if(G.inGov)achGive('full');if((G.crT||0)>=3)achGive('crisis3')}}catch(e){}return _en.apply(this,arguments)}}
+{const _gv=gVictory;gVictory=function(f){try{achGive('goal');const w=G.won;G.won=true;dScore();G.won=w}catch(e){}_gv(f);try{crdPut()}catch(e){}}}
+{const _pd=primDay;primDay=function(){_pd.apply(this,arguments);try{if(G.phase!=='ousted'&&G.car&&G.car.slot)achGive('prim')}catch(e){}}}
+{const _co=carOust;carOust=function(w){_co(w);try{achGive('oust')}catch(e){}}}
+/* ================= כרטיס קריירה לשיתוף ================= */
+function crdData(){const h=HI(),mk=myKey(),car=G.career||[],age=G.car?21+(G.y-G.car.y0):null;
+ const title=h.pm>=2?'שורד/ת בבית ראש הממשלה':h.pm?'ראש/ת ממשלה':h.fell>=2?'מפיל/ת ממשלות':G.role==='oppl'?'קול האופוזיציה':h.gov>=2?'שר/ה ותיק/ה':h.gov?'חבר/ת ממשלה':h.max>=10?'כוח פוליטי':G.phase==='ousted'?'כוכב/ת שכבה':h.el>=3?'לא מוותרים':'פוליטיקאי/ת מן השורה';
+ const score=h.max*3+h.gov*25+h.pm*60+(G.won?80:0)+h.cr*5+h.rv*3;return{title,score,mk,name:G.name||'',y0:G.car?G.car.y0:(G.ed||G.y),y:G.y,age,h,ach:(G.achs||[]).map(id=>ACH.find(a=>a[0]===id)).filter(Boolean),lines:car.slice(-4)}}
+const SITE='https://yourgoverment.il-games.workers.dev/';
+function crdHTML(){const d=crdData();return`<div class="crd" id="crd"><div class="crdh"><small>הממשלה שלך · כרטיס קריירה</small><b>${esc(d.title)}</b><span>${esc(d.name?d.name+' · ':'')}${esc(d.mk)} · ${d.y0}–${d.y}</span></div>
+ <div class="crds"><div><b>${d.score}</b><small>נקודות</small></div><div><b>${d.h.el}</b><small>מערכות בחירות</small></div><div><b>${d.h.max}</b><small>שיא מנדטים</small></div><div><b>${d.h.gov}</b><small>קדנציות בממשלה</small></div></div>
+ ${d.ach.length?`<div class="crda">${d.ach.map(a=>`<span title="${esc(a[1])}">${a[3]} ${esc(a[1])}</span>`).join('')}</div>`:''}
+ <div class="row" style="justify-content:center;gap:8px;margin-top:12px"><button class="pri" id="crsh">לשתף</button><button id="crimg">לשמור כתמונה</button></div><p class="small mute" id="crmsg" style="text-align:center;margin:6px 0 0"></p></div>`}
+function crdWire(){const d=crdData(),txt=`${d.title} ב"הממשלה שלך": ${d.score} נקודות, ${d.h.el} מערכות בחירות, שיא של ${d.h.max} מנדטים. נסו לנצח אותי: ${SITE}`;
+ const sh=$('#crsh');if(sh)sh.onclick=async()=>{try{if(navigator.share){await navigator.share({title:'הממשלה שלך',text:txt,url:SITE});return}}catch(e){if(e&&e.name==='AbortError')return}try{await navigator.clipboard.writeText(txt);$('#crmsg').textContent='הטקסט והקישור הועתקו. אפשר להדביק בכל מקום.'}catch(e){$('#crmsg').textContent=txt}};
+ const im=$('#crimg');if(im)im.onclick=()=>{const c=document.createElement('canvas'),W=1080,H=1080;c.width=W;c.height=H;const x=c.getContext('2d'),pc=(()=>{try{return gInfo(myKey()).c}catch(e){return'#2b6cd8'}})();
+  const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#14306b');g.addColorStop(1,'#0b1a3d');x.fillStyle=g;x.fillRect(0,0,W,H);x.fillStyle=pc;x.fillRect(0,0,W,22);x.direction='rtl';x.textAlign='center';x.fillStyle='#ffd34d';x.font='bold 40px "Secular One",sans-serif';x.fillText('הממשלה שלך · כרטיס קריירה',W/2,110);
+  x.fillStyle='#fff';x.font='bold 92px "Secular One",sans-serif';x.fillText(d.title,W/2,250);x.font='40px "Varela Round",sans-serif';x.fillStyle='#cfd6ea';x.fillText(`${d.name?d.name+' · ':''}${d.mk} · ${d.y0}–${d.y}`,W/2,320);
+  [[d.score,'נקודות'],[d.h.el,'מערכות בחירות'],[d.h.max,'שיא מנדטים'],[d.h.gov,'קדנציות בממשלה']].forEach(([v,l],i)=>{const cx=W-(135+i*270);x.fillStyle='rgba(255,255,255,.08)';x.fillRect(cx-115,400,230,200);x.fillStyle='#ffd34d';x.font='bold 84px "Secular One",sans-serif';x.fillText(String(v),cx,510);x.fillStyle='#cfd6ea';x.font='30px "Varela Round",sans-serif';x.fillText(l,cx,565)});
+  x.fillStyle='#fff';x.font='36px "Varela Round",sans-serif';d.ach.slice(0,8).forEach((a,i)=>x.fillText(a[3]+' '+a[1],i%2?W*.3:W*.7,700+Math.floor(i/2)*60));x.fillStyle='#9fb0d6';x.font='32px "Varela Round",sans-serif';x.fillText(SITE.replace('https://','').replace(/\/$/,''),W/2,H-60);
+  c.toBlob(b=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='hamemshala-shelcha.png';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500);$('#crmsg').textContent='התמונה נשמרה.'},'image/png')}}
+function crdPut(){if($('#crd'))return;const card=$('#game .card');if(!card)return;card.insertAdjacentHTML('beforeend',crdHTML());crdWire()}
+{const _rt=gRetire;gRetire=function(){_rt.apply(this,arguments);try{crdPut()}catch(e){}}}
+{const _os=gOusted;gOusted=function(){_os.apply(this,arguments);try{crdPut()}catch(e){}}}
+/* כפתור הישגים בכותרת */
+try{const mb=$('#mus');if(mb&&!$('#achb')){const b=document.createElement('button');b.id='achb';b.className='tbtn';b.innerHTML='<svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v4a5 5 0 0 1-10 0z M5 5H3a3 3 0 0 0 4 4 M19 5h2a3 3 0 0 1-4 4 M12 13v4 M8 20h8" fill="none" stroke="currentColor" stroke-width="2.2"/></svg><span></span>';b.onclick=achOpen;mb.before(b);achLab()}}catch(e){}
+try{dPaint()}catch(e){}
+
+/* ================= יריבים שמגיבים ================= */
+const RV_T=[['attack','מפרסמת סרטון תקיפה נגדכם','הסרטון מסתובב ברשתות ובמהדורות',{cred:-.04,seg:-.03}],['steal','מעתיקה את הסיסמה המרכזית שלכם','הבוחרים כבר לא בטוחים של מי המסר',{seg:-.05}],['poach','מגייסת את הפעילים שלכם','הסניפים שלכם מתרוקנים',{seg:-.05,mom:-.04}],['leak','מדליפה תחקיר על העבר שלכם','העיתונאים מתקשרים בלי הפסקה',{cred:-.06}]];
+function rvPick(){const mk=myKey(),sh=gShares(),best=G.rec.reduce((bi,r,i,a)=>r>a[bi]?i:bi,0),opp=G.parties.filter(p=>p.n!==mk&&p.s>0);if(!opp.length)return null;
+ const near=opp.map(p=>[p,dist(p.pos,G.pos)-(sh[p.n]||0)*4]).sort((a,b)=>a[1]-b[1])[0][0];let t=RV_T[Math.floor(Math.random()*RV_T.length)];if(t[0]==='steal'&&!(G.slogans||[]).length)t=RV_T[0];return{p:near.n,t:t[0],seg:best,r:G.round}}
+function rvHit(th,k){const t=RV_T.find(x=>x[0]===th.t),e=t[3];if(e.cred)G.cred=Math.max(.2,G.cred+e.cred*k);if(e.seg)G.rec[th.seg]=Math.max(0,G.rec[th.seg]+e.seg*k);if(e.mom)G.mom=Math.max(.6,G.mom+e.mom*k)}
+{const _gt=gTurn;gTurn=function(){try{if(G.use)Object.keys(G.use).forEach(k=>{if(k!=='c')G.use[k]=Math.max(0,G.use[k]-1)})}catch(e){}try{if(G.threat){rvHit(G.threat,1);gLog(`<span class="warn">לא הגבתם ל${esc(G.threat.p)}, וההתקפה פגעה בכם.</span>`);G.threat=null}}catch(e){}_gt.apply(this,arguments);
+ try{if(G.phase==='camp'&&G.round>=2&&Math.random()<(G.dRiv?.9:.45)){const th=rvPick();if(th){G.threat=th;const p=G.parties.find(x=>x.n===th.p);if(p)p.m=Math.min(1.35,p.m*1.03);ls.set('kn-game',G);gRender()}}}catch(e){}}}
+function rvCard(){const th=G.threat;if(!th)return'';const t=RV_T.find(x=>x[0]===th.t),seg=SEG3[th.seg][0],c=gInfo(th.p).c;
+ return`<div class="card rvc" style="border-inline-start:6px solid ${c}"><span class="step" style="background:#c0392b;color:#fff">היריבים תוקפים</span><h3 style="margin:6px 0">${esc(th.p)} ${t[1]}</h3><p class="small" style="margin:0 0 8px">${t[2]}, במיוחד בקרב ${seg}. אם לא תגיבו עד סוף הסבב, זה יפגע בכם.</p>
+ <div class="opts"><button class="copt" data-rv="counter" ${G.ap<1?'disabled':''}><span><b>התקפת נגד</b><br><span class="small">פעולה אחת · סיכוי טוב להחליש אותם, וסיכון לספוג ביקורת</span></span></button><button class="copt" data-rv="clarify" ${G.money<6e4?'disabled':''}><span><b>הבהרה רגועה</b><br><span class="small">60K · מקטין את הנזק בחצי ומחזק אמינות</span></span></button><button class="copt" data-rv="ignore"><span><b>להתעלם</b><br><span class="small">בלי עלות עכשיו · הנזק המלא בסוף הסבב</span></span></button></div></div>`}
+function rvAns(a){const th=G.threat;if(!th)return;const p=G.parties.find(x=>x.n===th.p);
+ if(a==='counter'){G.ap--;if(Math.random()<.6){if(p)p.m=Math.max(.65,p.m*.93);G.mom=Math.min(1.4,G.mom+.05);HI().rv++;if(HI().rv>=5)achGive('rival5');gLog(`<b>התקפת נגד מוצלחת:</b> ${esc(th.p)} נאלצת להתגונן.`)}else{rvHit(th,.6);G.cred=Math.max(.2,G.cred-.02);gLog(`<span class="warn">התקפת הנגד נגד ${esc(th.p)} נראתה מתלהמת.</span>`)}}
+ else if(a==='clarify'){G.money-=6e4;rvHit(th,.5);G.cred=Math.min(1,G.cred+.015);HI().rv++;if(HI().rv>=5)achGive('rival5');gLog(`הבהרה רגועה מול ${esc(th.p)}. הנזק הוגבל.`)}
+ else{rvHit(th,1);gLog(`<span class="warn">התעלמתם מ${esc(th.p)}, וההתקפה פגעה בכם.</span>`)}
+ G.threat=null;ls.set('kn-game',G);gRender()}
+/* ================= איזון: פעולה שחוזרת על עצמה מאבדת מהאפקט ================= */
+const BAL_F=u=>Math.max(.35,1-.22*u);
+let BAL=null;
+{const _ga=gAction;gAction=function(a){BAL=['merge','switch','found','jingle'].includes(a)?null:{a,rec:G.rec.slice(),cred:G.cred,mom:G.mom};return _ga(a)}}
+{const _gd=gDone;gDone=function(msg){try{if(BAL){const b=BAL;BAL=null;const U=G.use=G.use&&G.use.c===(G.cycle||1)?G.use:{c:G.cycle||1},u=U[b.a]||0,f=BAL_F(u);
+ if(f<1){G.rec=G.rec.map((r,i)=>r>b.rec[i]?b.rec[i]+(r-b.rec[i])*f:r);if(G.cred>b.cred)G.cred=b.cred+(G.cred-b.cred)*f;if(G.mom>b.mom)G.mom=b.mom+(G.mom-b.mom)*f;if(msg)msg+=` <span class="small mute">(פעולה חוזרת: ${Math.round(f*100)}% מהאפקט)</span>`}U[b.a]=u+1}}catch(e){}return _gd(msg)}}
+/* ================= משברים בקדנציה ================= */
+const CRS=[['strike',1950,2100,'שביתה כללית','ההסתדרות מכריזה על שביתה כללית. נמלי הים, בתי החולים והרכבות משותקים.',[['להיענות ולהעלות שכר',{stab:5,score:-6,cred:.01}],['חקיקה שמחזירה לעבודה',{cred:-.04,stab:-6,score:4}],['לחכות שזה יישבר',{score:-8,cred:-.02}]]],
+ ['war',1949,2100,'הסלמה ביטחונית','ירי מתמשך על יישובי הגבול. הציבור דורש תגובה, והעולם מבקש איפוק.',[['מבצע רחב',{score:6,stab:4,cred:-.02,ax:[0,1.2]}],['תקיפה ממוקדת',{score:3,cred:.02}],['איפוק ומאמץ מדיני',{score:-3,stab:-6,cred:.02,ax:[0,-1.2]}]]],
+ ['scandal',1950,2100,'חקירה נגד שר','חקירה פלילית נפתחה נגד שר בכיר מהמפלגה שלכם.',[['לפטר אותו מיד',{cred:.05,stab:-6}],['לגבות אותו',{cred:-.06,stab:3}],['להשעות עד ההחלטה',{cred:.01,stab:-2,score:-2}]]],
+ ['partner',1950,2100,'שותפה מאיימת לפרוש','{P} מודיעה שתפרוש מהקואליציה אם הדרישה שלה לא תתקבל השבוע.',[['להיכנע לדרישה',{stab:10,cred:-.04}],['לסרב',{stab:-12,risk:1}],['פשרה',{stab:3,score:-4}]]],
+ ['budget',1950,2100,'התקציב תקוע','התקציב לא עובר בוועדת הכספים, והמועד האחרון מתקרב.',[['קיצוץ רוחבי',{score:-5,stab:5}],['להעלות מסים',{cred:-.04,score:3,ax:[2,-1]}],['לאיים בבחירות',{stab:-10,cred:.02}]]],
+ ['leak',1960,2100,'הדלפה מהקבינט','דיון סודי בקבינט מופיע בכותרות של כל העיתונים.',[['בדיקת פוליגרף לשרים',{cred:-.02,stab:-5}],['להתעלם',{stab:-3}],['להוציא את החשוד מהקבינט',{stab:-8,cred:.03}]]],
+ ['oil',1973,1980,'משבר האנרגיה','מחירי הנפט זינקו אחרי המלחמה, והמשק בסכנה.',[['קיצוב דלק',{score:3,cred:-.03}],['סבסוד מחירים',{score:-4,stab:4}],['פיחות ותוכנית חירום',{score:5,stab:-5}]]],
+ ['infl',1980,1986,'האינפלציה משתוללת','המחירים עולים כמעט בכל שבוע, והציבור קונה דולרים.',[['תוכנית ייצוב קשוחה',{score:12,stab:-8}],['להדפיס כסף',{score:-8,stab:4}],['הקפאת שכר ומחירים',{cred:-.04,score:4}]]],
+ ['aliyah',1989,1993,'גל העלייה הגדול','מאות אלפי עולים מברית המועצות מגיעים, ואין מספיק דירות.',[['אתרי קרוונים מהירים',{score:5,cred:-.02}],['סל קליטה נדיב',{score:8,stab:-4}],['לבקש ערבויות מארה"ב',{score:6,stab:-3,ax:[0,-.8]}]]],
+ ['social',2009,2015,'מחאת האוהלים','מאות אלפים ברחובות נגד יוקר המחיה.',[['ועדה מקצועית ומסקנות',{stab:-3,score:6}],['להתעלם',{cred:-.06}],['רפורמה בדיור',{score:4,stab:-6,ax:[2,-1]}]]],
+ ['covid',2020,2022,'מגפה','נגיף חדש מתפשט מהר, ובתי החולים מתמלאים.',[['סגר מלא',{score:8,cred:-.04}],['לפתוח את המשק',{score:-8,cred:.02}],['הגבלות ממוקדות',{score:3,stab:-2}]]],
+ ['protest',2019,2100,'מחאה המונית','מאות אלפים מפגינים נגד חוק שהממשלה מקדמת.',[['לעצור את החקיקה',{stab:-8,cred:.03}],['להמשיך בכל הכוח',{cred:-.05,stab:6}],['שיחות פשרה',{score:3,stab:-2}]]],
+ ['us',1970,2100,'משבר עם ארה"ב','הממשל בוושינגטון דורש להקפיא את הבנייה בהתנחלויות.',[['להקפיא',{stab:-8,cred:.02,ax:[0,-1]}],['לסרב בפומבי',{cred:-.03,stab:5,ax:[0,1]}],['שיחות שקטות',{score:2,stab:-2}]]],
+ ['fire',1950,2100,'שריפת ענק','שריפה בוערת בכרמל כבר יומיים, וכוחות הכיבוי לא מצליחים לעצור אותה.',[['לבקש עזרה בינלאומית',{cred:.03,score:2}],['ועדת חקירה ממלכתית',{cred:.04,stab:-5}],['פיצוי מהיר לנפגעים',{score:4,stab:2}]]]];
+function crFire(){if(!G||G.phase!=='term')return;const key=G.n+':'+G.tr;if(G.crK===key||G.tdone)return;G.crK=key;if(G.tr<2||(G.crN&&G.crN.n===G.n&&G.crN.c>=2))return;if(Math.random()>.4)return;
+ const L=CRS.filter(c=>G.y>=c[1]&&G.y<=c[2]&&!(c[0]==='partner'&&!(G.inGov&&(G.coal||[]).length>1)));if(!L.length)return;const c=L[Math.floor(Math.random()*L.length)],P=(G.coal||[]).filter(k=>k!==myKey())[0]||'',tx=c[4].replace('{P}',P);
+ G.crN=G.crN&&G.crN.n===G.n?G.crN:{n:G.n,c:0};G.crN.c++;
+ gModal(`<span class="step" style="background:#c0392b;color:#fff">משבר</span><h2 style="margin:6px 0">${esc(c[3])}</h2><p>${esc(tx)}</p><p class="small mute">אין כאן בחירה בלי מחיר. ההחלטה תשפיע על היציבות, על האמון ועל ההישגים.</p><div class="opts">${c[5].map((o,j)=>`<button class="copt" data-cr="${j}"><b>${esc(o[0])}</b></button>`).join('')}</div>`);
+ const m=$('#ownm');m.onclick=null;
+ m.querySelectorAll('[data-cr]').forEach(b=>b.onclick=()=>{const o=c[5][+b.dataset.cr],e=o[1];let extra='';if(e.stab&&G.inGov)G.stab=Math.min(100,G.stab+e.stab);if(e.cred)G.cred=Math.max(.2,Math.min(1,G.cred+e.cred));if(e.score)G.score=Math.max(0,(G.score||0)+e.score);
+  if(e.ax){const[ax,v]=e.ax;G.pos[ax]=clampv(G.pos[ax]+(v-G.pos[ax])*.1)}if(e.risk&&G.inGov&&Math.random()<.4&&P){G.stab-=15;extra=` ${P} יוצאת מהקואליציה בטריקת דלת.`;G.coal=G.coal.filter(k=>k!==P)}
+  G.crT=(G.crT&&G.crTn===G.n?G.crT:0)+1;G.crTn=G.n;HI().cr++;G.tlog.unshift(`<b>משבר: ${esc(c[3])}.</b> ${esc(o[0])}.${esc(extra)}`);gClose();ls.set('kn-game',G);gTerm()})}
+{const _gtm=gTerm;gTerm=function(){_gtm.apply(this,arguments);try{if(G&&G.phase==='term'&&!G.tdone)setTimeout(crFire,350)}catch(e){}}}
+/* הצגת כרטיס היריבים וסימון עייפות על הפעולות */
+{const _gr=gRender;gRender=function(){_gr.apply(this,arguments);try{if(!G||G.phase!=='camp'||$('#game').hidden)return;const col=$('#game .gcol');if(G.threat&&col&&!$('#game .rvc')){col.insertAdjacentHTML('afterbegin',rvCard());$('#game').querySelectorAll('[data-rv]').forEach(b=>b.onclick=()=>rvAns(b.dataset.rv))}
+ const U=G.use&&G.use.c===(G.cycle||1)?G.use:{};$('#game').querySelectorAll('[data-a]').forEach(b=>{const u=U[b.dataset.a]||0;if(u&&!b.querySelector('.fat')){const s=document.createElement('span');s.className='fat';s.textContent=`אפקט ${Math.round(BAL_F(u)*100)}%`;b.appendChild(s)}})}catch(e){}}}
+
+window.__kn={achGive:i=>achGive(i),achGot:()=>achGot(),lkOpen:n=>lkOpen(n),dSpec:d=>dSpec(d),rvAns:a=>rvAns(a),crFire:()=>crFire(),crdPut:()=>crdPut(),gTerm:()=>gTerm(),gEnd:()=>gEnd(),gRetire:()=>gRetire(),ageRetire:f=>ageRetire(f),setLang:l=>setLang(l),trivGen:n=>trivGen(n),buildQs:()=>buildQs(),termList:()=>termList(),fuPick:(a,b)=>fuPick(a,b),chRec:(a,b,c)=>chRec(a,b,c),gShares:()=>gShares(),myKey:()=>myKey(),vwSay:j=>vwSay(j),vwSt:()=>vwSt(),gPrim:()=>gPrim(),primDay:()=>primDay(),triviaAsk:()=>triviaAsk(),quizOpen:()=>quizOpen(),TRIV,tourOpen:()=>tourOpen(),gDeadlock:()=>gDeadlock(),gCoalition:()=>gCoalition(),coalTry:e=>coalTry(e),gVictory:f=>gVictory(f),gRoles:()=>gRoles(),gCabinet:()=>gCabinet(),evSplit:l=>evSplit(l),MU,label:()=>label(),get G(){return G},gRender:()=>gRender()};
 }
 </script>
 <style id="skins2">
@@ -2190,6 +2306,29 @@ window.__kn={ageRetire:f=>ageRetire(f),setLang:l=>setLang(l),trivGen:n=>trivGen(
 :root[data-skin=cards] footer{color:var(--mute)}
 :root[data-skin=cards] .volw{background:#13284d;border-color:#2f5aa0}
 :root[data-skin=cards] a{color:#ffd765}
+</style>
+<style id="retcss">
+.achtoast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);display:flex;gap:12px;align-items:center;background:#ffd34d;color:#111;padding:10px 20px 10px 16px;border-radius:16px;box-shadow:0 10px 30px rgba(0,0,0,.3);z-index:9999;animation:achIn 3.6s ease-out both}
+.achtoast>span{font-size:30px}.achtoast small{display:block;font-size:12px;opacity:.75}.achtoast b{font-size:18px}
+@keyframes achIn{0%{opacity:0;transform:translate(-50%,16px)}8%{opacity:1;transform:translate(-50%,0)}88%{opacity:1}100%{opacity:0}}
+.achgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:10px;max-height:58vh;overflow:auto;padding:2px}
+.ach{display:flex;flex-direction:column;gap:2px;padding:10px;border-radius:12px;background:rgba(127,127,127,.12);opacity:.55}
+.ach.on{opacity:1;background:rgba(255,211,77,.18);outline:1px solid rgba(255,211,77,.6)}
+.ach span{font-size:24px}.ach small{font-size:12px;opacity:.8;line-height:1.3}
+#years button.lk{opacity:.45}
+#years button.lk b{text-decoration:none}
+.dailyc{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-top:18px;flex-wrap:wrap}
+.dailyr{display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+@media (max-width:600px){.dailyr{align-items:stretch;width:100%}}
+.crd{margin-top:18px;padding:18px;border-radius:18px;background:linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,.03));border:1px solid rgba(255,211,77,.5);text-align:center}
+.crdh small{display:block;opacity:.7}.crdh b{display:block;font-size:30px;line-height:1.2;margin:4px 0;color:#ffd34d}.crdh span{opacity:.85}
+.crds{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:14px}.crds div{padding:8px;border-radius:12px;background:rgba(127,127,127,.12);display:flex;flex-direction:column}.crds b{font-size:26px}.crds small{font-size:12px;opacity:.8}
+@media (max-width:520px){.crds{grid-template-columns:repeat(2,1fr)}}
+.crda{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:12px}.crda span{font-size:13px;padding:4px 10px;border-radius:999px;background:rgba(255,211,77,.18)}
+.rvc{animation:rvIn .4s ease-out}
+@keyframes rvIn{from{transform:translateY(-8px);opacity:0}}
+.act .fat{display:block;font-size:11px;font-weight:700;color:#d9822b;margin-top:2px}
+@media (prefers-reduced-motion:reduce){.achtoast,.rvc{animation:none}}
 </style>
 </body>
 </html>
