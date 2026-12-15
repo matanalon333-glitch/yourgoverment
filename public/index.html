@@ -2175,10 +2175,37 @@ const V_F=/carmit|hila|female|woman|אישה|zira|sarah|noa|yael|michal/i,V_M=/a
 function vPick(fem,k){const L=vHe();if(!L.length)return null;const g=L.filter(v=>fem?V_F.test(v.name)&&!/\bmale/i.test(v.name.replace(/female/i,'')):V_M.test(v.name)&&!/female/i.test(v.name));const P=g.length?g:L;return{v:P[k%P.length],own:!!g.length}}
 /* מבטא: מהירות וגובה שונים לכל קהילה */
 const V_ACC={ar:{r:.9,p:.94},ru:{r:.86,p:.9},hr:{r:.94,p:1.04},sf:{r:1.06,p:1.02}};
+/* הגדרות קול לבחירת השחקן: הדמות שלך, כתב ימני, כתב/ת שמאל, שדר ניטרלי */
+const VROLES=[['me','הדמות שלך','זו ההחלטה שלי, ואני עומד מאחוריה.',false],['right','כתב ימני · '+VOXW.segal,'ההחלטה הזאת משדרת נחישות, וזה מה שהציבור רצה.',false],['left','כתבת שמאל · '+VOXW.left,'זו החלטה שמקריבה את החלשים, והציבור עוד ישלם עליה.',true],['anchor','שדר ניטרלי · '+VOXW.yavin,'ערב טוב. אנחנו פותחים במה שהעסיק היום את הכנסת.',false]];
+const VSTY=[['רגיל',1,1],['עמוק',.78,.95],['גבוה',1.22,1.02],['מהיר',1,1.15],['רגוע',.92,.88]];
+const vSet=()=>ls.get('kn-vset',null);
+function vOpts(fem){const L=vHe(),o=[];L.forEach((v,i)=>{const nm=v.name.replace(/Microsoft |Google |\(.*?\)| Online| - Hebrew.*|Hebrew/gi,'').trim()||('קול '+(i+1));VSTY.forEach((st,j)=>o.push({id:i+':'+j,lab:`${nm}${/natural|neural|online|enhanced|premium/i.test(v.name)?' (טבעי)':''} · ${st[0]}`}))});return o}
+function vRoleProf(role){const st=vSet();if(!st||!st[role])return null;const [vi,si]=String(st[role]).split(':').map(Number),L=vHe(),v=L[vi],sy=VSTY[si]||VSTY[0];if(!v)return null;return{voice:v,pitch:sy[1],rate:sy[2]}}
+function vDefault(role,fem){const L=vHe();let i=L.findIndex(v=>fem?V_F.test(v.name):V_M.test(v.name));if(i<0)i=0;const si=role==='anchor'?4:role==='right'?1:role==='left'?(V_F.test((L[i]||{}).name||'')?0:2):0;return i+':'+si}
+function voxOpen(){if(!TTS||!vHe().length){gModal(`<h2>קולות</h2><p>בדפדפן הזה אין קול עברי, ולכן הקטעים מוצגים בכתוביות בלבד. ב-Edge, בכרום באנדרואיד ובאייפון יש קולות עבריים.</p><div class="row" style="justify-content:flex-end"><button class="pri" id="mx">סגירה</button></div>`);$('#mx').onclick=gClose;return}
+ const st=vSet()||{};gModal(`<h2 style="margin:0">איזה קול לכל דובר?</h2><p class="mute" style="margin:4px 0 10px">בחרו קול ולחצו על המגפון 📢 כדי לשמוע איך הוא נשמע. אפשר לשנות בכל רגע מהכפתור "קולות" למעלה.</p>
+ <div class="vxset">${VROLES.map(([r,lab,,fem])=>`<div class="vxrow"><label for="vx_${r}">${esc(lab)}</label><div class="row" style="gap:6px;flex-wrap:nowrap"><select id="vx_${r}">${vOpts(fem).map(o=>`<option value="${o.id}"${(st[r]||vDefault(r,fem))===o.id?' selected':''}>${esc(o.lab)}</option>`).join('')}</select><button class="vxplay" data-r="${r}" aria-label="השמעת דוגמה: ${esc(lab)}" title="השמעה">📢</button></div></div>`).join('')}</div>
+ <label class="small vxon"><input type="checkbox" id="vx_on" ${VO.want()?'checked':''}> להשמיע קולות בקטעים</label>
+ <div class="row" style="justify-content:flex-end;margin-top:10px"><button class="pri" id="mx">שמירה</button></div>`);
+ const save=()=>{const o={};VROLES.forEach(([r])=>{o[r]=$('#vx_'+r).value});ls.set('kn-vset',o);ls.set('kn-voice',$('#vx_on').checked)};
+ document.querySelectorAll('.vxplay').forEach(b=>b.onclick=()=>{save();const r=b.dataset.r,ro=VROLES.find(x=>x[0]===r);try{speechSynthesis.cancel()}catch(e){}ttsSay(ro[2],vRoleProf(r)||vProf(r,ro[3],''),()=>{})});
+ $('#mx').onclick=()=>{save();voStop();gClose()}}
+function vRoleOf(c,cp,lab){try{const me=G&&(G.name||myKey());if(cp.vox){if(cp.vox.nm===VOXW.segal)return'right';if(cp.vox.nm===VOXW.left)return'left';if(cp.vox.nm===VOXW.yavin)return'anchor'}if(lab&&(lab===me||lab===G.name))return'me';if(!cp.sp&&!cp.vox&&cp.w===0&&c.an===VOXW.yavin)return'anchor'}catch(e){}return null}
 function vProf(key,fem,acc){const h=Math.abs(clHash('v:'+key));const pk=vPick(fem,h);const a=V_ACC[acc]||{r:1,p:1};
  let pitch=(pk&&pk.own?1:(fem?1.3:.72))*a.p*(.84+(h%9)*.04),rate=a.r*(.9+(Math.floor(h/8)%8)*.03);return{voice:pk&&pk.v,pitch:Math.max(.1,Math.min(2,pitch)),rate}}
+/* תיקון הגייה: ראשי תיבות, מילים דו־משמעיות וסימנים. רק לקול, הכתוביות לא משתנות */
+const TTS_AB={'או"ם':'אוּם','אומ"ץ':'אוֹמֶץ','אונר"א':'אוּנְרָא','ארה"ב':'אַרְצוֹת הַבְּרִית','אש"ף':'אַשָּׁף','בג"ץ':'בָּגָץ','חו"ל':'חוּ"ל','בל"ד':'בָּלַד','גח"ל':'גָּחָל','ד"ש':'דָּשׁ','היועמ"ש':'הַיּוֹעֵץ הַמִּשְׁפָּטִי','לח"י':'לֶחִי','מטכ"ל':'מַטְכָּל','מפד"ל':'מַפְדָּל','נדל"ן':'נַדְלָ"ן','פלמ"ח':'פַּלְמָח','שב"כ':'שַׁבָּ"כ','יו"ר':'יוֹשֵׁב רֹאשׁ','צה"ל':'צָהַ"ל','רפ"י':'רָפִי','תל"ם':'תֶּלֶם','תמ"י':'תָּמִי','ח"כ':'חֲבֵר הַכְּנֶסֶת','חד"ש':'חָדָשׁ','כ"ך':'כָּךְ','כ"ץ':'כַּץ','להט"ב':'לַהַטָּ"ב','מד"ע':'מָדָע','מח"ל':'מַחַל','מנכ"ל':'מַנְכָּ"ל','מע"מ':'מַעַ"ם','מפ"ם':'מַפַּ"ם','מפא"י':'מַפַּאי','מק"י':'מָקִי','נתב"ג':'נָתְבָּ"ג','ק"מ':'קִילוֹמֶטֶר','רע"מ':'רַעַ"ם','רק"ח':'רָקַ"ח','ש"ס':'שַׁ"ס','שז"ר':'שָׁזָ"ר','של"י':'שֶׁלִּי','תע"ל':'תָּעָ"ל','ד"ר':'דּוֹקְטוֹר','ת"א':'תֵּל אָבִיב','עו"ד':'עוֹרֵךְ דִּין'};
+const TTS_W={'הסדר מדיני':'הֶסְדֵּר מְדִינִי','רבבות':'רְבָבוֹת','לתפוח':'לִתְפּוֹחַ','השסע':'הַשֶּׁסַע','מבייש':'מְבַיֵּשׁ','עוול':'עָוֶול','אומלל':'אֻמְלָל',"תכל'ס":'תַּכְלֶס','במיטבו':'בְּמֵיטָבוֹ','שנסוג':'שֶׁנָּסוֹג','מותרות':'מוֹתָרוֹת','מצפונו':'מַצְפּוּנוֹ','גב':'גַּב','קלפי':'קַלְפִּי','קלפיות':'קַלְפִּיּוֹת','חוגי בית':'חוּגֵי בַּיִת','במליאה':'בַּמְּלִיאָה','ספר':'סֵפֶר','הגדר':'הַגָּדֵר','חשבון נפש':'חֶשְׁבּוֹן נֶפֶשׁ','מפוכח':'מְפֻכָּח','לגמגם':'לְגַמְגֵּם','בדיוק':'בְּדִיּוּק','ובצדק':'וּבְצֶדֶק','לטאטא':'לְטַאטֵא','הכרעה':'הַכְרָעָה','הכרעות':'הַכְרָעוֹת','עמימות':'עֲמִימוּת','תמימות':'תְּמִימוּת','פשרה':'פְּשָׁרָה','מבודדת':'מְבוֹדֶדֶת','סטטוס קוו':'סְטָטוּס קְווֹ','קואליציה':'קוֹאָלִיצְיָה','הקואליציה':'הַקּוֹאָלִיצְיָה','לגשר':'לְגַשֵּׁר','מנדטים':'מַנְדָּטִים','מנדט':'מַנְדָּט'};
+const TTS_RX=(()=>{const esc=x=>x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');const ab=Object.keys(TTS_AB).sort((a,b)=>b.length-a.length).map(k=>esc(k).replace('"','["״]'));const w=Object.keys(TTS_W).sort((a,b)=>b.length-a.length).map(esc);
+ return{ab:new RegExp(`(^|[^א-ת])([והבלמשכ]{0,2})(${ab.join('|')})(?![א-ת])`,'g'),w:new RegExp(`(^|[^א-ת])([והבלמשכ]?)(${w.join('|')})(?![א-ת])`,'g')}})();
+function ttsFix(t){t=String(t||'');
+ t=t.replace(TTS_RX.ab,(m,a,pre,k)=>a+pre+TTS_AB[k.replace('״','"')]);
+ t=t.replace(TTS_RX.w,(m,a,pre,k)=>a+pre+TTS_W[k]);
+ t=t.replace(/(\d+(?:\.\d+)?)\s*%/g,'$1 אחוז').replace(/(\d+)K\b/g,'$1 אֶלֶף').replace(/(\d+)M\b/g,'$1 מִילְיוֹן').replace(/₪/g,' שקלים ');
+ t=t.replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}️]/gu,'').replace(/[·•|_*#]/g,', ').replace(/["״“”„()\[\]]/g,'').replace(/\s*—\s*/g,', ').replace(/\s+/g,' ').trim();
+ return t}
 function ttsSay(text,prof,done){let fin=false;const end=ok=>{if(fin)return;fin=true;done&&done(ok)};
- try{if(!TTS||!vHe().length)return end(false);speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(String(text).replace(/^["״]|["״]$/g,''));u.lang='he-IL';if(prof.voice)u.voice=prof.voice;u.pitch=prof.pitch;u.rate=prof.rate;u.onend=()=>end(true);u.onerror=()=>end(false);speechSynthesis.speak(u);setTimeout(()=>end(false),3000+String(text).length*140)}catch(e){end(false)}}
+ try{if(!TTS||!vHe().length)return end(false);speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(ttsFix(text));u.lang='he-IL';if(prof.voice)u.voice=prof.voice;u.pitch=prof.pitch;u.rate=prof.rate;u.onend=()=>end(true);u.onerror=()=>end(false);speechSynthesis.speak(u);setTimeout(()=>end(false),3000+String(text).length*140)}catch(e){end(false)}}
 let VAU=null;
 function voSay(vid,done){let fin=false;const end=ok=>{if(fin)return;fin=true;done&&done(ok)};
  if(!VO.on()||!vid||!VOXF.has(vid))return end(false);
@@ -2421,7 +2448,7 @@ function clActPlay(a,info,msg){if(!G||!CLIP_ON())return;const mk=myKey(),me=G.na
 
 /* הנגן */
 let CLQ=[],CLB=false,CLT=[],CLF=null;
-function clipPlay(c){if(!CLIP_ON()||!c.caps||!c.caps.length)return;CLQ.push(c);if(!CLB)clipNext()}
+function clipPlay(c){if(!CLIP_ON()||!c.caps||!c.caps.length)return;try{if(TTS&&vHe().length&&!vSet()&&!ls.get('kn-vask',false)&&!$('#ownm.on')){ls.set('kn-vask',true);voxOpen();const o=$('#mx').onclick;$('#mx').onclick=()=>{o();clipPlay(c)};return}}catch(e){}CLQ.push(c);if(!CLB)clipNext()}
 function clStop(){CLT.forEach(t=>clearTimeout(t));CLT=[]}
 function clipClose(){clStop();voStop();const v=$('#clipv');if(v)v.remove();CLB=false;if(CLQ.length)return clipNext();try{if(CLF&&document.contains(CLF))CLF.focus()}catch(e){}CLF=null}
 function clipNext(){const c=CLQ.shift();if(!c){CLB=false;return}CLB=true;if(!CLF)CLF=document.activeElement;voUnlock();
@@ -2447,13 +2474,15 @@ function clipNext(){const c=CLQ.shift();if(!c){CLB=false;return}CLB=true;if(!CLF
   if(VO.on()&&!cp.poll&&VOXF.has(vid)){voSay(vid,after)}
   else if(VO.on()&&!cp.poll&&TTS&&vHe().length){const lab=cp.sp?String(cp.t).split(':')[0]:'',key=cp.vox?cp.vox.nm:lab||(cp.w===0?(c.an||'anchor'):'w'+cp.w+':'+c.seed),me=G&&(G.name||myKey());let acc='';try{acc=lab&&(lab===me||lab===G.name)?ethOf(myKey()):''}catch(e){}
    const lf=/(עוברת|תושבת|מתנדבת|חברת|המגישה|המראיינת|פרשנית|קוראת|נציגת|מגישת|השרה|מורה|אמא)/.test(lab)?true:/(עובר|דייר|בעל |תורם|המועמד|ראש |נציג|עיתונאי|יו"ר|קורא|חבר |מגיש|השר |קריין|צופה|רמקול|הקהל)/.test(lab)?false:null;
-   ttsSay(cp.sp||cp.t,vProf(key,lf!=null?lf:!!femOf(cp),acc),after)}else{spoke=true;CLT.push(setTimeout(()=>{scr.className=scr.className.replace(/ talk\d/g,'');go()},minD))}
+   const rl=vRoleOf(c,cp,lab),rp=rl&&(vRoleProf(rl)||(()=>{const d=vDefault(rl,rl==='left');const[vi,si]=d.split(':').map(Number),v=vHe()[vi],sy=VSTY[si];return v?{voice:v,pitch:sy[1],rate:sy[2]}:null})());
+   ttsSay(cp.sp||cp.t,rp||vProf(key,lf!=null?lf:!!femOf(cp),acc),after)}else{spoke=true;CLT.push(setTimeout(()=>{scr.className=scr.className.replace(/ talk\d/g,'');go()},minD))}
   if(rm)go()};
  CLT.push(setTimeout(()=>show(0),lead))}
 
 /* כפתור בכותרת: הפעלה וכיבוי */
 function clLab(){const b=$('#clipb');if(b){b.setAttribute('aria-pressed',CLIP_ON());b.querySelector('span').textContent=CLIP_ON()?'קטעים: פעיל':'קטעים: כבוי'}}
-try{const mb=$('#mus');if(mb&&!$('#clipb')){const b=document.createElement('button');b.id='clipb';b.className='tbtn';b.innerHTML='<svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="13" rx="2" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M10 9l5 2.5-5 2.5z" fill="currentColor"/></svg><span></span>';b.title='מהדורות חדשות וקטעי קמפיין';b.onclick=()=>{ls.set('kn-clips',!CLIP_ON());clLab()};mb.before(b);clLab()}}catch(e){}
+try{const mb=$('#mus');if(mb&&!$('#clipb')){const b=document.createElement('button');b.id='clipb';b.className='tbtn';b.innerHTML='<svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="13" rx="2" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M10 9l5 2.5-5 2.5z" fill="currentColor"/></svg><span></span>';b.title='מהדורות חדשות וקטעי קמפיין';b.onclick=()=>{ls.set('kn-clips',!CLIP_ON());clLab()};mb.before(b);clLab()}
+ if(mb&&!$('#voxb')){const v=document.createElement('button');v.id='voxb';v.className='tbtn';v.innerHTML='<span aria-hidden="true">📢</span><span>קולות</span>';v.title='בחירת קול לכל דובר';v.onclick=()=>voxOpen();mb.before(v)}}catch(e){}
 /* חיבורים למשחק */
 {const _gl=gLog;gLog=function(h){_gl(h);try{if(G){(G._since=G._since||[]).push(clTx(h));if(G._since.length>12)G._since=G._since.slice(-12)}}catch(e){}}}
 {const _gd=gDecide;gDecide=function(j,opts,ax,share,line,qt){_gd(j,opts,ax,share,line,qt);try{const o=opts[j];clNews({topic:String(qt).split(':')[0].replace(/\?$/,''),ans:o[0],res:G.qRes,ax,v:o[1],dl:G.dl})}catch(e){}}}
@@ -3286,5 +3315,6 @@ svg.clfig.sm{width:100%}
 </style>
 <style id="goalcss">.goal .gprog{font-weight:400;opacity:.85;font-size:.92em}</style>
 <style id="dlgcss">#clipv .clpass{position:absolute;bottom:14%;width:13%;z-index:3}#clipv .clpass.p1{left:14%}#clipv .clpass.p2{left:28%}#clipv .clres{position:absolute;bottom:14%;right:8%;width:15%;z-index:3}#clipv .clmsg b{font-size:.85em;color:#3d6b52}</style>
+<style id="vxcss">.vxset{display:grid;gap:10px}.vxrow{display:grid;gap:4px}.vxrow label{font-weight:700}.vxrow select{flex:1;min-width:0}.vxplay{min-width:44px;min-height:40px;font-size:18px}label.vxon{display:flex!important;gap:8px;align-items:center;justify-content:flex-start;margin-top:12px}label.vxon input{width:20px!important;height:20px;flex:none;margin:0}</style>
 </body>
 </html>
