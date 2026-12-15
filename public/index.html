@@ -2167,7 +2167,7 @@ const VOXF=new Set([]);
 const VOXW={segal:'רון הדר',arbel:'גדעון שפי',yavin:'שמואל אורן',left:'תמר גלעד'};
 function clReal(o,who){try{if(VOXF.has(voId(o.t))){o.vox.nm=VOXW[who];o.fem=false;o.vox.tag=who==='arbel'?'פרשן · נגד':'פרשן · בעד'}}catch(e){}return o}
 const TTS=(()=>{try{return 'speechSynthesis' in window&&typeof SpeechSynthesisUtterance!=='undefined'}catch(e){return false}})();
-const VO={want:()=>ls.get('kn-voice',true)!==false,on:()=>(VOXF.size>0||TTS)&&ls.get('kn-voice',true)!==false};
+const VO={want:()=>false,on:()=>false};
 /* קולות ממוחשבים: לכל דובר קול משלו לפי מגדר, מבטא וזהות */
 let VHE=null;const vHe=()=>{try{const L=speechSynthesis.getVoices();if(L.length){VHE=L.filter(v=>/^he|^iw/i.test(v.lang));const q=v=>(/natural|neural|online|google|enhanced|premium/i.test(v.name)?2:0)+(v.localService?0:1);VHE.sort((a,b)=>q(b)-q(a))}}catch(e){}return VHE||[]};
 try{if(TTS){vHe();speechSynthesis.onvoiceschanged=()=>{VHE=null;vHe()}}}catch(e){}
@@ -2448,12 +2448,12 @@ function clActPlay(a,info,msg){if(!G||!CLIP_ON())return;const mk=myKey(),me=G.na
 
 /* הנגן */
 let CLQ=[],CLB=false,CLT=[],CLF=null;
-function clipPlay(c){if(!CLIP_ON()||!c.caps||!c.caps.length)return;try{if(TTS&&vHe().length&&!vSet()&&!ls.get('kn-vask',false)&&!$('#ownm.on')){ls.set('kn-vask',true);voxOpen();const o=$('#mx').onclick;$('#mx').onclick=()=>{o();clipPlay(c)};return}}catch(e){}CLQ.push(c);if(!CLB)clipNext()}
+function clipPlay(c){if(!CLIP_ON()||!c.caps||!c.caps.length)return;CLQ.push(c);if(!CLB)clipNext()}
 function clStop(){CLT.forEach(t=>clearTimeout(t));CLT=[]}
 function clipClose(){clStop();voStop();const v=$('#clipv');if(v)v.remove();CLB=false;if(CLQ.length)return clipNext();try{if(CLF&&document.contains(CLF))CLF.focus()}catch(e){}CLF=null}
 function clipNext(){const c=CLQ.shift();if(!c){CLB=false;return}CLB=true;if(!CLF)CLF=document.activeElement;voUnlock();
  const v=document.createElement('div');v.id='clipv';v.setAttribute('role','dialog');v.setAttribute('aria-modal','true');v.setAttribute('aria-label',c.kind==='news'?'מהדורת חדשות':'קטע מהקמפיין');
- v.innerHTML=`<div class="clbox"><div class="clscr fmt-${c.fmt}${c.act?' act-'+c.act:''}" data-s="0">${clScene(c)}<div class="clvox" hidden></div><div class="clpoll" hidden></div><div class="clsub" aria-live="polite"><span></span></div></div><div class="clbar"><i></i></div><div class="clctl"><div class="row" style="gap:12px"><label class="small"><input type="checkbox" id="cloff"> בלי קטעים</label><button class="small" id="clvo" aria-pressed="${VO.want()}">${VO.want()?'🔊 קול הפרשנים: פעיל':'🔇 קול הפרשנים: כבוי'}</button></div><button id="clskip" class="pri">דילוג</button></div></div>`;
+ v.innerHTML=`<div class="clbox"><div class="clscr fmt-${c.fmt}${c.act?' act-'+c.act:''}" data-s="0">${clScene(c)}<div class="clvox" hidden></div><div class="clpoll" hidden></div><div class="clsub" aria-live="polite"><span></span></div></div><div class="clbar"><i></i></div><div class="clctl"><div class="row" style="gap:12px"><label class="small"><input type="checkbox" id="cloff"> בלי קטעים</label></div><button id="clskip" class="pri">דילוג</button></div></div>`;
  document.body.appendChild(v);const scr=v.querySelector('.clscr'),sub=v.querySelector('.clsub span'),bar=v.querySelector('.clbar i'),vx=v.querySelector('.clvox'),pl=v.querySelector('.clpoll'),rm=RMO();
  const close=()=>{voStop();clipClose()};$('#clskip').onclick=close;$('#cloff').onchange=e=>{ls.set('kn-clips',!e.target.checked);clLab();if(e.target.checked){CLQ=[];close()}};
  if($('#clvo'))$('#clvo').onclick=e=>{ls.set('kn-voice',ls.get('kn-voice',true)===false);e.target.setAttribute('aria-pressed',VO.want());e.target.textContent=VO.want()?'🔊 קול הפרשנים: פעיל':'🔇 קול הפרשנים: כבוי';if(!VO.want())voStop()};
@@ -2482,7 +2482,7 @@ function clipNext(){const c=CLQ.shift();if(!c){CLB=false;return}CLB=true;if(!CLF
 /* כפתור בכותרת: הפעלה וכיבוי */
 function clLab(){const b=$('#clipb');if(b){b.setAttribute('aria-pressed',CLIP_ON());b.querySelector('span').textContent=CLIP_ON()?'קטעים: פעיל':'קטעים: כבוי'}}
 try{const mb=$('#mus');if(mb&&!$('#clipb')){const b=document.createElement('button');b.id='clipb';b.className='tbtn';b.innerHTML='<svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="13" rx="2" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M10 9l5 2.5-5 2.5z" fill="currentColor"/></svg><span></span>';b.title='מהדורות חדשות וקטעי קמפיין';b.onclick=()=>{ls.set('kn-clips',!CLIP_ON());clLab()};mb.before(b);clLab()}
- if(mb&&!$('#voxb')){const v=document.createElement('button');v.id='voxb';v.className='tbtn';v.innerHTML='<span aria-hidden="true">📢</span><span>קולות</span>';v.title='בחירת קול לכל דובר';v.onclick=()=>voxOpen();mb.before(v)}}catch(e){}
+ }catch(e){}
 /* חיבורים למשחק */
 {const _gl=gLog;gLog=function(h){_gl(h);try{if(G){(G._since=G._since||[]).push(clTx(h));if(G._since.length>12)G._since=G._since.slice(-12)}}catch(e){}}}
 {const _gd=gDecide;gDecide=function(j,opts,ax,share,line,qt){_gd(j,opts,ax,share,line,qt);try{const o=opts[j];clNews({topic:String(qt).split(':')[0].replace(/\?$/,''),ans:o[0],res:G.qRes,ax,v:o[1],dl:G.dl})}catch(e){}}}
