@@ -2166,7 +2166,7 @@ const VOXF=new Set([]);
 /* קולות אמיתיים שהוקלטו באישור: השם על המסך מתחלף לשם המקליט רק בשורה שיש לה הקלטה */
 const VOXW={segal:'עמית סגל',arbel:'יורם ארבל',yavin:'חיים יבין'};
 function clReal(o,who){try{if(VOXF.has(voId(o.t))){o.vox.nm=VOXW[who];o.fem=false;o.vox.tag=who==='arbel'?'פרשן · נגד':'פרשן · בעד'}}catch(e){}return o}
-const VO={on:()=>VOXF.size>0&&ls.get('kn-voice',true)!==false};
+const VO={want:()=>ls.get('kn-voice',true)!==false,on:()=>VOXF.size>0&&ls.get('kn-voice',true)!==false};
 let VAU=null;
 function voSay(vid,done){let fin=false;const end=ok=>{if(fin)return;fin=true;done&&done(ok)};
  if(!VO.on()||!vid||!VOXF.has(vid))return end(false);
@@ -2233,17 +2233,48 @@ function clPoll(){try{if(G.phase!=='camp')return'';const s=gAlloc(gShares())[myK
 function clOp(ax,v){try{const pr=PR_PRAISE[ax][v>0?1:0],cr=PR_CRIT[ax][v<0?0:1];return[pr,cr]}catch(e){return['צעד נכון','טעות']}}
 /* מהדורת חדשות אחרי החלטה */
 /* מהדורה רק בליל הבחירות: אחרי כל שאלה אין מהדורה */
-function clNews(d){return}
+const NW={
+ open:['ערב טוב. אנחנו פותחים במה שהעסיק היום את הכנסת.','ערב טוב. ההחלטה שעל סדר היום מעוררת סערה, ואנחנו נצלול לתוכה.','שלום רב. מהכנסת מגיעה הכרעה שכדאי להתעכב עליה.','ערב טוב, ואנחנו נכנסים ישר לעניין.'],
+ openR:['כאן קול המדינה. מהכנסת מדווחים על הכרעה חשובה.','כאן קול המדינה, והנה החדשות. בכנסת התקבלה היום החלטה.'],
+ to:['עמית, אני מניח שאתה רואה את זה אחרת.','עמית, אתה מהנהן בחוסר שכנוע.','ועכשיו לצד השני. עמית?'],
+ close:['נמשיך לעקוב. לילה טוב.','המחלוקת הזאת עוד תלווה אותנו. ערב טוב.','הציבור יכריע בקלפי, ואנחנו נמשיך לדווח.'],
+ Y:[[['נדרש אומץ כדי להושיט יד. זו החלטה של מנהיגות שמביטה אל העתיד.','הסדר מדיני הוא לא חולשה. הוא הביטחון האמיתי של הדור הבא.','סוף סוף מישהו שמבין שאת המציאות משנים גם ליד שולחן המשא ומתן.','יש כאן שיקול דעת מפוכח, שמעדיף פתרון ארוך טווח על פני כותרת חולפת.'],
+     ['זו החלטה שמשדרת נחישות. בשכונה שלנו, הרתעה היא שם המשחק.','ביטחון אינו מותרות. מדינה שמהססת ברגע האמת משלמת על כך ביוקר.','יש כאן עמידה איתנה על האינטרס הלאומי, בלי להתנצל ובלי לגמגם.','ההכרעה הזאת מחזירה לצבא את חופש הפעולה, ובצדק.']],
+    [['חופש הבחירה הוא ערך יסוד. כל אזרח רשאי לחיות לפי מצפונו.','זו הכרעה אמיצה שמחזירה את המדינה לכל אזרחיה.','סוף סוף מתמודדים עם עוול ישן, במקום לטאטא אותו מתחת לשטיח.','מדינה מודרנית צריכה להפריד בין אמונה אישית לבין חוקי המדינה.'],
+     ['המסורת היא חוט השני שמחבר בינינו. טוב שמישהו שומר עליה.','זו החלטה שמכבדת את הזהות היהודית של המדינה, ואין בכך שום דבר מבייש.','יש ציבור גדול שמרגיש שסוף סוף רואים אותו ומקשיבים לו.','שמירה על הסטטוס קוו היא הדבק שמחזיק את החברה הישראלית יחד.']],
+    [['מדינה נמדדת ביחס שלה לחלשים. זו החלטה של סולידריות אמיתית.','רשת ביטחון חברתית היא השקעה, לא הוצאה.','סוף סוף מישהו שזוכר את המשפחות שמתקשות לגמור את החודש.','צמיחה שלא מגיעה לכולם היא לא צמיחה אמיתית.'],
+     ['תחרות מורידה מחירים. זו החלטה שתשרת את הצרכן בסופו של דבר.','פחות בירוקרטיה, יותר יוזמה. ככה צומחת כלכלה.','מי שרוצה עוגה גדולה יותר צריך קודם לתת לה לתפוח.','זו משמעת תקציבית אחראית, בדיוק מה שהמשק היה צריך.']]],
+ S:[[['ויתורים בלי תמורה רק מזמינים את הלחץ הבא.','זו תמימות מסוכנת. בשכונה שלנו, מי שנסוג נתפס כחלש.','התקווה היא לא תוכנית עבודה. את ההימור הזה יממנו התושבים בקו העימות.','ההחלטה הזאת מקריבה את ההרתעה על מזבח התדמית בעולם.'],
+     ['כוח בלי אסטרטגיה הוא מתכון להסלמה. מה התוכנית ליום שאחרי?','ההחלטה הזאת מבודדת אותנו בעולם, ואת המחיר המדיני נשלם עוד שנים.','נוקשות היא לא מדיניות. היא הדרך הקלה להימנע מהכרעות קשות.','שוב מעדיפים מחווה לוחמנית על פני חשבון נפש מפוכח.']],
+    [['זו פגיעה חזיתית בציבור המסורתי, שירגיש שנדחק לשוליים.','מי שמפרק את הסטטוס קוו מצית שריפה שקשה יהיה לכבות.','בשם הליברליות דורסים את רגשותיהם של רבבות.','זה מהלך שמפלג, לא מאחד. והעיתוי פשוט אומלל.'],
+     ['זו כפייה בתחפושת של מסורת. הרוב החילוני ישלם את החשבון.','המדינה צריכה להבטיח חופש, לא להכתיב אורח חיים.','עוד צעד שמרחיב את הפער בין המגזרים ומעמיק את השסע.','ההחלטה הזאת נקנתה בעסקה קואליציונית, לא בשכנוע הציבור.']],
+    [['הכסף הזה לא נופל מהשמיים. את החשבון יגישו לדור הבא.','הבטחות נדיבות, וגירעון שמתנפח בשקט.','קצבאות במקום תעסוקה. זה פתרון קסם שלא מחזיק לאורך זמן.','זה פופוליזם כלכלי במיטבו, וכל שקל בו יחזור אלינו כמס.'],
+     ['השוק החופשי לא מאכיל את מי שנשאר מאחור.','מי שירוויח מכאן הם בעלי ההון. מעמד הביניים ישלם.','הפרטה היא מילה יפה לוויתור על אחריות המדינה.','הקיצוץ הזה יורגש בפריפריה הרבה לפני שירגישו אותו במרכז.']]],
+ YG:['החלטה שקולה, שמנסה לגשר בין עמדות. זה לא מובן מאליו בימים כאלה.','יש כאן דרך ביניים זהירה, ולפעמים זה בדיוק מה שנדרש.','לא כל הכרעה צריכה להיות דרמטית. מתינות היא גם עמדה.','מי שמחפש פשרה הוא לא בהכרח חלש. לפעמים הוא פשוט אחראי.'],
+ SG:['זו התחמקות מהכרעה. גם לשבת על הגדר זו בחירה.','מנסים לרצות את כולם, ובסוף לא מספקים אף אחד.','הציבור ציפה למנהיגות, וקיבל עמימות.','הפשרה הזאת דוחה את הבעיה, היא לא פותרת אותה.']};
+/* החדשות אחרי כל שאלה: חיים יבין מגיש ותומך, עמית סגל מתנגד */
+function clNews(d){if(!G||!CLIP_ON())return;G.clipN=(G.clipN||0)+1;const seed=G.n+':'+G.clipN+':'+(d.topic||''),fmt=G.y<1968?'radio':'desk',an=VOXW.yavin,pk=(a,k)=>clPick(a,seed+k);
+ const who=G.name?`${G.name} (${myKey()})`:myKey(),res=clSent(clTx(d.res)).filter(x=>!x.startsWith(d.ans)).slice(0,1),C=[];
+ const v=+d.v||0,ax=d.ax,gen=ax==null||!v||!NW.Y[ax],dir=v>0?1:0;
+ const yv=gen?pk(NW.YG,'y'):pk(NW.Y[ax][dir],'y'),sg=gen?pk(NW.SG,'s'):pk(NW.S[ax][dir],'s');
+ C.push({t:pk(fmt==='radio'?NW.openR:NW.open,'o'),w:0});
+ C.push({t:`${who} על ${d.topic}: "${d.ans}"`,w:0});res.forEach(x=>C.push({t:x,w:0}));
+ try{if(d.dl){const bars=SEG3.map((x,i)=>[x[0],Math.round((d.dl[i]||0)*100)]).filter(x=>x[1]).sort((a,b)=>Math.abs(b[1])-Math.abs(a[1])).slice(0,4);if(bars.length){const up=bars.filter(x=>x[1]>0).map(x=>x[0]),dn=bars.filter(x=>x[1]<0).map(x=>x[0]);C.push({t:`סקר בזק: ${up.length?'עלייה בקרב '+up.join(' ו'):''}${up.length&&dn.length?', ':''}${dn.length?'ירידה בקרב '+dn.join(' ו'):''}.`,poll:bars})}}}catch(e){}
+ C.push({t:yv,w:1,fem:false,vox:{nm:VOXW.yavin,city:'',tag:'מגיש · בעד'}});
+ C.push({t:pk(NW.to,'t'),w:1,fem:false,vox:{nm:VOXW.yavin,city:'',tag:'מגיש'}});
+ C.push({t:sg,w:2,fem:false,vox:{nm:VOXW.segal,city:'',tag:'פרשן · נגד'}});
+ C.push({t:pk(NW.close,'c'),w:0});
+ clipPlay({fmt,head:d.topic,ans:d.ans,an,caps:C,seed,kind:'news'})}
 /* ליל הבחירות: מהדורה שמקריאה את התוצאות */
 function clElect(){if(!G||!CLIP_ON()||!G.result)return;const R0=G.result,mk=myKey(),ids=Object.keys(R0).filter(k=>R0[k]>0).sort((a,b)=>R0[b]-R0[a]),me=R0[mk]||0,seed='el'+G.n+':'+(G.cycle||1);
- const fmt=G.y<1968?'radio':'desk',an=['ערב טוב. הקלפיות נסגרו, והנה התוצאות.','כאן קול המדינה. הקלפיות נסגרו, והנה התוצאות.'].some(t=>VOXF.has(voId(t)))?VOXW.yavin:clAnchor(seed),g=clFem(an)?'f':'m',C=[],say=(t,w=0,vid)=>t&&C.push({t,w,vid}),num=n=>n===1?'מנדט אחד':n+' מנדטים';
+ const fmt=G.y<1968?'radio':'desk',an=VOXW.yavin,g=clFem(an)?'f':'m',C=[],say=(t,w=0,vid)=>t&&C.push({t,w,vid}),num=n=>n===1?'מנדט אחד':n+' מנדטים';
  say(G.y<1968?'כאן קול המדינה. הקלפיות נסגרו, והנה התוצאות.':'ערב טוב. הקלפיות נסגרו, והנה התוצאות.',0);
  say(`הבחירות לכנסת ה-${G.n}: ${ids[0]} היא המפלגה הגדולה, עם ${num(R0[ids[0]])}.`);
  ids.slice(1,4).forEach((k,i)=>say(`${['אחריה','במקום השלישי','במקום הרביעי'][i]}: ${k}, עם ${num(R0[k])}.`));
  say(me?`${mk}${ids.indexOf(mk)>3?', המפלגה שלכם,':''} מקבלת ${num(me)}.`:`${mk} לא עוברת את אחוז החסימה.`);
  const bloc=ids.filter(k=>R0[k]>0).length;say(`${bloc} רשימות נכנסות לכנסת. עכשיו מתחילים המגעים להרכבת הממשלה.`);
  {const pm=clPick(PUN_M,seed+'m'),pf=clPick(PUN_F,seed+'f'),pro=me?(me>=15?`${mk} הפתיעה את כולם הערב. זה ניצחון גדול.`:`${num(me)} זו התחלה מכובדת. ${mk} תהיה לשון המאזניים.`):'זו רק ההתחלה. הם יחזרו חזקים יותר.',con=me?(me>=15?'הניצחון הזה עוד יתפרק במשא ומתן הקואליציוני.':`${num(me)} זה לא מספיק כדי להשפיע באמת.`):'הבוחרים אמרו את דברם. אין להם מקום בכנסת.';
-  C.push(clReal({t:`"${pro}"`,w:1,fem:false,vox:{nm:pm,city:'',tag:'פרשן · בעד'}},'segal'),clReal({t:`"${con}"`,w:2,fem:true,vox:{nm:pf,city:'',tag:'פרשנית · נגד'}},'arbel'))}
+  C.push({t:`"${pro}"`,w:1,fem:false,vox:{nm:VOXW.yavin,city:'',tag:'מגיש · בעד'}},{t:`"${con}"`,w:2,fem:false,vox:{nm:VOXW.segal,city:'',tag:'פרשן · נגד'}})}
  say(G.y<1968?'עד כאן החדשות.':'נמשיך ללוות אתכם כל הלילה.');
  clipPlay({fmt,head:`הבחירות לכנסת ה-${G.n}`,ans:me?`${mk}: ${num(me)}`:`${mk} מתחת לאחוז החסימה`,an,caps:C,seed,since:ids.slice(0,6).map(k=>`${k} ${R0[k]}`),kind:'news'})}
 function clNewsOld(d){if(!G||!CLIP_ON())return;const L=CL_FMT(G.y);G.clipN=(G.clipN||0)+1;let fmt=L[(G.clipN-1+clHash(G.n))%L.length];if(fmt===G._lastFmt)fmt=L[(L.indexOf(fmt)+1)%L.length];G._lastFmt=fmt;
@@ -2285,10 +2316,10 @@ function clAct(c,pc,me,sky){const a=c.act,i=c.info||{},s=c.seed||'',meF=clFig('m
  case'paper':return `<div class="clsc clpaper"><div class="clnp"><div class="clmast">הבוקר</div><div class="clad" style="--pc:${pc}"><b>${esc(myKey())}</b><span>${esc(i.seg||'')}</span></div><div class="clcols"><i></i><i></i><i></i></div></div></div>`;
  case'truck':return `<div class="clsc">${streetBg}<div class="cltruck" style="--pc:${pc}"><div class="cltrbody">${esc(myKey())}</div><div class="cltrcab"></div><div class="clhorn"></div><div class="clsound"><i></i><i></i><i></i></div></div></div>`;
  case'whatsapp':return `<div class="clsc clfeed"><div class="clphone chat"><div class="clchh">${esc(i.seg||'קבוצת השכונה')}</div>${(i.dlg||[]).map(([w,l,t])=>`<div class="clmsg${w?' r':''}"><b>${esc(l)}</b><br>${esc(t)}</div>`).join('')}</div></div>`;
- case'podcast':return `<div class="clsc clpod"><div class="clonair">ON AIR</div><div class="clph1">${clFig(s+'host',{cls:'f1',f:true})}<div class="clmic2"></div></div><div class="clph2">${meF}<div class="clmic2"></div></div><div class="clwave sm">${'<i></i>'.repeat(18)}</div></div>`;
+ case'podcast':return `<div class="clsc clpod"><div class="clonair">ON AIR</div><div class="clph1">${clFig('arbel',{cls:'f1',f:false})}<div class="clmic2"></div></div><div class="clph2">${meF}<div class="clmic2"></div></div><div class="clwave sm">${'<i></i>'.repeat(18)}</div></div>`;
  case'rally':return `<div class="clsc clrally${i.cold?' cold':''}" style="--pc:${pc}"><div class="clstage"></div><div class="clpodium"></div><div class="clspk">${meF}</div><div class="clcrowd big">${'<i></i>'.repeat(i.cold?10:34)}</div><div class="cllights"><i></i><i></i><i></i></div></div>`;
  case'door':return `<div class="clsc">${streetBg}<div class="cldoors">${'<i></i>'.repeat(5)}</div><div class="clvol" style="--pc:${pc}">${clFig(s+'vol',{cls:'sm f0',f:true})}</div><div class="clres">${clFig(s+'res',{cls:'f1'})}</div></div>`;
- case'interview':case'press':return `<div class="clsc clstudio"><div class="clbg">${sky}<div class="cllogo">${a==='press'?'מסיבת עיתונאים':'ערוץ 99 · ראיון'}</div></div>${a==='press'?`<div class="clmics">${'<i></i>'.repeat(5)}</div><div class="clanc">${meF}</div><div class="clflash"></div>`:`<div class="clint1">${clFig(s+'iv',{cls:'f1',f:true})}</div><div class="clint2">${meF}</div>`}</div>`;
+ case'interview':case'press':return `<div class="clsc clstudio"><div class="clbg">${sky}<div class="cllogo">${a==='press'?'מסיבת עיתונאים':'ערוץ 99 · ראיון'}</div></div>${a==='press'?`<div class="clmics">${'<i></i>'.repeat(5)}</div><div class="clanc">${meF}</div><div class="clflash"></div>`:`<div class="clint1">${clFig('arbel',{cls:'f1',f:false})}</div><div class="clint2">${meF}</div>`}</div>`;
  case'speech':return `<div class="clsc clplen"><div class="clseats">${'<i></i>'.repeat(40)}</div><div class="clpod2"></div><div class="clspk">${meF}</div><div class="clhl">היילייט</div><div class="clclap"><i></i></div></div>`;
  case'funds':case'fund':return `<div class="clsc clgala"><div class="clchand"></div><div class="cltables"><i></i><i></i><i></i></div><div class="clspk">${meF}</div><div class="clcnt">₪<b data-to="${Math.round(i.amt||0)}">0</b></div></div>`;
  case'recruit':case'senior':return `<div class="clsc clstudio"><div class="clbg">${sky}<div class="cllogo">${a==='senior'?'הודעת תמיכה':'הצטרפות לרשימה'}</div></div><div class="clint1">${clFig(s+'rc',{cls:'f1'})}</div><div class="clint2">${meF}</div><div class="clshake">🤝</div></div>`;
@@ -2327,6 +2358,15 @@ const OPN={bill:[['סיסמה קצרה וחדה. בדיוק מה שנשאר בר
 OPN.fund=OPN.funds;
 const PUN_M=['אבנר שגיא','יוסי ברקן','עמרי לוינסון','גדי אלמוגי','רון כרמלי','אלון רזיאל'],PUN_F=['מיכל שפרן','נועה גולדין','ענת בן-דור','שרית לביא','דנה אלוני','יעל רוזנטל'];
 /* השיחות עצמן: מה נאמר בין הדמויות בכל פעולה. [מי מדבר: 0 = הצד שלכם, 1 = הצד השני, תווית, טקסט] */
+const ARB={
+ q:["בואו נדבר תכל'ס: למה שמישהו יאמין לכם הפעם?",'מה תעשו ביום הראשון, בבוקר, כשתגיעו למשרד?','יוקר המחיה חונק את הציבור. איפה אתם בסיפור הזה?','הבטחתם הרבה. איזו הבטחה תקיימו ראשונה?','היריבים שלכם טוענים שאין לכם ניסיון. מה תשיבו להם?','תנו לי משפט אחד, חד וברור: בשביל מה אתם רצים?'],
+ dodge:['רגע, רגע. לא עניתם על השאלה.','זו תשובה מתחמקת, והצופים בבית רואים את זה.'],
+ doubt:['זו הבטחה גדולה. יש לכם כיסוי אליה?','מילים יפות. השאלה היא מי ישלם עליהן.'],
+ care:['תשובה זהירה. הצופים יחליטו אם זה מספיק.','מורכב, אתם אומרים. הבוחרים רוצים בהירות.'],
+ ok:['תשובה חדה וברורה. תודה רבה.','זה מה שנקרא לענות לעניין. תודה.'],
+ pod:['אז בואו נתחיל מההתחלה: מי אתם באמת, כשהמצלמות כבויות?','ברוכים הבאים לאולפן. מה הוציא אתכם מהבית אל הפוליטיקה?','נשמו עמוק, אין פה שעון. מה באמת מטריד אתכם בלילה?'],
+ pers:['ומה עושים בשבת בבוקר?','מה הדבר האחרון שגרם לכם לצחוק?','איזה ספר מונח עכשיו ליד המיטה?'],
+ med:['שמכם מתחיל להישמע. מה בעצם אתם מביאים לרשימה?','למה דווקא עכשיו, ולמה דווקא אתם?','מה ההבדל בינכם לבין כל השאר?']};
 function clDlg(a,i,bad,s){const mk=myKey(),me=G.name||'ראש הרשימה',SL=(G.slogans||[]).slice(-1)[0]||`${mk}. בשבילכם.`,pk=(arr,k='')=>clPick(arr,s+k),sd=(G.said||[]).slice(-1)[0];
  const L={
  bill:[[0,'עובר אורח',`ראית את השלט החדש? "${SL}"`],[1,'עוברת אורח',bad?'עוד סיסמה. כולם אומרים אותו דבר.':'דווקא תופס. סוף סוף משהו פשוט.'],[0,'עובר אורח',bad?'נראה מה יגידו בקלפי.':'אולי באמת הפעם.']],
@@ -2335,10 +2375,10 @@ function clDlg(a,i,bad,s){const mk=myKey(),me=G.name||'ראש הרשימה',SL=(
  paper:[[0,'המודעה',`${mk}: הקול שלכם, העתיד שלכם.`],[1,'קורא בבית קפה',bad?'מודעה יפה, ומה עם התוכן?':'תראי, מודעה של '+mk+'. נשמע רציני.']],
  truck:[[0,'הרמקול',`"${SL}" הצביעו ${mk}!`],[1,'תושבת השכונה',bad?'שוב הרעש הזה באמצע היום?':`יאללה ${mk}!`]],
  whatsapp:[[0,'הודעה בקבוצה',`${mk} הם היחידים שמבינים אותנו. תעבירו הלאה!`],[1,'חבר בקבוצה',bad?'מי הכניס את הספאם הזה לקבוצה?':'הועבר. 👍']],
- podcast:[[1,'המגישה',`אז ${me}, מי אתם באמת?`],[0,me,sd?`שאלו אותי על ${sd[2]}. אמרתי "${sd[3]}", ואני מאחורי זה.`:'נמאס לי לראות איך מזניחים את האנשים.'],[1,'המגישה','ומה עושים בשבת בבוקר?'],[0,me,pk(['קפה, עיתון ושעה עם הילדים, בלי טלפון.','ריצה בפארק, ואז ארוחה אצל אמא.','האמת? ישן עד עשר.'],'p')]],
+ podcast:[[1,'יורם ארבל',pk(ARB.pod,'a')],[0,me,sd?`שאלו אותי על ${sd[2]}. אמרתי "${sd[3]}", ואני מאחורי זה.`:'נמאס לי לראות איך מזניחים את האנשים.'],[1,'יורם ארבל',pk(ARB.pers,'b')],[0,me,pk(['קפה, עיתון ושעה עם הילדים, בלי טלפון.','ריצה בפארק, ואז ארוחה אצל אמא.','האמת? ישן עד עשר.'],'p')]],
  rally:[[0,me,clQuote(i.ax|0,1)],[1,'הקהל',i.cold?'(מחיאות כפיים מנומסות)':`${mk}! ${mk}! ${mk}!`]],
  door:[[0,'מתנדבת',`שלום, אנחנו מ${mk}. יש לך דקה?`],[1,'דייר',bad?'שמעתי את זה כבר בבחירות הקודמות.':'יש לי שאלה אחת: מה תעשו עם יוקר המחיה?'],[0,'מתנדבת',clQuote(2,0)],[1,'דייר',bad?'נראה. שלום.':'בסדר. אני אחשוב על זה.']],
- interview:[[1,'המראיינת',pk([`${me}, למה שמישהו יאמין לכם הפעם?`,'מה תעשו ביום הראשון שלכם?','ומה עם יוקר המחיה?'],'q')],[0,me,i.ch===0?'אני אגיד את זה בפשטות: נוריד מחירים, נחזק את הביטחון ונגמור עם השחיתות.':i.ch===1?'זה נושא מורכב, ואני לא אתן תשובות קלות.':'השאלה האמיתית היא בכלל משהו אחר.'],[1,'המראיינת',i.ch===2?'אבל לא ענית על השאלה.':i.ch===0&&bad?'זו הבטחה שקשה לעמוד בה.':'תודה. ברור מאוד.']],
+ interview:[[1,'יורם ארבל',pk(ARB.q,'q')],[0,me,i.ch===0?'אני אגיד את זה בפשטות: נוריד מחירים, נחזק את הביטחון ונגמור עם השחיתות.':i.ch===1?'זה נושא מורכב, ואני לא אתן תשובות קלות.':'השאלה האמיתית היא בכלל משהו אחר.'],[1,'יורם ארבל',pk(i.ch===2?ARB.dodge:i.ch===0&&bad?ARB.doubt:i.ch===1?ARB.care:ARB.ok,'f')]],
  speech:[[0,me,clQuote(i.ax|0,i.tone)],[1,'קריאת ביניים',i.tone?'בושה! תתבייש!':'כל הכבוד!'],[1,'יו"ר הכנסת','חבר הכנסת, הזמן שלך נגמר.']],
  funds:[[1,'תורם',`כמה אתם צריכים כדי לנצח?`],[0,me,'כל שקל כאן הוא קול ביום הבחירות.'],[1,'תורם','אתם יכולים לסמוך עליי.']],
  recruit:[[1,'המועמד החדש','החלטתי להצטרף, כי צריך מישהו שמחליט.'],[0,me,'ברוך הבא לרשימה. עכשיו מתחילים לעבוד.']],
@@ -2348,7 +2388,7 @@ function clDlg(a,i,bad,s){const mk=myKey(),me=G.name||'ראש הרשימה',SL=(
  tour:[[1,'בעל דוכן בשוק','אף שר לא הגיע לכאן עשרים שנה.'],[0,me,'באתי לשמוע, לא לדבר. מה הכי קשה פה?'],[1,'בעל דוכן בשוק','המחירים. פשוט המחירים.']],
  mem:[[0,me,'תתפקדו, ותכריעו מי יהיה ברשימה.'],[1,'עובר בקניון',bad?'לא תודה, אני ממהר.':'איפה חותמים?']],
  branch:[[1,'יו"ר הסניף','מזמן לא ראינו פה מישהו מההנהגה.'],[0,me,'המפלגה מתחילה בסניפים. אני כאן כדי להקשיב.']],
- media:G.y<1968?[[1,'מגיש הרדיו','מה התוכנית שלכם?'],[0,me,'הגיע הזמן לדור חדש.']]:[[1,'המגישה','מה התוכנית שלכם?'],[0,me,'הגיע הזמן לדור חדש.']],
+ media:[[1,'יורם ארבל',pk(ARB.med,'m')],[0,me,'הגיע הזמן לדור חדש.']],
  homes:[[1,'חבר מרכז','למה שנצביע לך בפריימריז?'],[0,me,clQuote(2,0)],[1,'חברת מרכז',bad?'שמענו כבר.':'זה נשמע רציני.']],
  senior:[[1,'השר הבכיר','אני תומך בך. אל תאכזב אותי.'],[0,me,'תודה. לא אאכזב.']]};
  L.fund=L.funds;return L[a]||[[0,me,`${mk}.`]]}
@@ -2361,11 +2401,11 @@ function clActPlay(a,info,msg){if(!G||!CLIP_ON())return;const mk=myKey(),me=G.na
   interview:i.ch===0?'"אני אגיד את זה בפשטות, בלי לגמגם."':i.ch===1?'"זה נושא מורכב, ואני לא אתן תשובות קלות."':'"השאלה האמיתית היא בכלל משהו אחר."',speech:`"${clQuote(i.ax|0,i.tone)}"`,funds:'"כל שקל כאן הוא קול ביום הבחירות."',fund:'"כל שקל כאן הוא קול ביום הבחירות."',
   recruit:`"${m.replace(/^.*מצרפים לרשימה\s*/,'').replace(/\.$/,'')||'מועמד חדש'} מצטרף אלינו."`,faction:'"אנחנו מאוחדים."',calm:'"הקואליציה הזאת תשרוד."',press:'"אין לנו מה להסתיר."',tour:'"באתי לשמוע, לא לדבר."',mem:'"כל אחד מכם יכול להכריע את הפריימריז."',branch:'"המפלגה מתחילה בסניפים."',media:'"הגיע הזמן לדור חדש."',homes:`"${clQuote(2,0)}"`,senior:'"קיבלנו גיבוי מההנהגה."'}[a]||`"${mk}."`;
  const head={bill:'שלט חוצות',video:'סרטון בחירות',paper:'מודעה בעיתון',truck:'משאית רמקולים',whatsapp:'קבוצות וואטסאפ',podcast:'ראיון בפודקאסט',rally:'כנס בחירות',door:'דלת לדלת',interview:'ראיון באולפן',speech:'נאום במליאה',funds:'ערב התרמה',fund:'ערב התרמה',recruit:'מועמד חדש',faction:'ישיבת סיעה',calm:'שיחה עם השותפות',press:'מסיבת עיתונאים',tour:'סיור בשטח',mem:'גיוס מתפקדים',branch:'בסניפים',media:'בתקשורת',homes:'חוג בית',senior:'תמיכה של בכיר'}[a]||a;
- const DL=clDlg(a,i,bad,s);DL.forEach(([w,l,t])=>C.push({t:`${l}: ${t}`,w,sp:t}));i.dlg=DL;
+ const DL=clDlg(a,i,bad,s);DL.forEach(([w,l,t])=>C.push(l===VOXW.arbel?{t:`${l}: ${t}`,w,sp:t,fem:false}:{t:`${l}: ${t}`,w,sp:t}));i.dlg=DL;
  const O=OPN[a]||[['צעד נכון.'],['צעד מיותר.']],k=clHash(s)%2,pm=clPick(PUN_M,s+'m'),pf=clPick(PUN_F,s+'f');
- const pro={t:`"${a==='interview'&&i.ch===2?'ידע לא ליפול לפח של המראיינת.':O[0][k%O[0].length]}"`,w:1,fem:false,vox:{nm:pm,city:'',tag:'פרשן · בעד'}},con={t:`"${(a==='video'&&i.t===3)?'קמפיין שלילי. זה מוריד את כולנו.':(a==='rally'&&i.cold)?'אפילו התומכים לא הגיעו.':O[1][k%O[1].length]}"`,w:2,fem:true,vox:{nm:pf,city:'',tag:'פרשנית · נגד'}};
- clReal(pro,'segal');clReal(con,'arbel');if(bad)C.push(con,pro);else C.push(pro,con);
- clipPlay({fmt:'act',act:a,info:i,head,ans:me,caps:C,seed:s,kind:'act'})}
+ const pro={t:`"${a==='interview'&&i.ch===2?'ידע לא ליפול לפח של המראיין.':O[0][k%O[0].length]}"`,w:1,fem:false,vox:{nm:pm,city:'',tag:'פרשן · בעד'}},con={t:`"${(a==='video'&&i.t===3)?'קמפיין שלילי. זה מוריד את כולנו.':(a==='rally'&&i.cold)?'אפילו התומכים לא הגיעו.':O[1][k%O[1].length]}"`,w:2,fem:true,vox:{nm:pf,city:'',tag:'פרשנית · נגד'}};
+ if(bad)C.push(con,pro);else C.push(pro,con);
+ clipPlay({fmt:'act',act:a,info:i,head,ans:me,caps:C,seed:s,kind:'act',an:VOXW.arbel})}
 
 /* הנגן */
 let CLQ=[],CLB=false,CLT=[],CLF=null;
@@ -2374,10 +2414,10 @@ function clStop(){CLT.forEach(t=>clearTimeout(t));CLT=[]}
 function clipClose(){clStop();voStop();const v=$('#clipv');if(v)v.remove();CLB=false;if(CLQ.length)return clipNext();try{if(CLF&&document.contains(CLF))CLF.focus()}catch(e){}CLF=null}
 function clipNext(){const c=CLQ.shift();if(!c){CLB=false;return}CLB=true;if(!CLF)CLF=document.activeElement;voUnlock();
  const v=document.createElement('div');v.id='clipv';v.setAttribute('role','dialog');v.setAttribute('aria-modal','true');v.setAttribute('aria-label',c.kind==='news'?'מהדורת חדשות':'קטע מהקמפיין');
- v.innerHTML=`<div class="clbox"><div class="clscr fmt-${c.fmt}${c.act?' act-'+c.act:''}" data-s="0">${clScene(c)}<div class="clvox" hidden></div><div class="clpoll" hidden></div><div class="clsub" aria-live="polite"><span></span></div></div><div class="clbar"><i></i></div><div class="clctl"><div class="row" style="gap:12px"><label class="small"><input type="checkbox" id="cloff"> בלי קטעים</label>${VOXF.size?`<button class="small" id="clvo" aria-pressed="${VO.on()}">${VO.on()?'🔊 קול פעיל':'🔇 בלי קול'}</button>`:''}</div><button id="clskip" class="pri">דילוג</button></div></div>`;
+ v.innerHTML=`<div class="clbox"><div class="clscr fmt-${c.fmt}${c.act?' act-'+c.act:''}" data-s="0">${clScene(c)}<div class="clvox" hidden></div><div class="clpoll" hidden></div><div class="clsub" aria-live="polite"><span></span></div></div><div class="clbar"><i></i></div><div class="clctl"><div class="row" style="gap:12px"><label class="small"><input type="checkbox" id="cloff"> בלי קטעים</label><button class="small" id="clvo" aria-pressed="${VO.want()}">${VO.want()?'🔊 קול הפרשנים: פעיל':'🔇 קול הפרשנים: כבוי'}</button></div><button id="clskip" class="pri">דילוג</button></div></div>`;
  document.body.appendChild(v);const scr=v.querySelector('.clscr'),sub=v.querySelector('.clsub span'),bar=v.querySelector('.clbar i'),vx=v.querySelector('.clvox'),pl=v.querySelector('.clpoll'),rm=RMO();
  const close=()=>{voStop();clipClose()};$('#clskip').onclick=close;$('#cloff').onchange=e=>{ls.set('kn-clips',!e.target.checked);clLab();if(e.target.checked){CLQ=[];close()}};
- if($('#clvo'))$('#clvo').onclick=e=>{ls.set('kn-voice',ls.get('kn-voice',true)===false);e.target.setAttribute('aria-pressed',VO.on());e.target.textContent=VO.on()?'🔊 קול פעיל':'🔇 בלי קול';if(!VO.on())voStop()};
+ if($('#clvo'))$('#clvo').onclick=e=>{ls.set('kn-voice',ls.get('kn-voice',true)===false);e.target.setAttribute('aria-pressed',VO.want());e.target.textContent=VO.want()?'🔊 קול הפרשנים: פעיל':'🔇 קול הפרשנים: כבוי';if(!VO.want())voStop()};
  v.onkeydown=e=>{if(e.key==='Escape'){e.preventDefault();close()}};$('#clskip').focus();
  const caps=c.caps.slice(0,10),est=caps.map(x=>Math.max(1900,Math.min(5600,x.t.length*62))),lead=c.fmt==='reel'?1600:c.fmt==='breaking'?900:600,tot=lead+est.reduce((a,b)=>a+b,0)+600;
  bar.style.transitionDuration=tot+'ms';requestAnimationFrame(()=>requestAnimationFrame(()=>{bar.style.width='100%'}));
