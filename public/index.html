@@ -2123,16 +2123,28 @@ function crFire(){if(!G||G.phase!=='term')return;const key=G.n+':'+G.tr;if(G.crK
  const U=G.use&&G.use.c===(G.cycle||1)?G.use:{};$('#game').querySelectorAll('[data-a]').forEach(b=>{const u=U[b.dataset.a]||0;if(u&&!b.querySelector('.fat')){const s=document.createElement('span');s.className='fat';s.textContent=`אפקט ${Math.round(BAL_F(u)*100)}%`;b.appendChild(s)}})}catch(e){}}}
 
 /* ================= קול: קריינות ותגובות עם מבטא לפי המפלגה ================= */
-const VO={vs:[],on:()=>ls.get('kn-voice',true)!==false,load(){try{this.vs=window.speechSynthesis?speechSynthesis.getVoices():[]}catch(e){}},pick(l){return this.vs.filter(v=>(v.lang||'').toLowerCase().replace('_','-').startsWith(l))[0]||null}};
-try{if(window.speechSynthesis){VO.load();speechSynthesis.addEventListener?speechSynthesis.addEventListener('voiceschanged',()=>VO.load()):(speechSynthesis.onvoiceschanged=()=>VO.load())}}catch(e){}
-const ACC={he:{l:'he',p:1,r:1.05},hr:{l:'he',p:.8,r:.9},sf:{l:'he',p:1.1,r:1.12},ar:{l:'ar',p:1,r:1},ru:{l:'ru',p:1,r:1.02}};
-/* מדבר משפט ומודיע כשסיים. אם אין קול בשפה, מדבר את התרגום בעברית */
-function voSay(sp,sub,acc,fem,done){let fin=false;const end=ok=>{if(fin)return;fin=true;done&&done(ok)};
- if(!VO.on()||!window.speechSynthesis||!window.SpeechSynthesisUtterance)return end(false);
- const a=ACC[acc]||ACC.he;let v=VO.pick(a.l),txt=sp;if(!v&&a.l!=='he'){v=VO.pick('he');txt=sub}
- try{const u=new SpeechSynthesisUtterance(String(txt).replace(/["״]/g,''));if(v){u.voice=v;u.lang=v.lang}else u.lang='he-IL';u.pitch=Math.max(.1,Math.min(2,a.p*(fem?1.18:.9)));u.rate=a.r;u.onend=()=>end(true);u.onerror=()=>end(false);speechSynthesis.speak(u);setTimeout(()=>end(false),Math.max(6000,String(txt).length*140))}catch(e){end(false)}}
-function voStop(){try{window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}}
-function voUnlock(){try{if(VO.on()&&window.speechSynthesis&&window.SpeechSynthesisUtterance){const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u)}}catch(e){}}
+/* ================= קולות מוקלטים: רק הקלטות של אנשים אמיתיים, בלי קול ממוחשב =================
+   כל שורה קבועה מזוהה במזהה. כשקובץ voices/<מזהה>.mp3 קיים ורשום ב-VOXF, הוא מתנגן. אחרת: כתוביות בלבד */
+const VOXF=new Set([]);
+const VO={on:()=>VOXF.size>0&&ls.get('kn-voice',true)!==false};
+let VAU=null;
+function voSay(vid,done){let fin=false;const end=ok=>{if(fin)return;fin=true;done&&done(ok)};
+ if(!VO.on()||!vid||!VOXF.has(vid))return end(false);
+ try{VAU=VAU||new Audio();VAU.muted=false;VAU.src='voices/'+vid+'.mp3';VAU.onended=()=>end(true);VAU.onerror=()=>end(false);const p=VAU.play();if(p&&p.catch)p.catch(()=>end(false));setTimeout(()=>end(false),15000)}catch(e){end(false)}}
+function voStop(){try{if(VAU){VAU.pause();VAU.onended=null}}catch(e){}}
+function voUnlock(){try{if(!VO.on())return;VAU=VAU||new Audio();const f=[...VOXF][0];VAU.src='voices/'+f+'.mp3';VAU.muted=true;const p=VAU.play();if(p&&p.then)p.then(()=>{VAU.pause();VAU.muted=false},()=>{VAU.muted=false})}catch(e){}}
+/* השורות הקבועות של המגישים: [מי מקליט, הטקסט] */
+const VL={n_radio_open:['קריין רדיו, גבר','כאן קול המדינה, והנה החדשות.'],n_radio_more:['קריין רדיו, גבר','ובחדשות נוספות:'],n_radio_close:['קריין רדיו, גבר','עד כאן החדשות.'],
+ n_reel_open:['קריין יומן קולנוע, גבר, בסגנון ישן','יומן הבד מציג.'],n_reel_close:['קריין יומן קולנוע, גבר, בסגנון ישן','סוף היומן.'],
+ n_desk_open_m:['מגיש חדשות','ערב טוב. הנה עיקרי הדברים.'],n_desk_open_f:['מגישת חדשות','ערב טוב. הנה עיקרי הדברים.'],
+ n_more_m:['מגיש חדשות','ובחדשות נוספות:'],n_more_f:['מגישת חדשות','ובחדשות נוספות:'],
+ n_desk_close_m:['מגיש חדשות','זה הכול להערב. לילה טוב.'],n_desk_close_f:['מגישת חדשות','זה הכול להערב. לילה טוב.'],
+ n_brk_open_m:['מגיש חדשות, בדחיפות','מבזק.'],n_brk_open_f:['מגישת חדשות, בדחיפות','מבזק.'],n_brk_close_m:['מגיש חדשות','נמשיך לעדכן.'],n_brk_close_f:['מגישת חדשות','נמשיך לעדכן.'],
+ n_panel_open_m:['מנחה פאנל','ערב טוב, ואיתנו הפאנל.'],n_panel_open_f:['מנחת פאנל','ערב טוב, ואיתנו הפאנל.'],n_panel_close_m:['מנחה פאנל','נמשיך לעקוב.'],n_panel_close_f:['מנחת פאנל','נמשיך לעקוב.'],
+ n_panel_sup:['פרשן, גבר, בהתלהבות','סוף סוף מישהו שמחליט.'],n_panel_crit:['פרשנית, אישה, בביקורת','מה פתאום? זו טעות.'],
+ n_field_open:['כתבת שטח, אישה','אני עומדת כאן מול הכנסת, ויש פה הרבה מתח.'],n_field_close:['כתבת שטח, אישה','חזרה אליך לאולפן.'],
+ n_morn_open:['מגיש תוכנית בוקר, גבר, בעליזות','בוקר טוב! מתחילים במה שכולם מדברים עליו הבוקר.'],n_morn_close:['מגישת תוכנית בוקר, אישה','ואחרי הפרסומות: מזג האוויר.'],
+ n_street_m:['מגיש חדשות','יצאנו לשאול את האנשים ברחוב.'],n_street_f:['מגישת חדשות','יצאנו לשאול את האנשים ברחוב.']};
 /* תגובות של אנשים מהשטח, לפי המבטא */
 const VX={ar:{s:[['هذا قرار صحيح، أخيراً أحد يسمعنا.','זו החלטה נכונה. סוף סוף מישהו מקשיב לנו.'],['والله، هذه خطوة جيدة لكل الناس.','וואללה, זה צעד טוב לכל האנשים.'],['ننتظر الأفعال، لكن هذه بداية جيدة.','אנחנו מחכים למעשים, אבל זו התחלה טובה.']],
   c:[['هذا القرار ضدنا، كالعادة.','ההחלטה הזאת נגדנו, כרגיל.'],['وعود فقط، ولا شيء يتغير في قريتي.','רק הבטחות, ובכפר שלי שום דבר לא משתנה.'],['لن ننسى هذا يوم الانتخابات.','לא נשכח את זה ביום הבחירות.']]},
@@ -2140,15 +2152,19 @@ const VX={ar:{s:[['هذا قرار صحيح، أخيراً أحد يسمعنا.'
   c:[['Это ошибка. Большая ошибка.','זו טעות. טעות גדולה.'],['Опять обещания, а цены растут.','שוב הבטחות, והמחירים עולים.'],['Я разочарован. Очень.','אני מאוכזב. מאוד.']]},
  hr:{s:['נו, ברוך השם, סוף סוף החלטה עם שכל.','זה טוב לעולם התורה, אין מה להגיד.','הרבנים יהיו מרוצים, בעזרת השם.','מה אני אגיד לך? מגיע להם יישר כוח.'],c:['גוואלד, מה הם עושים?','זה לא יעבור בשקט, תאמינו לי.','נו באמת, ככה לא מתנהגים.','אוי, זה ייגמר רע. אני אומר לכם.']},
  sf:{s:['וואלה כפרה, זה בדיוק מה שהיינו צריכים!','אחי, סוף סוף מישהו זוכר את השכונות.','תשמע, על זה אני מוריד את הכובע.','יא אללה, איזה יופי. ככה צריך!'],c:['יא אחי, מה זה הדבר הזה?','שוב שכחו את הפריפריה, כרגיל.','תאמין לי, בשכונה כולם כועסים.','מה, אנחנו פראיירים? די כבר!']},
- he:{s:['על {T}? בדיוק מה שצריך.','אני מרוצה. לא ציפיתי שיעזו.','סוף סוף החלטה ולא עוד ועדה.','זה נותן לי סיבה להצביע להם.','ככה עושים את זה. בלי פחד.'],c:['{T}? הם לא מבינים מה הם עושים.','אני מאוכזבת. ציפיתי ליותר.','זו טעות, ועוד נשלם עליה.','בשביל זה הם ביקשו את הקול שלי?','לא ככה. ממש לא ככה.']}};
+ he:{s:['בדיוק מה שצריך. ככה עושים את זה.','אני מרוצה. לא ציפיתי שיעזו.','סוף סוף החלטה ולא עוד ועדה.','זה נותן לי סיבה להצביע להם.','ככה עושים את זה. בלי פחד.'],c:['הם לא מבינים מה הם עושים.','אני מאוכזבת. ציפיתי ליותר.','זו טעות, ועוד נשלם עליה.','בשביל זה הם ביקשו את הקול שלי?','לא ככה. ממש לא ככה.']}};
 const VX_CITY={ar:['נצרת','אום אל-פחם','רהט','טייבה','סחנין'],ru:['אשדוד','בת ים','קריית ים','אריאל','אשקלון'],hr:['בני ברק','ירושלים','ביתר עילית','מודיעין עילית'],sf:['בית שאן','דימונה','נתיבות','אופקים','קריית שמונה'],he:['תל אביב','חיפה','רעננה','באר שבע','מודיעין','כפר סבא','רחובות']};
 const accOfParty=n=>{try{const e=ethOf(n);return e==='sf'?'sf':e==='hr'?'hr':e==='ar'?'ar':e==='ru'?'ru':'he'}catch(e){return'he'}};
 const accOfSeg=nm=>/ערב|דרוז|בדו/.test(nm)?'ar':/רוסית|עולי/.test(nm)?'ru':/חרד/.test(nm)?(Math.random()<.6?'hr':'sf'):/מסורתי|פריפריה|מזרח/.test(nm)?'sf':'he';
 const VX_FEM=new Set(['אורית','מיכל','דנה','שירה','נועה','הדס','ליאת','סיגל','תמר','מאיה','ענבל','רותם','חן','רחל','מירב','שרית','אסתר','אורנה','יעל','רינה']);
 const nmFem=nm=>{const f=String(nm).split(' ')[0];if(VX_FEM.has(f))return true;try{return Object.values(ETH).some(e=>e.f.includes(f))}catch(e){return false}};
-function vxLine(acc,sup,topic,party,fem,seed){const B=VX[acc]||VX.he,L=B[sup?'s':'c'],x=L[clHash(seed)%L.length];const nm=(party?(ethName(party)||pickPerson()):pickPerson()),fn=nm.split(' ')[0];fem=nmFem(nm);const city=clPick(VX_CITY[acc]||VX_CITY.he,seed+'c');
- const tag=party?`מצביע/ה ${party}`:'';if(Array.isArray(x))return{t:`"${x[1]}"`,sp:x[0],acc,fem,vox:{nm,city,tag,lang:acc==='ar'?'בערבית':'ברוסית'}};
- const t=x.replace('{T}',topic||'זה');return{t:`"${t}"`,sp:t,acc,fem,vox:{nm,city,tag}}}
+/* כל שורה מוקלטת על ידי קריין/ית קבוע/ה: מגדר לפי המיקום ברשימה (חרדים: גברים) */
+const vxG=(acc,k)=>acc==='hr'?'m':k%2?'f':'m';
+function vxLine(acc,sup,topic,party,fem,seed){const B=VX[acc]||VX.he,L=B[sup?'s':'c'],k=clHash(seed)%L.length,x=L[k],g=vxG(acc,k);fem=g==='f';
+ let nm='';for(let t=0;t<25;t++){nm=party?(ethName(party)||pickPerson()):pickPerson();if(nmFem(nm)===fem)break}
+ const city=clPick(VX_CITY[acc]||VX_CITY.he,seed+'c'),tag=party?`מצביע/ה ${party}`:'',vid=`v_${acc}_${sup?'s':'c'}${k+1}`;
+ if(Array.isArray(x))return{t:`"${x[1]}"`,sp:x[0],acc,fem,vid,vox:{nm,city,tag,lang:acc==='ar'?'בערבית':'ברוסית'}};
+ return{t:`"${x}"`,sp:x,acc,fem,vid,vox:{nm,city,tag}}}
 /* שני אנשים: אחד שתומך ואחד שמתנגד, מהמפלגות הקרובות והרחוקות מההחלטה */
 function vxPair(ax,v,topic,seed){try{const mk=myKey(),P=G.parties.filter(p=>p.n!==mk&&p.s>0);if(!P.length)return[];const by=P.map(p=>[p,Math.abs(p.pos[ax]-v)]).sort((a,b)=>a[1]-b[1]),near=by[clHash(seed)%Math.min(3,by.length)][0],far=by[by.length-1-(clHash(seed+'f')%Math.min(2,by.length))][0];
  const f1=clHash(seed+'1')%2===0,f2=!f1;return[vxLine(accOfParty(near.n),true,topic,near.n,f1,seed+'a'),vxLine(accOfParty(far.n),false,topic,far.n,f2,seed+'b')]}catch(e){return[]}}
@@ -2171,23 +2187,23 @@ const clAnchor=s=>clPick(CL_AN,s)+' '+clPick(CL_AS,s+'x');const clFem=n=>CL_AF.h
 /* מה קרה מאז המהדורה הקודמת */
 function clSince(skip){const a=(G._since||[]).filter(t=>t&&!(skip&&t.includes(skip)));let tl=[];try{if(G.tlog){const n=G._tlN||0;tl=G.tlog.slice(0,Math.max(0,G.tlog.length-n)).map(clTx)}}catch(e){}
  const all=a.concat(tl).filter(t=>t&&!(skip&&t.includes(skip)));G._since=[];G._tlN=G.tlog?G.tlog.length:0;return all.slice(-3).reverse()}
-function clPoll(){try{if(G.phase!=='camp')return'';const s=gAlloc(gShares())[myKey()]||0;return s?`סקר: ${myKey()} מקבלת עכשיו ${s} מנדטים.`:`סקר: ${myKey()} מתחת לאחוז החסימה.`}catch(e){return''}}
+function clPoll(){try{if(G.phase!=='camp')return'';const s=gAlloc(gShares())[myKey()]||0;return s?`סקר: ${myKey()} מקבלת עכשיו ${s===1?'מנדט אחד':s+' מנדטים'}.`:`סקר: ${myKey()} מתחת לאחוז החסימה.`}catch(e){return''}}
 function clOp(ax,v){try{const pr=PR_PRAISE[ax][v>0?1:0],cr=PR_CRIT[ax][v<0?0:1];return[pr,cr]}catch(e){return['צעד נכון','טעות']}}
 /* מהדורת חדשות אחרי החלטה */
 function clNews(d){if(!G||!CLIP_ON())return;const L=CL_FMT(G.y);G.clipN=(G.clipN||0)+1;let fmt=L[(G.clipN-1+clHash(G.n))%L.length];if(fmt===G._lastFmt)fmt=L[(L.indexOf(fmt)+1)%L.length];G._lastFmt=fmt;
- const who=G.name?`${G.name} (${myKey()})`:myKey(),since=clSince(d.topic),res=clSent(clTx(d.res)).filter(s=>!s.startsWith(d.ans)).slice(0,2),[pr,cr]=d.ax!=null?clOp(d.ax,d.v):['',''],poll=clPoll(),an=clAnchor(G.n+fmt+G.clipN),seed=G.n+':'+G.clipN;
- const head=`${who} על ${d.topic}: "${d.ans}"`,C=[];const say=(t,w=0)=>t&&C.push({t,w});
- if(fmt==='radio'||fmt==='radio2'){say(`כאן ${CL_CH[fmt]}. השעה ${clPick(['שמונה','שבע','תשע'],seed)} בערב, והנה החדשות.`);say(head);res.forEach(x=>say(x));if(since.length){say('ובחדשות נוספות:');since.forEach(x=>say(x))}say(poll);say('עד כאן החדשות.')}
- else if(fmt==='reel'){say(`${CL_CH.reel} מציג: ${G.y}`);say(head);res.forEach(x=>say(x));since.forEach(x=>say(x));say('סוף היומן')}
- else if(fmt==='panel'){say(`ערב טוב, ואיתנו הפאנל. הנושא: ${d.topic}.`,0);say(head,0);say(pr?`לדעתי? ${pr}. סוף סוף מישהו שמחליט.`:'זו החלטה נכונה.',1);say(cr?`מה פתאום? זה ${cr}.`:'זו טעות שנשלם עליה.',2);res.slice(0,1).forEach(x=>say(x,0));since.slice(0,2).forEach(x=>say('ועוד נושא: '+x,0));say(poll,1);say('נמשיך לעקוב.',0)}
- else if(fmt==='field'){say(`אני עומדת כאן מול הכנסת, והשיחה היחידה כאן היא על ${d.topic}.`);say(head);res.forEach(x=>say(x));say(pr?`התומכים אומרים לי: ${pr}. המתנגדים: ${cr}.`:'');since.slice(0,2).forEach(x=>say(x));say('חזרה אליך לאולפן.')}
- else if(fmt==='morning'){say('בוקר טוב! מתחילים במה שכולם מדברים עליו הבוקר.',0);say(head,1);res.slice(0,1).forEach(x=>say(x,0));say(pr?`אני חייבת להגיד, ${pr}.`:'',1);since.slice(0,2).forEach(x=>say(x,0));say('ואחרי הפרסומות: מזג האוויר.',1)}
+ const who=G.name?`${G.name} (${myKey()})`:myKey(),since=clSince(d.topic),res=clSent(clTx(d.res)).filter(s=>!s.startsWith(d.ans)).slice(0,2),[pr,cr]=d.ax!=null?clOp(d.ax,d.v):['',''],poll=clPoll(),an=clAnchor(G.n+fmt+G.clipN),seed=G.n+':'+G.clipN,g=clFem(an)?'f':'m';
+ const head=`${who} על ${d.topic}: "${d.ans}"`,C=[];const say=(t,w=0,vid)=>t&&C.push({t,w,vid});const V=id=>VL[id]?VL[id][1]:'';const sv=(id,w=0)=>say(V(id),w,id);
+ if(fmt==='radio'||fmt==='radio2'){sv('n_radio_open');say(head);res.forEach(x=>say(x));if(since.length){sv('n_radio_more');since.forEach(x=>say(x))}say(poll);sv('n_radio_close')}
+ else if(fmt==='reel'){sv('n_reel_open');say(head);res.forEach(x=>say(x));since.forEach(x=>say(x));sv('n_reel_close')}
+ else if(fmt==='panel'){sv('n_panel_open_'+g,0);say(`הנושא: ${d.topic}.`,0);say(head,0);sv('n_panel_sup',1);say(pr?`לדעתי? ${pr}.`:'',1);sv('n_panel_crit',2);say(cr?`מה פתאום? זה ${cr}.`:'',2);res.slice(0,1).forEach(x=>say(x,0));since.slice(0,2).forEach(x=>say('ועוד נושא: '+x,0));say(poll,1);sv('n_panel_close_'+g,0)}
+ else if(fmt==='field'){sv('n_field_open');say(head);res.forEach(x=>say(x));say(pr?`התומכים אומרים לי: ${pr}. המתנגדים: ${cr}.`:'');since.slice(0,2).forEach(x=>say(x));sv('n_field_close')}
+ else if(fmt==='morning'){sv('n_morn_open',0);say(head,1);res.slice(0,1).forEach(x=>say(x,0));say(pr?`אני חייבת להגיד, ${pr}.`:'',1);since.slice(0,2).forEach(x=>say(x,0));sv('n_morn_close',1)}
  else if(fmt==='feed'){say(head);res.forEach(x=>say(x));say(pr?`תגובה: "${pr}" · 2.3K לייקים`:'');say(cr?`תגובה: "${cr}" · 1.9K לייקים`:'');since.forEach(x=>say(x));say(poll)}
  else if(fmt==='paper'){say(`${CL_CH.paper}`);say(head);res.forEach(x=>say(x));since.forEach(x=>say(x))}
- else{if(fmt==='breaking')say(`מבזק: ${head}`);else say(`ערב טוב, אני ${an}. הנה עיקרי הדברים.`);if(fmt!=='breaking')say(head);res.forEach(x=>say(x));if(since.length){say('ובחדשות נוספות:');since.forEach(x=>say(x))}say(poll);say(fmt==='breaking'?'נמשיך לעדכן.':'זה הכול להערב. לילה טוב.')}
+ else{if(fmt==='breaking'){sv('n_brk_open_'+g);say(head)}else{sv('n_desk_open_'+g);say(head)}res.forEach(x=>say(x));if(since.length){sv('n_more_'+g);since.forEach(x=>say(x))}say(poll);sv((fmt==='breaking'?'n_brk_close_':'n_desk_close_')+g)}
  try{const ins=[];if(d.dl){const bars=SEG3.map((s,i)=>[s[0],Math.round((d.dl[i]||0)*100)]).filter(x=>x[1]).sort((a,b)=>Math.abs(b[1])-Math.abs(a[1])).slice(0,4);if(bars.length){const up=bars.filter(x=>x[1]>0).map(x=>x[0]),dn=bars.filter(x=>x[1]<0).map(x=>x[0]);ins.push({t:`סקר בזק: ${up.length?'עלייה בקרב '+up.join(' ו'):''}${up.length&&dn.length?', ':''}${dn.length?'ירידה בקרב '+dn.join(' ו'):''}.`,poll:bars})}}
-  if(d.ax!=null)vxPair(d.ax,d.v,d.topic,seed).forEach(x=>{ins.push({t:clPick(['יצאנו לשאול את האנשים ברחוב.','מה אומרים בשטח?','ובינתיים, ברחוב:'],seed+'q'),w:0});ins.push(x)});
-  const dedup=ins.filter((x,i)=>!(x.w===0&&ins.slice(0,i).some(y=>y.w===0&&!y.vox&&!y.poll)));const at=Math.min(C.length,(fmt==='breaking'?1:2)+res.length);C.splice(at,0,...dedup)}catch(e){}
+  if(d.ax!=null){const pair=vxPair(d.ax,d.v,d.topic,seed);if(pair.length){ins.push({t:V('n_street_'+g),w:0,vid:'n_street_'+g});pair.forEach(x=>ins.push(x))}}
+  const at=Math.min(C.length,(fmt==='breaking'?2:2)+res.length);C.splice(at,0,...ins)}catch(e){}
  clipPlay({fmt,head:d.topic,ans:d.ans,an,caps:C,seed,since,kind:'news'})}
 /* בניית הסצנה לכל פורמט */
 function clScene(c){const pc=(()=>{try{return gInfo(myKey()).c}catch(e){return'#2b6cd8'}})(),me=G&&(G.name||myKey())||'',y=G?G.y:2026,s=c.seed||'';
@@ -2265,10 +2281,10 @@ function clStop(){CLT.forEach(t=>clearTimeout(t));CLT=[]}
 function clipClose(){clStop();voStop();const v=$('#clipv');if(v)v.remove();CLB=false;if(CLQ.length)return clipNext();try{if(CLF&&document.contains(CLF))CLF.focus()}catch(e){}CLF=null}
 function clipNext(){const c=CLQ.shift();if(!c){CLB=false;return}CLB=true;if(!CLF)CLF=document.activeElement;voUnlock();
  const v=document.createElement('div');v.id='clipv';v.setAttribute('role','dialog');v.setAttribute('aria-modal','true');v.setAttribute('aria-label',c.kind==='news'?'מהדורת חדשות':'קטע מהקמפיין');
- v.innerHTML=`<div class="clbox"><div class="clscr fmt-${c.fmt}${c.act?' act-'+c.act:''}" data-s="0">${clScene(c)}<div class="clvox" hidden></div><div class="clpoll" hidden></div><div class="clsub" aria-live="polite"><span></span></div></div><div class="clbar"><i></i></div><div class="clctl"><div class="row" style="gap:12px"><label class="small"><input type="checkbox" id="cloff"> בלי קטעים</label><button class="small" id="clvo" aria-pressed="${VO.on()}">${VO.on()?'🔊 קול פעיל':'🔇 בלי קול'}</button></div><button id="clskip" class="pri">דילוג</button></div></div>`;
+ v.innerHTML=`<div class="clbox"><div class="clscr fmt-${c.fmt}${c.act?' act-'+c.act:''}" data-s="0">${clScene(c)}<div class="clvox" hidden></div><div class="clpoll" hidden></div><div class="clsub" aria-live="polite"><span></span></div></div><div class="clbar"><i></i></div><div class="clctl"><div class="row" style="gap:12px"><label class="small"><input type="checkbox" id="cloff"> בלי קטעים</label>${VOXF.size?`<button class="small" id="clvo" aria-pressed="${VO.on()}">${VO.on()?'🔊 קול פעיל':'🔇 בלי קול'}</button>`:''}</div><button id="clskip" class="pri">דילוג</button></div></div>`;
  document.body.appendChild(v);const scr=v.querySelector('.clscr'),sub=v.querySelector('.clsub span'),bar=v.querySelector('.clbar i'),vx=v.querySelector('.clvox'),pl=v.querySelector('.clpoll'),rm=RMO();
  const close=()=>{voStop();clipClose()};$('#clskip').onclick=close;$('#cloff').onchange=e=>{ls.set('kn-clips',!e.target.checked);clLab();if(e.target.checked){CLQ=[];close()}};
- $('#clvo').onclick=e=>{ls.set('kn-voice',!VO.on());e.target.setAttribute('aria-pressed',VO.on());e.target.textContent=VO.on()?'🔊 קול פעיל':'🔇 בלי קול';if(!VO.on())voStop()};
+ if($('#clvo'))$('#clvo').onclick=e=>{ls.set('kn-voice',ls.get('kn-voice',true)===false);e.target.setAttribute('aria-pressed',VO.on());e.target.textContent=VO.on()?'🔊 קול פעיל':'🔇 בלי קול';if(!VO.on())voStop()};
  v.onkeydown=e=>{if(e.key==='Escape'){e.preventDefault();close()}};$('#clskip').focus();
  const caps=c.caps.slice(0,10),est=caps.map(x=>Math.max(1900,Math.min(5600,x.t.length*62))),lead=c.fmt==='reel'?1600:c.fmt==='breaking'?900:600,tot=lead+est.reduce((a,b)=>a+b,0)+600;
  bar.style.transitionDuration=tot+'ms';requestAnimationFrame(()=>requestAnimationFrame(()=>{bar.style.width='100%'}));
@@ -2282,7 +2298,7 @@ function clipNext(){const c=CLQ.shift();if(!c){CLB=false;return}CLB=true;if(!CLF
   sub.textContent='';const t0=performance.now(),minD=Math.max(1500,Math.min(4200,cp.t.length*45));let typed=false,spoke=false,adv=false;
   const go=()=>{if(adv)return;if(!typed||!spoke)return;adv=true;const w=Math.max(0,minD-(performance.now()-t0));CLT.push(setTimeout(()=>show(k+1),w+250))};
   if(rm){sub.textContent=cp.t;typed=true}else{let n=0;const ty=()=>{n+=2;sub.textContent=cp.t.slice(0,n);if(n<cp.t.length)CLT.push(setTimeout(ty,26));else{typed=true;go()}};ty()}
-  if(VO.on()&&!cp.poll){voSay(cp.sp||cp.t.replace(/^"|"$/g,''),cp.t,cp.acc||'he',femOf(cp),()=>{spoke=true;scr.className=scr.className.replace(/ talk\d/g,'');go()})}else{spoke=true;CLT.push(setTimeout(()=>{scr.className=scr.className.replace(/ talk\d/g,'');go()},minD))}
+  if(VO.on()&&!cp.poll&&cp.vid&&VOXF.has(cp.vid)){voSay(cp.vid,()=>{spoke=true;scr.className=scr.className.replace(/ talk\d/g,'');go()})}else{spoke=true;CLT.push(setTimeout(()=>{scr.className=scr.className.replace(/ talk\d/g,'');go()},minD))}
   if(rm)go()};
  CLT.push(setTimeout(()=>show(0),lead))}
 
