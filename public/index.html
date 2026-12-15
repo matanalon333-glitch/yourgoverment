@@ -2190,7 +2190,19 @@ function clSince(skip){const a=(G._since||[]).filter(t=>t&&!(skip&&t.includes(sk
 function clPoll(){try{if(G.phase!=='camp')return'';const s=gAlloc(gShares())[myKey()]||0;return s?`סקר: ${myKey()} מקבלת עכשיו ${s===1?'מנדט אחד':s+' מנדטים'}.`:`סקר: ${myKey()} מתחת לאחוז החסימה.`}catch(e){return''}}
 function clOp(ax,v){try{const pr=PR_PRAISE[ax][v>0?1:0],cr=PR_CRIT[ax][v<0?0:1];return[pr,cr]}catch(e){return['צעד נכון','טעות']}}
 /* מהדורת חדשות אחרי החלטה */
-function clNews(d){if(!G||!CLIP_ON())return;const L=CL_FMT(G.y);G.clipN=(G.clipN||0)+1;let fmt=L[(G.clipN-1+clHash(G.n))%L.length];if(fmt===G._lastFmt)fmt=L[(L.indexOf(fmt)+1)%L.length];G._lastFmt=fmt;
+/* מהדורה רק בליל הבחירות: אחרי כל שאלה אין מהדורה */
+function clNews(d){return}
+/* ליל הבחירות: מהדורה שמקריאה את התוצאות */
+function clElect(){if(!G||!CLIP_ON()||!G.result)return;const R0=G.result,mk=myKey(),ids=Object.keys(R0).filter(k=>R0[k]>0).sort((a,b)=>R0[b]-R0[a]),me=R0[mk]||0,seed='el'+G.n+':'+(G.cycle||1);
+ const fmt=G.y<1968?'radio':'desk',an=clAnchor(seed),g=clFem(an)?'f':'m',C=[],say=(t,w=0,vid)=>t&&C.push({t,w,vid}),num=n=>n===1?'מנדט אחד':n+' מנדטים';
+ say(G.y<1968?'כאן קול המדינה. הקלפיות נסגרו, והנה התוצאות.':'ערב טוב. הקלפיות נסגרו, והנה התוצאות.',0);
+ say(`הבחירות לכנסת ה-${G.n}: ${ids[0]} היא המפלגה הגדולה, עם ${num(R0[ids[0]])}.`);
+ ids.slice(1,4).forEach((k,i)=>say(`${['אחריה','במקום השלישי','במקום הרביעי'][i]}: ${k}, עם ${num(R0[k])}.`));
+ say(me?`${mk}${ids.indexOf(mk)>3?', המפלגה שלכם,':''} מקבלת ${num(me)}.`:`${mk} לא עוברת את אחוז החסימה.`);
+ const bloc=ids.filter(k=>R0[k]>0).length;say(`${bloc} רשימות נכנסות לכנסת. עכשיו מתחילים המגעים להרכבת הממשלה.`);
+ say(G.y<1968?'עד כאן החדשות.':'נמשיך ללוות אתכם כל הלילה.');
+ clipPlay({fmt,head:`הבחירות לכנסת ה-${G.n}`,ans:me?`${mk}: ${num(me)}`:`${mk} מתחת לאחוז החסימה`,an,caps:C,seed,since:ids.slice(0,6).map(k=>`${k} ${R0[k]}`),kind:'news'})}
+function clNewsOld(d){if(!G||!CLIP_ON())return;const L=CL_FMT(G.y);G.clipN=(G.clipN||0)+1;let fmt=L[(G.clipN-1+clHash(G.n))%L.length];if(fmt===G._lastFmt)fmt=L[(L.indexOf(fmt)+1)%L.length];G._lastFmt=fmt;
  const who=G.name?`${G.name} (${myKey()})`:myKey(),since=clSince(d.topic),res=clSent(clTx(d.res)).filter(s=>!s.startsWith(d.ans)).slice(0,2),[pr,cr]=d.ax!=null?clOp(d.ax,d.v):['',''],poll=clPoll(),an=clAnchor(G.n+fmt+G.clipN),seed=G.n+':'+G.clipN,g=clFem(an)?'f':'m';
  const head=`${who} על ${d.topic}: "${d.ans}"`,C=[];const say=(t,w=0,vid)=>t&&C.push({t,w,vid});const V=id=>VL[id]?VL[id][1]:'';const sv=(id,w=0)=>say(V(id),w,id);
  if(fmt==='radio'||fmt==='radio2'){sv('n_radio_open');say(head);res.forEach(x=>say(x));if(since.length){sv('n_radio_more');since.forEach(x=>say(x))}say(poll);sv('n_radio_close')}
@@ -2686,6 +2698,7 @@ function goalProg(){const g=G&&G.goal,st=G.st||{};if(!NGOAL[g])return'';const s=
 {const _gr=gRender;gRender=function(){const r=_gr.apply(this,arguments);try{const p=goalProg(),el=$('#game .goal');if(p&&el&&!el.querySelector('.gprog')){el.insertAdjacentHTML('beforeend',`<span class="gprog"> · ${esc(p)}</span>`)}}catch(e){}return r}}
 {const _gt=gTerm;gTerm=function(){const r=_gt.apply(this,arguments);try{const p=goalProg(),el=$('#game .goal');if(p&&el&&!el.querySelector('.gprog')){el.insertAdjacentHTML('beforeend',`<span class="gprog"> · ${esc(p)}</span>`)}}catch(e){}return r}}
 
+{const _gel=gElection;gElection=function(){_gel.apply(this,arguments);try{clElect()}catch(e){}}}
 window.__kn={goalCheck:()=>goalCheck(),goalMet:()=>goalMet(),goalProg:()=>goalProg(),AQ,aqPool:n=>aqPool(n),achGive:i=>achGive(i),achGot:()=>achGot(),lkOpen:n=>lkOpen(n),dSpec:d=>dSpec(d),rvAns:a=>rvAns(a),crFire:()=>crFire(),crdPut:()=>crdPut(),gTerm:()=>gTerm(),gEnd:()=>gEnd(),gRetire:()=>gRetire(),ageRetire:f=>ageRetire(f),setLang:l=>setLang(l),trivGen:n=>trivGen(n),buildQs:()=>buildQs(),termList:()=>termList(),fuPick:(a,b)=>fuPick(a,b),chRec:(a,b,c)=>chRec(a,b,c),gShares:()=>gShares(),myKey:()=>myKey(),vwSay:j=>vwSay(j),vwSt:()=>vwSt(),gPrim:()=>gPrim(),primDay:()=>primDay(),triviaAsk:()=>triviaAsk(),quizOpen:()=>quizOpen(),TRIV,tourOpen:()=>tourOpen(),gDeadlock:()=>gDeadlock(),gCoalition:()=>gCoalition(),coalTry:e=>coalTry(e),gVictory:f=>gVictory(f),gRoles:()=>gRoles(),gCabinet:()=>gCabinet(),evSplit:l=>evSplit(l),MU,label:()=>label(),get G(){return G},gRender:()=>gRender()};
 }
 </script>
