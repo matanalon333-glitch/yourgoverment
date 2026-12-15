@@ -2005,7 +2005,7 @@ const _tlN=termList;termList=function(){const out=_tlN();if(!G||!G.hist)return o
 
 try{const _ltM=listTracks;listTracks=function(){_ltM();try{label()}catch(e){}};setTimeout(()=>{try{label()}catch(e){}},1500)}catch(e){}
 /* ================= הישגים ותגים ================= */
-const ACH=[['start','צעד ראשון','התחלתם משחק בכנסת הזו','🎬'],['own','מייסדים','הקמתם מפלגה','🏗'],['join','מצטרפים','הצטרפתם למפלגה קיימת','🤝'],['prim','מקום ריאלי','נבחרתם למקום ריאלי בפריימריז','🗳'],
+const ACH=[['start','צעד ראשון','התחלתם משחק ראשון','🎬'],['own','מייסדים','הקמתם מפלגה','🏗'],['join','מצטרפים','הצטרפתם למפלגה קיימת','🤝'],['prim','מקום ריאלי','נבחרתם למקום ריאלי בפריימריז','🗳'],
  ['pass','מעל הקו','עברתם את אחוז החסימה','✅'],['s5','חמישה','5 מנדטים ומעלה','5️⃣'],['s10','דו־ספרתי','10 מנדטים ומעלה','🔟'],['s15','כוח בינוני','15 מנדטים ומעלה','📈'],['s20','מפלגת שלטון','20 מנדטים ומעלה','🏛'],['big','הכי גדולה','המפלגה הגדולה בכנסת','👑'],
  ['broad','רחבה','25% ומעלה בחמישה קהלים בבחירות','🌈'],['coal','בפנים','חלק מקואליציה','🧩'],['minister','כבוד השר','קיבלתם תיק בממשלה','💼'],['senior','תיק בכיר','ביטחון, אוצר, חוץ או משפטים','🎖'],['pm','ראש הממשלה','הגעתם לבית ראש הממשלה','⭐'],
  ['oppl','ראש האופוזיציה','הובלתם את האופוזיציה','📣'],['full','קדנציה מלאה','הממשלה שלכם שרדה עד הסוף','🧱'],['fell','נפילה','הממשלה נפלה תחתיכם','💥'],['laws3','מצע מתממש','שלוש החלטות ברוח המצע בקדנציה אחת','📜'],['goal','חלום שהתגשם','הגשמתם מטרה','🏆'],
@@ -2014,36 +2014,20 @@ const ACH=[['start','צעד ראשון','התחלתם משחק בכנסת הזו
 /* ================= 15 הישגים לכל אחת מ-26 מערכות הבחירות (390 בסך הכול) =================
    8 כלליים, בתמהיל שמתחלף בין השנים, ו-7 שקשורים לתקופה עצמה. מתחילים מאפס (kn-ach3) */
 const ACH_BASE=ACH.slice();
-const ACH_N=15;
-const achHash=s=>{let h=2166136261;for(const c of String(s)){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0};
-const ACH_POOL=['s5','s10','s15','s20','big','broad','coal','minister','senior','pm','oppl','full','fell','laws3','goal','cyc2','crisis1','crisis3','rival1','rival3','trust80','noflip','clean','speech','own','join','prim'];
-const ACH_L={};
-function achList(n){if(ACH_L[n])return ACH_L[n];const k=K.find(x=>x.n===n);if(!k)return[];const B=id=>ACH_BASE.find(a=>a[0]===id);
- const ps=k.p.slice().sort((a,b)=>b[1]-a[1]),W=ps[0],S=ps[1],real=(k.real||[]).filter(x=>W&&x!==W[0]),aq=(AQ[n]||[]).slice(0,10),aqT=(AQ[n+1]||[]).slice(0,10),ev=(EVT[n]||[])[0];
- const P=[];
- if(W)P.push(['beatW',`לעקוף את ${W[0]}`,`לקבל יותר מנדטים מ${W[0]}, שזכתה במציאות ב-${W[1]}`,'🥇']);
- if(S)P.push(['beatS',`לגבור על ${S[0]}`,`לקבל יותר מנדטים מ${S[0]}, שזכתה במציאות ב-${S[1]}`,'🥈']);
- if(aq.length){const a=aq[achHash(n+'a')%aq.length];P.push(['q1',`להכריע: ${a[0]}`,'לענות על השאלה הזאת בקמפיין','🗳',a[0]]);const r=aq.filter(x=>x!==a);if(r.length){const b=r[achHash(n+'b')%r.length];P.push(['q2',`להכריע: ${b[0]}`,'לענות על השאלה הזאת בקמפיין','📰',b[0]])}}
- if(aqT.length){const t=aqT[achHash(n+'t')%aqT.length];P.push(['t1',`להחליט בקדנציה: ${t[0]}`,'להגיע להחלטה הזאת בקדנציה','⚖️',t[0]])}
- if(real.length){const c=real[achHash(n+'c')%real.length];P.push(['cw',`בקואליציה עם ${c}`,`לשבת בממשלה אחת עם ${c}, כמו בממשלה של ${k.y}`,'🤝',c])}
- if(ev)P.push(['ev',`להכריע: ${ev[0]}`,'להחליט באירוע ההיסטורי של התקופה','📜',ev[0]]);
- const gen=['start','pass'],pool=ACH_POOL.slice();let h=achHash('g'+n);while(gen.length<ACH_N-P.length&&pool.length){const i=h%pool.length;gen.push(pool.splice(i,1)[0]);h=achHash(h+'x')}
- return ACH_L[n]=gen.map(B).filter(Boolean).concat(P).slice(0,ACH_N)}
-const achAll=()=>ls.get('kn-ach3',{})||{};
+/* הישגים כלליים: רשימה אחת לכל המשחק, לא לפי שנים */
+const ACH_N=ACH_BASE.length;
+function achList(){return ACH_BASE}
+const achAll=()=>{let g=ls.get('kn-ach4',null);if(!g){g={};try{const o=ls.get('kn-ach3',{})||{};Object.values(o).forEach(y=>Object.keys(y||{}).forEach(id=>{if(ACH_BASE.some(a=>a[0]===id)&&!g[id])g[id]=y[id]}))}catch(e){}ls.set('kn-ach4',g)}return g};
 const achK=()=>(G&&G.k0)||(cur&&cur.n)||1;
-const achGot=(n)=>achAll()[n==null?achK():n]||{};
-const achCnt=n=>{const L=achList(n==null?achK():n),g=achGot(n);return L.filter(a=>g[a[0]]).length};
-const achFind=id=>achList(achK()).find(a=>a[0]===id)||ACH_BASE.find(a=>a[0]===id);
-function achGive(id){const n=achK(),a=achList(n).find(x=>x[0]===id);if(!a)return;const all=achAll(),g=all[n]=all[n]||{};if(g[id])return;g[id]=new Date().toISOString().slice(0,10);ls.set('kn-ach3',all);try{if(G){(G.achs=G.achs||[]).includes(id)||G.achs.push(id)}}catch(e){}
- const c=achCnt(n),t=document.createElement('div');t.className='achtoast';t.setAttribute('role','status');t.innerHTML=`<span>${a[3]}</span><div><small>הישג חדש · ${c}/${ACH_N} בכנסת ה-${n}</small><b>${esc(a[1])}</b></div>`;document.body.appendChild(t);setTimeout(()=>t.remove(),3600);achLab();
- if(c===ACH_N){const nx=K.find(k=>k.n===n);if(nx)setTimeout(()=>{gModal(`<h2>השלמתם את הכנסת ה-${n}!</h2><p>השגתם את כל ${ACH_N} ההישגים בבחירות של ${nx.y}. אפשר לנסות להשלים גם שנים אחרות.</p><div class="row" style="justify-content:flex-end"><button class="pri" id="mx">מעולה</button></div>`);$('#mx').onclick=gClose},900)}}
-function achLab(){const b=$('#achb');if(b){const n=achK(),tot=K.reduce((a,k)=>a+achCnt(k.n),0);b.querySelector('span').textContent=`הישגים ${achCnt(n)}/${ACH_N}`;b.title=`בסך הכול: ${tot} מתוך ${K.length*ACH_N}`}}
-function achOpen(n0){const n=typeof n0==='number'?n0:achK(),L=achList(n),g=achGot(n),k=K.find(x=>x.n===n)||{y:''},tot=K.reduce((a,x)=>a+achCnt(x.n),0),done=K.filter(x=>achCnt(x.n)>=ACH_N).length;
- gModal(`<h2 style="margin:0">הישגים · הכנסת ה-${n} (${k.y})</h2><p class="mute" style="margin:4px 0">בשנה הזו: ${achCnt(n)} מתוך ${ACH_N}. בכל המשחק: ${tot} מתוך ${K.length*ACH_N}, ו-${done} שנים הושלמו. ההישגים נספרים לפי הכנסת שבה התחלתם את המשחק.</p>
- <label class="small" for="achsel">שנה:</label> <select id="achsel" class="inp" style="width:auto;display:inline-block">${K.slice().sort((a,b)=>a.n-b.n).map(x=>`<option value="${x.n}" ${x.n===n?'selected':''}>${x.y} · הכנסת ה-${x.n} (${achCnt(x.n)}/${ACH_N})</option>`).join('')}</select>
- <div class="achgrid">${L.map(a=>`<div class="ach${g[a[0]]?' on':''}"><span aria-hidden="true">${g[a[0]]?a[3]:'🔒'}</span><b>${esc(a[1])}</b><small>${esc(a[2])}</small></div>`).join('')}</div><div class="row" style="justify-content:flex-end;margin-top:10px"><button class="pri" id="mx">סגירה</button></div>`);
- $('#mx').onclick=gClose;$('#achsel').onchange=e=>achOpen(+e.target.value)}
-
+const achGot=()=>achAll();
+const achCnt=()=>ACH_BASE.filter(a=>achAll()[a[0]]).length;
+const achFind=id=>ACH_BASE.find(a=>a[0]===id);
+function achGive(id){const a=achFind(id);if(!a)return;const g=achAll();if(g[id])return;g[id]=new Date().toISOString().slice(0,10);ls.set('kn-ach4',g);try{if(G){(G.achs=G.achs||[]).includes(id)||G.achs.push(id)}}catch(e){}
+ const c=achCnt(),t=document.createElement('div');t.className='achtoast';t.setAttribute('role','status');t.innerHTML=`<span>${a[3]}</span><div><small>הישג חדש · ${c}/${ACH_N}</small><b>${esc(a[1])}</b></div>`;document.body.appendChild(t);setTimeout(()=>t.remove(),3600);achLab();
+ if(c===ACH_N)setTimeout(()=>{gModal(`<h2>השלמתם את כל ההישגים!</h2><p>השגתם את כל ${ACH_N} ההישגים במשחק.</p><div class="row" style="justify-content:flex-end"><button class="pri" id="mx">מעולה</button></div>`);$('#mx').onclick=gClose},900)}
+function achLab(){const b=$('#achb');if(b){b.querySelector('span').textContent=`הישגים ${achCnt()}/${ACH_N}`;b.title=''}}
+function achOpen(){const g=achAll();gModal(`<h2 style="margin:0">הישגים</h2><p class="mute" style="margin:4px 0">השגתם ${achCnt()} מתוך ${ACH_N}. ההישגים נשמרים בין משחקים, בכל שנה שתשחקו.</p>
+ <div class="achgrid">${ACH_BASE.map(a=>`<div class="ach${g[a[0]]?' on':''}"><span aria-hidden="true">${g[a[0]]?a[3]:'🔒'}</span><b>${esc(a[1])}</b><small>${esc(a[2])}</small></div>`).join('')}</div><div class="row" style="justify-content:flex-end;margin-top:10px"><button class="pri" id="mx">סגירה</button></div>`);$('#mx').onclick=gClose}
 /* ================= שנים נעולות: מתחילים ב-1949, וכל 30 הישגים פותחים את הבחירות הבאות ================= */
 const LK0=()=>Math.max(0,K.findIndex(k=>k.n===1));
 function lkOpen(n){return true}
