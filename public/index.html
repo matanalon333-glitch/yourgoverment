@@ -2014,6 +2014,31 @@ const ACH=[['start','צעד ראשון','התחלתם משחק ראשון','🎬
 /* ================= 15 הישגים לכל אחת מ-26 מערכות הבחירות (390 בסך הכול) =================
    8 כלליים, בתמהיל שמתחלף בין השנים, ו-7 שקשורים לתקופה עצמה. מתחילים מאפס (kn-ach3) */
 const ACH_BASE=ACH.slice();
+/* ================= 90 הישגים נוספים (120 בסך הכול) ================= */
+ACH_BASE.push(
+ ['s25','רבע בית','25 מנדטים ומעלה','🏟'],['s30','שלושים','30 מנדטים ומעלה','🗼'],['s35','גוש מרכזי','35 מנדטים ומעלה','🏔'],['s40','ארבעים','40 מנדטים ומעלה','🌋'],['s61','רוב לבד','61 מנדטים בלי אף שותף','🦁'],
+ ['tiny','על הקשקש','נכנסתם לכנסת עם פחות מ-5 מנדטים','🪶'],['second','סגנית אלופה','המפלגה השנייה בגודלה','🥈'],['top3','שלוש הגדולות','מפלגה בשלוש הגדולות','🥉'],
+ ['d40','דור המייסדים','בחירות בשנות ה-40','📻'],['d50','שנות הצנע','בחירות בשנות ה-50','🍞'],['d60','שנות הממלכתיות','בחירות בשנות ה-60','📰'],['d70','עידן המהפך','בחירות בשנות ה-70','🔄'],['d80','שנות האחדות','בחירות בשנות ה-80','🤲'],
+ ['d90','עידן אוסלו','בחירות בשנות ה-90','📼'],['d00','שנות האינתיפאדה','בחירות בשנות ה-2000','📟'],['d10','עידן הרשתות','בחירות בשנות ה-2010','📱'],['d20','סבבי הבחירות','בחירות בשנות ה-2020','🗳'],['dall','כל העשורים','בחירות בכל תשעת העשורים','🧭'],
+ ['pmA','בימי מפא"י','ראש הממשלה לפני 1977','🏚'],['pmB','אחרי המהפך','ראש הממשלה בין 1977 ל-1991','🌅'],['pmC','שנות ה-90','ראש הממשלה בין 1992 ל-1999','🕊'],['pmD','המאה החדשה','ראש הממשלה בין 2000 ל-2014','🌐'],['pmE','הדור הנוכחי','ראש הממשלה מ-2015 ואילך','🛰'],
+ ['r_def','בקריה','שר/ת הביטחון','🪖'],['r_fin','בקפלן','שר/ת האוצר','💰'],['r_for','על הבמה העולמית','שר/ת החוץ','✈'],['r_jus','שומרי החוק','שר/ת המשפטים','⚖'],['r_edu','מורה לאומה','שר/ת החינוך','📚'],
+ ['r_hea','רופאי המדינה','שר/ת הבריאות','🩺'],['r_eco','אנשי עסקים','שר/ת הכלכלה','🏭'],['r_int','מבפנים','שר/ת הפנים','🏢'],['r_wel','רשת ביטחון','שר/ת הרווחה','🫶'],['r_hou','בונים','שר/ת הבינוי והשיכון','🏗'],
+ ['r_rel','ענייני דת','שר/ת הדתות','🕍'],['r_abs','קיבוץ גלויות','שר/ת הקליטה','🧳'],['r_tra','על הכביש','שר/ת התחבורה','🚌'],['r_dep','סגנים','סגן/ית שר','🪑'],['r_com','יושבי ראש','יו"ר ועדה בכנסת','🔔'],
+ ['r_ocom','ביקורת','יו"ר ועדה מטעם האופוזיציה','🔍'],['r_omk','ספסלי האופוזיציה','ח"כ באופוזיציה','🪧'],
+ ['a_bill','שלטים','שלט חוצות או כרזות','🪧'],['a_paper','דפוס','מודעה בעיתון','🗞'],['a_video','בשידור','תשדיר או סרטון','🎬'],['a_truck','רמקולים','משאית רמקולים','📢'],['a_whatsapp','קבוצות','קמפיין בוואטסאפ וטלגרם','💬'],
+ ['a_podcast','באוזניות','ראיון בפודקאסט','🎧'],['a_rally','בכיכר','עצרת או כנס בחירות','🎪'],['a_door','דלת לדלת','עבודת שטח','🚪'],['a_interview','באולפן','ראיון בתקשורת','🎙'],['a_funds','ערב התרמה','גיוס תרומות','🥂'],
+ ['a_recruit','צירוף','גיוס מועמד/ת לרשימה','🧑‍💼'],['a_faction','ישיבת סיעה','כינסתם את הסיעה','🪑'],['a_merge','איחוד','ניסיתם איחוד עם מפלגה','🔗'],['a_switch','חוצי קווים','שקלתם מעבר מפלגה','↔'],['a_found','פורשים','שקלתם להקים מפלגה חדשה','🚀'],
+ ['a_jingle','מנגינה','ג\'ינגל בחירות','🎵'],['act50','פעלתנים','50 פעולות בכל המשחקים','⚙'],['act200','מכונת קמפיין','200 פעולות בכל המשחקים','🏭'],
+ ['g3','מתמידים','שלושה משחקים','🎲'],['g10','קבועים','עשרה משחקים','🎯'],['g25','ותיקי הכנסת','25 משחקים','🏛'],['e5','חמש מערכות','5 מערכות בחירות בכל המשחקים','🗳'],['e15','מנוסים','15 מערכות בחירות','📊'],
+ ['e40','ארבעים מערכות','40 מערכות בחירות','🏆'],['pm3','שלוש פעמים ראש ממשלה','ראשות ממשלה 3 פעמים בכל המשחקים','🌟'],['pmx10','עשור בצמרת','ראשות ממשלה 10 פעמים','💫'],['gov5','קואליציוניים','5 פעמים בקואליציה','🧩'],
+ ['rv5','חומת מגן','5 התקפות יריבים נהדפו בכל המשחקים','🛡'],['rv15','בלתי חדירים','15 התקפות נהדפו','🏯'],['cr5','ותיקי משברים','5 משברים בכל המשחקים','🧯'],['cr15','בעלי ניסיון','15 משברים','🌪'],
+ ['t90','אמון כמעט מלא','אמון הציבור הגיע ל-90%','💠'],['lowt','נגד כל הסיכויים','עברתם את החסימה עם אמון של 30% ומטה','🎢'],['rich','קופה מלאה','מיליון בקופה','🏦'],['debt','בגירעון','הקופה ירדה מתחת לאפס','📉'],
+ ['mom','גל','מומנטום שיא בקמפיין','🌊'],['stab90','ממשלה יציבה','יציבות קואליציה של 90 ומעלה','🪨'],['wide','קואליציה רחבה','שש מפלגות ויותר בקואליציה','🎡'],['narrow','קואליציה צרה','קואליציה של שתי מפלגות בלבד','✌'],
+ ['cyc4','ארבעה סבבים','ארבע מערכות בחירות במשחק אחד','🔃'],['cyc5','חמישה סבבים','חמש מערכות בחירות במשחק אחד','♾'],
+ ['goals3','מגוונים','השגתם 3 מטרות שונות','🎯'],['goals8','רב־תחומיים','השגתם 8 מטרות שונות','🏅'],['firstpm','מכה ראשונה','ראש הממשלה כבר בבחירות הראשונות שלכם','⚡'],['pm2','שוב בבלפור','ראש הממשלה פעמיים במשחק אחד','🔁'],
+ ['fell3','נופלים וקמים','שלוש ממשלות נפלו לכם','🪃'],['oust','בחוץ','הודחתם מהרשימה','🚪'],['daily','אתגר יומי','השלמתם אתגר יומי','📅'],['streak3','שלושה ימים','אתגר יומי שלושה ימים ברצף','🔥'],['streak7','שבוע שלם','אתגר יומי שבעה ימים ברצף','🌈']
+);
+
 /* הישגים כלליים: רשימה אחת לכל המשחק, לא לפי שנים */
 const ACH_N=ACH_BASE.length;
 function achList(){return ACH_BASE}
@@ -2769,6 +2794,27 @@ const achP=t=>{try{if(!G||G.n!==achK())return null;return achList(G.n).filter(a=
 {const _gtP=gTerm;gTerm=function(){const r=_gtP.apply(this,arguments);try{if(G&&G.phase==='term'&&G.tdone){const L=achP('t'),e=G.tlist&&G.tlist[G.tr-1];if(L&&e){const t=String(e[0]).split(':')[0].trim();L.forEach(a=>{if(a[4]===t)achGive(a[0])})}}}catch(x){}return r}}
 {const _rgP=roleGo;roleGo=function(){try{const L=achP('cw');if(L&&G.inGov)L.forEach(a=>{if((G.coal||[]).includes(a[4]))achGive('cw')})}catch(e){}return _rgP.apply(this,arguments)}}
 try{achLab()}catch(e){}
+
+/* ================= מעקב להישגים הנוספים ================= */
+const LF=()=>{const d={games:0,el:0,acts:{},actN:0,pm:0,gov:0,fell:0,rv:0,cr:0,rvB:0,crB:0,decs:{},goals:{}};const o=ls.get('kn-life',null)||{};return Object.assign(d,o)};
+const LFset=o=>ls.set('kn-life',o);
+function lfSync(L){try{const h=HI();L.rv=Math.max(L.rv,L.rvB+(h.rv||0));L.cr=Math.max(L.cr,L.crB+(h.cr||0))}catch(e){}
+ [[5,'rv5'],[15,'rv15']].forEach(([n,id])=>{if(L.rv>=n)achGive(id)});[[5,'cr5'],[15,'cr15']].forEach(([n,id])=>{if(L.cr>=n)achGive(id)});LFset(L)}
+function axStat(){try{if(!G)return;if(G.cred>=.9)achGive('t90');if(G.money>=1e6)achGive('rich');if(G.money<0)achGive('debt');if(G.mom>=1.3)achGive('mom');if(G.inGov&&G.stab>=90)achGive('stab90');if((G.cycle||1)>=4)achGive('cyc4');if((G.cycle||1)>=5)achGive('cyc5')}catch(e){}}
+{const _s=startGame;startGame=function(){const r=_s.apply(this,arguments);try{const L=LF();L.games++;L.rvB=L.rv;L.crB=L.cr;LFset(L);if(L.games>=3)achGive('g3');if(L.games>=10)achGive('g10');if(L.games>=25)achGive('g25');G.pmN=0;G.elN=0}catch(e){}return r}}
+{const _a=gAction;gAction=function(a){try{const id='a_'+a;if(achFind(id))achGive(id);const L=LF();L.actN++;L.acts[a]=(L.acts[a]||0)+1;LFset(L);if(L.actN>=50)achGive('act50');if(L.actN>=200)achGive('act200')}catch(e){}return _a.apply(this,arguments)}}
+{const _e=gElection;gElection=function(){const r=_e.apply(this,arguments);try{const mk=myKey(),R=G.result||{},s=R[mk]||0,L=LF();L.el++;G.elN=(G.elN||0)+1;
+ if(s>=25)achGive('s25');if(s>=30)achGive('s30');if(s>=35)achGive('s35');if(s>=40)achGive('s40');if(s>=61)achGive('s61');if(s>0&&s<5)achGive('tiny');
+ if(s>0){const rk=Object.keys(R).filter(k=>R[k]>s).length;if(rk===1)achGive('second');if(rk<=2)achGive('top3');if((G.cred||0)<=.3)achGive('lowt')}
+ const y=G.y,d=y<1950?'d40':y<1960?'d50':y<1970?'d60':y<1980?'d70':y<1990?'d80':y<2000?'d90':y<2010?'d00':y<2020?'d10':'d20';L.decs[d]=1;achGive(d);if(Object.keys(L.decs).length>=9)achGive('dall');
+ if(L.el>=5)achGive('e5');if(L.el>=15)achGive('e15');if(L.el>=40)achGive('e40');lfSync(L);axStat()}catch(e){}return r}}
+{const _r=roleGo;roleGo=function(){try{const r=G.role,L=LF();if(r&&achFind('r_'+r))achGive('r_'+r);
+ if(G.inGov){L.gov++;if(L.gov>=5)achGive('gov5');const c=(G.coal||[]).length;if(c>=6)achGive('wide');if(c===2)achGive('narrow')}
+ if(r==='pm'){L.pm++;G.pmN=(G.pmN||0)+1;const y=G.y;achGive(y<1977?'pmA':y<1992?'pmB':y<2000?'pmC':y<2015?'pmD':'pmE');if((G.elN||1)<=1)achGive('firstpm');if(G.pmN>=2)achGive('pm2');if(L.pm>=3)achGive('pm3');if(L.pm>=10)achGive('pmx10')}
+ lfSync(L);axStat()}catch(e){}return _r.apply(this,arguments)}}
+{const _d=gDone;gDone=function(){const r=_d.apply(this,arguments);axStat();return r}}
+{const _n=gEnd;gEnd=function(){try{if(G.phase!=='end'){const L=LF();if(G.inGov&&G.stab<=0){L.fell++;if(L.fell>=3)achGive('fell3')}lfSync(L);axStat()}}catch(e){}return _n.apply(this,arguments)}}
+{const _v=gVictory;gVictory=function(){try{const L=LF();if(G.goal){L.goals[G.goal]=1;const n=Object.keys(L.goals).length;if(n>=3)achGive('goals3');if(n>=8)achGive('goals8')}LFset(L)}catch(e){}return _v.apply(this,arguments)}}
 
 window.__kn={achList:n=>achList(n),clDlg:(a,i,b,s)=>clDlg(a,i,b,s),voId:t=>voId(t),OPN:()=>OPN,achCnt:n=>achCnt(n),achOpen:()=>achOpen(),goalCheck:()=>goalCheck(),goalMet:()=>goalMet(),goalProg:()=>goalProg(),AQ,aqPool:n=>aqPool(n),achGive:i=>achGive(i),achGot:()=>achGot(),lkOpen:n=>lkOpen(n),dSpec:d=>dSpec(d),rvAns:a=>rvAns(a),crFire:()=>crFire(),crdPut:()=>crdPut(),gTerm:()=>gTerm(),gEnd:()=>gEnd(),gRetire:()=>gRetire(),ageRetire:f=>ageRetire(f),setLang:l=>setLang(l),trivGen:n=>trivGen(n),buildQs:()=>buildQs(),termList:()=>termList(),fuPick:(a,b)=>fuPick(a,b),chRec:(a,b,c)=>chRec(a,b,c),gShares:()=>gShares(),myKey:()=>myKey(),vwSay:j=>vwSay(j),vwSt:()=>vwSt(),gPrim:()=>gPrim(),primDay:()=>primDay(),triviaAsk:()=>triviaAsk(),quizOpen:()=>quizOpen(),TRIV,tourOpen:()=>tourOpen(),gDeadlock:()=>gDeadlock(),gCoalition:()=>gCoalition(),coalTry:e=>coalTry(e),gVictory:f=>gVictory(f),gRoles:()=>gRoles(),gCabinet:()=>gCabinet(),evSplit:l=>evSplit(l),MU,label:()=>label(),get G(){return G},gRender:()=>gRender()};
 }
