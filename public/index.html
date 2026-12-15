@@ -2015,13 +2015,14 @@ function achLab(){const b=$('#achb');if(b)b.querySelector('span').textContent=`�
 function achOpen(){const g=achGot();gModal(`<h2 style="margin:0">הישגים</h2><p class="mute" style="margin:4px 0">פתחתם ${Object.keys(g).length} מתוך ${ACH.length}. הישגים נשמרים בין משחקים ופותחים שנים חדשות.</p>
  <div class="achgrid">${ACH.map(a=>`<div class="ach${g[a[0]]?' on':''}"><span aria-hidden="true">${g[a[0]]?a[3]:'🔒'}</span><b>${a[1]}</b><small>${a[2]}</small></div>`).join('')}</div><div class="row" style="justify-content:flex-end;margin-top:10px"><button class="pri" id="mx">סגירה</button></div>`);$('#mx').onclick=gClose}
 /* ================= שנים נעולות ================= */
-const LK=[[[26,25,24,1],null,''],[[23,22,21,20,19],'pass','עברו את אחוז החסימה פעם אחת'],[[18,17,16,15],'coal','היו חלק מקואליציה'],[[14,13,12,11],'minister','קבלו תיק בממשלה'],[[10,9,8,7],'goal','הגשימו מטרה'],[[6,5,4,3,2],'n8','פתחו 8 הישגים']];
+const LK=[[[1],null,''],[[2,3,4,5],'pass','עברו את אחוז החסימה פעם אחת'],[[6,7,8,9],'coal','היו חלק מקואליציה'],[[10,11,12,13],'minister','קבלו תיק בממשלה'],[[14,15,16,17,18],'goal','הגשימו מטרה'],[[19,20,21,22,23,24,25,26],'n8','פתחו 8 הישגים']];
+const LK0=()=>Math.max(0,K.findIndex(k=>k.n===1));
 const lkTier=n=>LK.find(t=>t[0].includes(n));
 function lkOpen(n){const t=lkTier(n);if(!t||!t[1])return true;const g=achGot();return t[1]==='n8'?Object.keys(g).length>=8:!!g[t[1]]}
 function lkPaint(){document.querySelectorAll('#years button').forEach((b,i)=>{const k=K[i];if(!k)return;const o=lkOpen(k.n);b.classList.toggle('lk',!o);b.title=o?'':'נעול: '+lkTier(k.n)[2];const s=b.querySelector('span');if(s)s.textContent=(o?'':'🔒 ')+'הכנסת ה-'+k.n})}
 function lkCheck(){lkPaint();if(K.every(k=>lkOpen(k.n)))achGive('all')}
-{const _ld=load;load=function(i){const k=K[i];if(k&&!lkOpen(k.n)){const t=lkTier(k.n);gModal(`<h2>${k.y} עדיין נעולה</h2><p>כדי לפתוח את הכנסת ה-${k.n} ואת השנים שלידה: <b>${t[2]}</b>.</p><p class="mute">כל הצלחה במשחק פותחת תקופה נוספת, ואחורה בזמן המצבים קשים יותר.</p><div class="row" style="justify-content:flex-end"><button class="pri" id="mx">הבנתי</button></div>`);$('#mx').onclick=gClose;if(cur&&lkOpen(cur.n))return;i=0}return _ld(i)};
- try{lkPaint();if(cur&&!lkOpen(cur.n)&&(!G||$('#game').hidden))_ld(0)}catch(e){}}
+{const _ld=load;load=function(i){const k=K[i];if(k&&!lkOpen(k.n)){const t=lkTier(k.n);gModal(`<h2>${k.y} עדיין נעולה</h2><p>כדי לפתוח את הכנסת ה-${k.n} ואת השנים שלידה: <b>${t[2]}</b>.</p><p class="mute">מתחילים ב-1949, וכל הצלחה במשחק פותחת את התקופה הבאה.</p><div class="row" style="justify-content:flex-end"><button class="pri" id="mx">הבנתי</button></div>`);$('#mx').onclick=gClose;if(cur&&lkOpen(cur.n))return;i=LK0()}return _ld(i)};
+ try{lkPaint();if(cur&&!lkOpen(cur.n)&&(!G||$('#game').hidden))_ld(LK0())}catch(e){}}
 /* ================= אתגר יומי ================= */
 const dToday=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const dPrev=s=>{const d=new Date(s+'T12:00:00');d.setDate(d.getDate()-1);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
