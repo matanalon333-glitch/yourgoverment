@@ -1379,7 +1379,8 @@ const _raC=roleAvail;roleAvail=function(r){let v=_raC(r);if(!v[0]&&/^דרוש ר
 const _rgC=roleGo;roleGo=function(){_rgC()};
 const _neC=nextElections;nextElections=function(){const wasMK=G.car&&(G.car.mk||(G.mode==='own'&&((G.result||{})[myKey()]||0)>0));_neC();if(!G.car)return;
  if(wasMK)G.car.terms++;G.car.mk=false;
- if(G.mode==='join'){G.car.standing=Math.min(.95,G.car.standing*.85+(wasMK?.15:.03));primInit();G.phase='prim';G.round=1;gLog(`<b>${esc(G.name||'אתם')}</b>, בני ${carAge()}, מתמודדים שוב בפריימריז של ${esc(G.pid)}.`)}
+ if(G.mode==='join'&&G.real&&G.real.lead){G.car.standing=1;G.car.slot=1;G.real.slot=1;try{(G.parties||[]).forEach(p=>{if(p.n===G.pid)p.l=G.name})}catch(e){}gLog(`<b>${esc(G.name)}</b> ממשיכים לעמוד בראש ${esc(G.pid)} גם בבחירות האלה.`)}
+ else if(G.mode==='join'){G.car.standing=Math.min(.95,G.car.standing*.85+(wasMK?.15:.03));primInit();G.phase='prim';G.round=1;gLog(`<b>${esc(G.name||'אתם')}</b>, ${G.real?'':`בני ${carAge()}, `}מתמודדים שוב בפריימריז של ${esc(G.pid)}.`)}
  else if(G.fd&&!G.fd.done){G.phase='ideo';G.round=1}
  G.ap=apBase();ls.set('kn-game',G);gRender()};
 
