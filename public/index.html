@@ -2315,7 +2315,7 @@ function clElect(){if(!G||!CLIP_ON()||!G.result)return;const R0=G.result,mk=myKe
  {const pm=clPick(PUN_M,seed+'m'),pf=clPick(PUN_F,seed+'f'),pro=me?(me>=15?`${mk} הפתיעה את כולם הערב. זה ניצחון גדול.`:`${num(me)} זו התחלה מכובדת. ${mk} תהיה לשון המאזניים.`):'זו רק ההתחלה. הם יחזרו חזקים יותר.',con=me?(me>=15?'הניצחון הזה עוד יתפרק במשא ומתן הקואליציוני.':`${num(me)} זה לא מספיק כדי להשפיע באמת.`):'הבוחרים אמרו את דברם. אין להם מקום בכנסת.';
   const rs=(G.pos||[0,0,0]).reduce((a,b)=>a+b,0)>=0,RP={nm:VOXW.segal,city:'',tag:'פרשן · ימין'},LP={nm:VOXW.left,city:'',tag:'פרשנית · שמאל'};C.push({t:`"${pro}"`,vid:voId((rs?'R:':'L:')+pro),w:1,fem:!rs,vox:rs?RP:LP},{t:`"${con}"`,vid:voId((rs?'L:':'R:')+con),w:2,fem:rs,vox:rs?LP:RP})}
  say(G.y<1968?'עד כאן החדשות.':'נמשיך ללוות אתכם כל הלילה.');
- clipPlay({fmt,head:`הבחירות לכנסת ה-${G.n}`,ans:me?`${mk}: ${num(me)}`:`${mk} מתחת לאחוז החסימה`,an,caps:C,seed,since:ids.slice(0,6).map(k=>`${k} ${R0[k]}`),kind:'news'})}
+ clipPlay({fmt,head:`הבחירות לכנסת ה-${G.n}`,ans:me?`${mk}: ${num(me)}`:`${mk} מתחת לאחוז החסימה`,an,caps:C,seed,since:ids.slice(0,6).map(k=>`${k} ${R0[k]}`),kind:'news',elect:true})}
 function clNewsOld(d){if(!G||!CLIP_ON())return;const L=CL_FMT(G.y);G.clipN=(G.clipN||0)+1;let fmt=L[(G.clipN-1+clHash(G.n))%L.length];if(fmt===G._lastFmt)fmt=L[(L.indexOf(fmt)+1)%L.length];G._lastFmt=fmt;
  const who=G.name?`${G.name} (${myKey()})`:myKey(),since=clSince(d.topic),res=clSent(clTx(d.res)).filter(s=>!s.startsWith(d.ans)).slice(0,2),[pr,cr]=d.ax!=null?clOp(d.ax,d.v):['',''],poll=clPoll(),an=clAnchor(G.n+fmt+G.clipN),seed=G.n+':'+G.clipN,g=clFem(an)?'f':'m';
  const head=`${who} על ${d.topic}: "${d.ans}"`,C=[];const say=(t,w=0,vid)=>t&&C.push({t,w,vid});const V=id=>VL[id]?VL[id][1]:'';const sv=(id,w=0)=>say(V(id),w,id);
@@ -2448,7 +2448,7 @@ function clActPlay(a,info,msg){if(!G||!CLIP_ON())return;const mk=myKey(),me=G.na
 
 /* הנגן */
 let CLQ=[],CLB=false,CLT=[],CLF=null;
-function clipPlay(c){if(!CLIP_ON()||!c.caps||!c.caps.length)return;CLQ.push(c);if(!CLB)clipNext()}
+function clipPlay(c){if(!c||!c.elect)return;/* רק סרטון ליל הבחירות */if(!CLIP_ON()||!c.caps||!c.caps.length)return;CLQ.push(c);if(!CLB)clipNext()}
 function clStop(){CLT.forEach(t=>clearTimeout(t));CLT=[]}
 function clipClose(){clStop();voStop();const v=$('#clipv');if(v)v.remove();CLB=false;if(CLQ.length)return clipNext();try{if(CLF&&document.contains(CLF))CLF.focus()}catch(e){}CLF=null}
 function clipNext(){const c=CLQ.shift();if(!c){CLB=false;return}CLB=true;if(!CLF)CLF=document.activeElement;voUnlock();
@@ -2982,6 +2982,10 @@ clDlg=function(a,i,bad,s){const mk=myKey(),me=G.name||'ראש הרשימה',SL=(
  homes:[[1,'חבר מרכז',v('h1',['למה שנצביע לך בפריימריז?','מה תעשה בשבילנו אם תיבחר?','שמענו הרבה מועמדים. מה מבדיל אותך?'])],[0,me,clQuote(2,0)],[1,'חברת מרכז',bad?v('h2',['שמענו כבר.','לא השתכנעתי.']):v('h3',['זה נשמע רציני.','יש לך את הקול שלי.','סוף סוף מישהו ענייני.'])]],
  senior:[[1,'השר הבכיר',v('se1',['אני תומך בך. אל תאכזב אותי.','יש לך גיבוי שלי. תשתמש בו בחוכמה.','אני מהמר עליך פוליטית.'])],[0,me,v('se2',['תודה. לא אאכזב.','זה מחייב אותי. תודה.','לא תצטער על זה.'])]]};
  L.fund=L.funds;return L[a]||[[0,me,`${mk}.`]]};
+
+/* רק סרטון ליל הבחירות נשאר: בלי כתבות, בלי מהדורות אחרי שאלות ובלי סרטוני פעולות */
+clNews=function(){};clActPlay=function(){};pressHTML=function(){return''};
+try{document.querySelectorAll('#game .prc').forEach(x=>x.remove())}catch(e){}
 
 window.__kn={achList:n=>achList(n),clDlg:(a,i,b,s)=>clDlg(a,i,b,s),voId:t=>voId(t),OPN:()=>OPN,achCnt:n=>achCnt(n),achOpen:()=>achOpen(),goalCheck:()=>goalCheck(),goalMet:()=>goalMet(),goalProg:()=>goalProg(),AQ,aqPool:n=>aqPool(n),achGive:i=>achGive(i),achGot:()=>achGot(),lkOpen:n=>lkOpen(n),dSpec:d=>dSpec(d),rvAns:a=>rvAns(a),crFire:()=>crFire(),crdPut:()=>crdPut(),gTerm:()=>gTerm(),gEnd:()=>gEnd(),gRetire:()=>gRetire(),ageRetire:f=>ageRetire(f),setLang:l=>setLang(l),trivGen:n=>trivGen(n),buildQs:()=>buildQs(),termList:()=>termList(),fuPick:(a,b)=>fuPick(a,b),chRec:(a,b,c)=>chRec(a,b,c),gShares:()=>gShares(),myKey:()=>myKey(),vwSay:j=>vwSay(j),vwSt:()=>vwSt(),gPrim:()=>gPrim(),primDay:()=>primDay(),triviaAsk:()=>triviaAsk(),quizOpen:()=>quizOpen(),TRIV,tourOpen:()=>tourOpen(),gDeadlock:()=>gDeadlock(),gCoalition:()=>gCoalition(),coalTry:e=>coalTry(e),gVictory:f=>gVictory(f),gRoles:()=>gRoles(),gCabinet:()=>gCabinet(),evSplit:l=>evSplit(l),MU,label:()=>label(),get G(){return G},gRender:()=>gRender()};
 }
