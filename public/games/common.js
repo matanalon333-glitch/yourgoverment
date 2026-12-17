@@ -69,3 +69,55 @@ function lobby({ game, title, sub, min = 2, max = 4, start }) {
   box.hidden = false; home();
 }
 function toast(t) { const d = document.createElement('div'); d.className = 'toast'; d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), 2600) }
+
+/* ===== צלילים (מסונתזים, בלי קבצים) ===== */
+const SFX = (() => {
+  let ac = null, on = store.get('g-snd', true);
+  const ctx = () => { if (!ac) { try { ac = new (window.AudioContext || window.webkitAudioContext)() } catch (e) { } } if (ac && ac.state === 'suspended') ac.resume(); return ac };
+  addEventListener('pointerdown', ctx, { capture: true }); addEventListener('keydown', ctx, { capture: true });
+  const tone = (f, d, type = 'sine', v = .18, at = 0, f2) => { const a = ctx(); if (!a || !on) return; const t = a.currentTime + at, o = a.createOscillator(), g = a.createGain(); o.type = type; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + d); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + .008); g.gain.exponentialRampToValueAtTime(.0008, t + d); o.connect(g).connect(a.destination); o.start(t); o.stop(t + d + .02) };
+  const noise = (d, v = .25, at = 0, hp = 1500, lp = 9000) => { const a = ctx(); if (!a || !on) return; const t = a.currentTime + at, n = Math.floor(a.sampleRate * d), b = a.createBuffer(1, n, a.sampleRate), ch = b.getChannelData(0); for (let i = 0; i < n; i++)ch[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 2.5); const s = a.createBufferSource(); s.buffer = b; const h = a.createBiquadFilter(); h.type = 'highpass'; h.frequency.value = hp; const l = a.createBiquadFilter(); l.type = 'lowpass'; l.frequency.value = lp; const g = a.createGain(); g.gain.value = v; s.connect(h).connect(l).connect(g).connect(a.destination); s.start(t) };
+  return {
+    get on() { return on }, toggle() { on = !on; store.set('g-snd', on); return on },
+    card() { noise(.09, .35, 0, 1800); tone(180, .06, 'triangle', .12, .05) },          // הנחת קלף: החלקה ונקישה
+    swish() { noise(.16, .18, 0, 3000, 12000) },                                         // קלף עף
+    draw() { noise(.12, .2, 0, 900, 5000); tone(330, .05, 'triangle', .06, .06) },
+    turn() { tone(880, .12, 'sine', .22); tone(1320, .16, 'sine', .2, .13) },           // צפצוף: תורכם
+    dice() { for (let i = 0; i < 7; i++) { noise(.035, .32, i * .06 + Math.random() * .02, 600, 6000); tone(220 + Math.random() * 300, .03, 'square', .04, i * .06) } },
+    step() { tone(520, .05, 'triangle', .1) },
+    coin() { tone(988, .08, 'square', .08); tone(1319, .22, 'square', .08, .08) },
+    pay() { tone(660, .09, 'triangle', .12); tone(440, .16, 'triangle', .12, .09) },
+    build() { tone(392, .08, 'square', .08); tone(523, .08, 'square', .08, .08); tone(784, .14, 'square', .08, .16) },
+    bad() { tone(300, .25, 'sawtooth', .1, 0, 140) },
+    siren() { for (let i = 0; i < 3; i++) { tone(700, .14, 'square', .07, i * .28, 950); tone(950, .14, 'square', .07, i * .28 + .14, 700) } },
+    pop() { tone(600, .1, 'sine', .15, 0, 1200) },
+    win() { [523, 659, 784, 1047].forEach((f, i) => tone(f, .3, 'triangle', .16, i * .13)); tone(1047, .7, 'sine', .12, .55) }
+  };
+})();
+/* כפתור השתקה */
+addEventListener('DOMContentLoaded', () => { const b = document.createElement('button'); b.id = 'sndb'; b.setAttribute('aria-label', 'צלילים'); const s = () => b.textContent = SFX.on ? '🔊' : '🔇'; s(); b.onclick = () => { SFX.toggle(); s() }; document.body.appendChild(b) });
+
+/* ===== עזרי אנימציה ===== */
+const wait = ms => new Promise(r => setTimeout(r, ms));
+const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
+// מעיף אלמנט (HTML) ממלבן למלבן
+async function fly(html, from, to, ms = 480, cls = '') {
+  if (!from || !to) return;
+  const d = document.createElement('div'); d.className = 'flyer ' + cls; d.innerHTML = html; document.body.appendChild(d);
+  const w = to.width || 80, h = to.height || 110;
+  Object.assign(d.style, { width: w + 'px', height: h + 'px', left: from.left + from.width / 2 - w / 2 + 'px', top: from.top + from.height / 2 - h / 2 + 'px', transform: 'scale(.6) rotate(-12deg)', opacity: .2 });
+  d.getBoundingClientRect();
+  d.style.transition = `left ${ms}ms cubic-bezier(.2,.8,.3,1),top ${ms}ms cubic-bezier(.2,.8,.3,1),transform ${ms}ms ease,opacity ${ms / 3}ms`;
+  Object.assign(d.style, { left: to.left + 'px', top: to.top + 'px', transform: 'scale(1) rotate(0deg)', opacity: 1 });
+  await wait(REDUCED ? 60 : ms); return d;
+}
+// טקסט צף (למשל "‎-120₪")
+function floatText(txt, rect, color = '#ffd23f') { if (!rect) return; const d = document.createElement('div'); d.className = 'floatt'; d.textContent = txt; d.style.color = color; d.style.left = rect.left + rect.width / 2 + 'px'; d.style.top = rect.top + rect.height / 2 + 'px'; document.body.appendChild(d); setTimeout(() => d.remove(), 1500) }
+// באנר גדול לרגע
+function banner(txt, cls = '') { const d = document.createElement('div'); d.className = 'banner ' + cls; d.textContent = txt; document.body.appendChild(d); setTimeout(() => d.remove(), 1400) }
+// כיתוב: מה קורה עכשיו
+function caption(html) { let c = $('#caption'); if (!c) { c = document.createElement('div'); c.id = 'caption'; c.setAttribute('aria-live', 'polite'); document.body.appendChild(c) } c.innerHTML = html; c.classList.remove('show'); c.getBoundingClientRect(); c.classList.add('show') }
+function confetti() { if (REDUCED) return; const cs = ['#ffd23f', '#ff5d73', '#3ee0a1', '#7aa7ff', '#c18bff', '#fff']; for (let i = 0; i < 90; i++) { const d = document.createElement('i'); d.className = 'conf'; d.style.left = Math.random() * 100 + 'vw'; d.style.background = cs[i % cs.length]; d.style.animationDelay = Math.random() * .6 + 's'; d.style.animationDuration = 1.8 + Math.random() * 1.4 + 's'; d.style.setProperty('--dx', (Math.random() * 160 - 80) + 'px'); document.body.appendChild(d); setTimeout(() => d.remove(), 3800) } }
+function buzz(p) { try { navigator.vibrate && navigator.vibrate(p) } catch (e) { } }
+/* תור אנימציות: מצבים חדשים מוצגים לפי הסדר */
+function animQueue(play) { let q = Promise.resolve(), n = 0; const f = (...a) => { n++; q = q.then(() => play(...a)).catch(e => console.error(e)).finally(() => n--); return q }; f.busy = () => n > 0; return f }

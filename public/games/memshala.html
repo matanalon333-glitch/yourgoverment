@@ -32,6 +32,10 @@
 .cols{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:10px}
 .cols button{border:3px solid var(--c);font-weight:700}
 .win{font-size:1.6em;color:var(--acc);font-family:'Secular One'}
+#status.mine{color:var(--acc);font-weight:700}
+.hand.myturn{background:rgba(255,210,63,.07);border-radius:14px;box-shadow:inset 0 0 0 2px rgba(255,210,63,.35)}
+.flyer .deck{border-radius:10px}
+.opp{transition:box-shadow .3s}
 </style></head><body>
 <div id="lobby" hidden></div>
 <main id="app" hidden>
@@ -64,11 +68,11 @@ function newGame(players){
    ['skip','rev','plus2','again','list'].forEach(a=>deck.push({id:id++,p:pi,v:a}))}});
  for(let i=0;i<4;i++)deck.push({id:id++,p:-1,v:'switch'});
  shuffle(deck);
- const st={k:{n:k.n,y:k.y},parties,players:players.map(p=>({...p,hand:deck.splice(0,8)})),deck,pile:[],color:0,turn:0,dir:1,pend:0,again:false,winner:null,log:[],seq:0};
+ const st={k:{n:k.n,y:k.y},parties,players:players.map(p=>({...p,hand:deck.splice(0,8)})),deck,pile:[],color:0,turn:0,dir:1,pend:0,again:false,winner:null,log:[],seq:0,ev:[],eid:0};
  let f=st.deck.findIndex(c=>typeof c.v==='number');const top=st.deck.splice(f,1)[0];st.pile.push(top);st.color=top.p;
  st.turn=Math.floor(Math.random()*players.length);lg(st,`הכנסת ה-${k.n} (${k.y}). ${st.players[st.turn].name} פותח/ת.`);return st}
 function lg(st,t){st.log.unshift(t);st.log=st.log.slice(0,30)}
-const topC=()=>S.pile[S.pile.length-1];
+function ev(st,e){e.id=++st.eid;st.ev.push(e);if(st.ev.length>40)st.ev.shift()}
 function canPlay(st,c){const t=st.pile[st.pile.length-1];
  if(st.pend>0)return c.v==='plus2';
  if(c.p===-1)return true;
@@ -80,18 +84,18 @@ function apply(st,pi,a){
  if(st.winner!=null||pi!==st.turn)return false;
  const P=st.players[pi];
  if(a.type==='draw'){
-  if(st.pend>0){drawN(st,pi,st.pend);lg(st,`${P.name} לוקח/ת ${st.pend} קלפים.`);st.pend=0}else{drawN(st,pi,1);lg(st,`${P.name} לוקח/ת קלף.`)}
+  if(st.pend>0){drawN(st,pi,st.pend);ev(st,{k:'draw',pi,n:st.pend});lg(st,`${P.name} לוקח/ת ${st.pend} קלפים.`);st.pend=0}else{drawN(st,pi,1);ev(st,{k:'draw',pi,n:1});lg(st,`${P.name} לוקח/ת קלף.`)}
   st.again=false;st.turn=nextIdx(st);st.seq++;return true}
  const ix=P.hand.findIndex(c=>c.id===a.id);if(ix<0)return false;const c=P.hand[ix];if(!canPlay(st,c))return false;
- P.hand.splice(ix,1);st.pile.push(c);st.again=false;
+ P.hand.splice(ix,1);st.pile.push(c);st.again=false;ev(st,{k:'play',pi,c,color:c.p===-1?Math.max(0,Math.min(3,a.color|0)):c.p});
  let name=typeof c.v==='number'?`${c.mk} (${c.v})`:ACT[c.v];
  if(c.p===-1){st.color=Math.max(0,Math.min(3,a.color|0));lg(st,`${P.name}: מעבר מפלגה ל${st.parties[st.color].n}.`)}else{st.color=c.p;lg(st,`${P.name} מניח/ה ${name}.`)}
  let step=1;
  if(c.v==='skip')step=2;
  if(c.v==='rev'){st.dir*=-1;if(st.players.length===2)step=2}
  if(c.v==='plus2')st.pend+=2;
- if(c.v==='list'){const same=P.hand.filter(x=>x.p===c.p&&typeof x.v==='number');same.forEach(x=>{P.hand.splice(P.hand.indexOf(x),1);st.pile.push(x)});if(same.length)lg(st,`רשימה משותפת: ${same.length} קלפים של ${st.parties[c.p].n} יורדים יחד.`)}
- if(!P.hand.length){st.winner=pi;lg(st,`${P.name} מרכיב/ה ממשלה! 🏛️`);st.seq++;return true}
+ if(c.v==='list'){const same=P.hand.filter(x=>x.p===c.p&&typeof x.v==='number');same.forEach(x=>{P.hand.splice(P.hand.indexOf(x),1);st.pile.push(x);ev(st,{k:'play',pi,c:x,color:x.p,extra:1})});if(same.length)lg(st,`רשימה משותפת: ${same.length} קלפים של ${st.parties[c.p].n} יורדים יחד.`)}
+ if(!P.hand.length){st.winner=pi;ev(st,{k:'win',pi});lg(st,`${P.name} מרכיב/ה ממשלה! 🏛️`);st.seq++;return true}
  if(c.v==='again'){st.again=true;st.seq++;return true}
  st.turn=nextIdx(st,step);st.seq++;return true}
 /* בוט: מעדיף קלפי פעולה כשליריב מעט קלפים, ובוחר את המפלגה שיש לו הכי הרבה ממנה */
@@ -103,44 +107,92 @@ function botMove(st,pi){const P=st.players[pi];const ok=P.hand.filter(c=>canPlay
  return{type:'play',id:c.id,color:col}}
 
 /* ===== ציור ===== */
-function cardHTML(c,btn,dis){const P=c.p>=0?S.parties[c.p]:null,col=P?P.c:'#fff';
+function cardHTML(c,btn,dis){const P=c.p>=0?V.parties[c.p]:null,col=P?P.c:'#fff';
  const inner=c.p===-1?`<div class="act">מעבר<br>מפלגה</div><div class="mk" style="color:#fff;text-shadow:0 1px 2px #000">בוחרים מפלגה</div><div></div>`
   :typeof c.v==='number'?`<div class="v">${c.v}</div><div class="mk">${esc(c.mk)}</div><div class="pn">${esc(P.n)}</div>`
   :`<div class="act">${ACT[c.v]}</div><div class="mk mute" style="color:#556">${ACTD[c.v]}</div><div class="pn">${esc(P.n)}</div>`;
  const lab=c.p===-1?'מעבר מפלגה':typeof c.v==='number'?`${c.mk}, ${P.n}, ${c.v}`:`${ACT[c.v]}, ${P.n}`;
  return btn?`<button class="card ${c.p===-1?'wild':''}" style="--c:${col}" data-id="${c.id}" ${dis?'disabled':''} aria-label="${esc(lab)}">${inner}</button>`:`<div class="card ${c.p===-1?'wild':''}" style="--c:${col}" aria-label="${esc(lab)}">${inner}</div>`}
+function oppHTML(p,i){return `<div class="opp ${i===V.turn&&V.winner==null?'turn':''}" data-pi="${i}"><div class="n ${i===V.turn&&V.winner==null?'think':''}">${esc(p.name)}</div><div class="small mute cnt">${p.hand.length} קלפים</div><div class="backs">${'<i></i>'.repeat(Math.min(p.hand.length,16))}</div></div>`}
+function pileHTML(t,ci){const col=V.parties[ci];return cardHTML(t)+`<div class="small pcol" style="text-align:center;margin-top:6px">צבע עכשיו: <b style="color:${col.c}">${esc(col.n)}</b></div>`}
 function render(){
- if(!S)return;$('#app').hidden=false;$('#era').textContent=`מפלגות הכנסת ה-${S.k.n} (${S.k.y})`;
- const me=S.players[ME],my=S.turn===ME&&S.winner==null;
- $('#opps').innerHTML=S.players.map((p,i)=>i===ME?'':`<div class="opp ${i===S.turn&&S.winner==null?'turn':''}"><div class="n">${esc(p.name)}</div><div class="small mute">${p.hand.length} קלפים</div><div class="backs">${'<i></i>'.repeat(Math.min(p.hand.length,16))}</div></div>`).join('');
- const t=topC(),col=S.parties[S.color];
- $('#pile').innerHTML=cardHTML(t)+`<div class="small" style="text-align:center;margin-top:6px">צבע עכשיו: <b style="color:${col.c}">${esc(col.n)}</b></div>`;
- $('#dcount').textContent=S.deck.length;
- $('#status').innerHTML=S.winner!=null?`<div class="win">${esc(S.players[S.winner].name)} ${S.winner===ME?'(אתם!)':''} מרכיב/ה ממשלה!</div>`
-  :my?(S.pend>0?`תורכם. הניחו +2 או קחו ${S.pend} קלפים.`:S.again?'הצבעה חוזרת: הניחו עוד קלף או קחו קלף.':'תורכם. הניחו קלף מתאים או קחו קלף מהקופה.')
-  :`התור של ${esc(S.players[S.turn].name)}…`;
- $('#hand').innerHTML=me.hand.slice().sort((a,b)=>(a.p-b.p)||(String(a.v).localeCompare(String(b.v)))).map(c=>cardHTML(c,true,!my||!canPlay(S,c))).join('');
+ if(!V)return;$('#app').hidden=false;$('#era').textContent=`מפלגות הכנסת ה-${V.k.n} (${V.k.y})`;
+ const me=V.players[ME],my=V.turn===ME&&V.winner==null;
+ $('#opps').innerHTML=V.players.map((p,i)=>i===ME?'':oppHTML(p,i)).join('');
+ $('#pile').innerHTML=pileHTML(V.pile[V.pile.length-1],V.color);
+ $('#dcount').textContent=V.deck.length;
+ $('#status').innerHTML=V.winner!=null?`<div class="win">${esc(V.players[V.winner].name)} ${V.winner===ME?'(אתם!)':''} מרכיב/ה ממשלה!</div>`
+  :my?(V.pend>0?`תורכם. הניחו +2 או קחו ${V.pend} קלפים.`:V.again?'הצבעה חוזרת: הניחו עוד קלף או קחו קלף.':'תורכם. הניחו קלף מתאים או קחו קלף מהקופה.')
+  :`<span class="think">${esc(V.players[V.turn].name)} חושב/ת</span>`;
+ $('#status').classList.toggle('mine',my);
+ $('#hand').innerHTML=me.hand.slice().sort((a,b)=>(a.p-b.p)||(String(a.v).localeCompare(String(b.v)))).map(c=>cardHTML(c,true,!my||!canPlay(V,c))).join('');
+ $('#hand').classList.toggle('myturn',my);
  $('#deck').disabled=!my;
- $('#bar').innerHTML=S.winner!=null?`<button class="pri" id="again">משחק נוסף</button><a class="back" href="./memshala.html">לתפריט</a>`:'';
- $('#log').innerHTML=S.log.map(x=>`<div>${esc(x)}</div>`).join('');
- $$('#hand button.card').forEach(b=>b.onclick=()=>{const c=me.hand.find(x=>x.id===+b.dataset.id);if(c.p===-1)pickColor(col=>act({type:'play',id:c.id,color:col}));else act({type:'play',id:c.id})});
- $('#deck').onclick=()=>act({type:'draw'});
- if($('#again'))$('#again').onclick=()=>{if(GUEST){toast('המארח/ת מתחיל/ה משחק חדש');return}S=newGame(S.players.map(p=>({name:p.name,bot:p.bot,seat:p.seat,human:p.human})));broadcast();render();tick()};
+ $('#bar').innerHTML=V.winner!=null?`<button class="pri" id="again">משחק נוסף</button><a class="back" href="./memshala.html">לתפריט</a>`:'';
+ $('#log').innerHTML=V.log.map(x=>`<div>${esc(x)}</div>`).join('');
+ $$('#hand button.card').forEach(b=>b.onclick=()=>{if(show.busy())return;const c=me.hand.find(x=>x.id===+b.dataset.id);if(c.p===-1)pickColor(col=>act({type:'play',id:c.id,color:col}));else act({type:'play',id:c.id})});
+ $('#deck').onclick=()=>{if(!show.busy())act({type:'draw'})};
+ if($('#again'))$('#again').onclick=()=>{if(GUEST){toast('המארח/ת מתחיל/ה משחק חדש');return}S=newGame(S.players.map(p=>({name:p.name,bot:p.bot,seat:p.seat,human:p.human})));V=null;broadcast();show(S);tick()};
 }
-function pickColor(cb){const m=document.createElement('div');m.className='modal';m.innerHTML=`<div><h2>לאיזו מפלגה עוברים?</h2><div class="cols">${S.parties.map((p,i)=>`<button style="--c:${p.c}" data-c="${i}">${esc(p.n)}</button>`).join('')}</div></div>`;document.body.appendChild(m);m.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{m.remove();cb(+b.dataset.c)})}
-function act(a){if(GUEST){NET.send({t:'move',a});return}if(apply(S,ME,a)){broadcast();render();tick()}}
+/* ===== הצגת מהלכים: כל אירוע מוצג באנימציה ובצליל, ורק אז הלוח מתעדכן ===== */
+let V=null,lastE=0;
+const nm=(st,pi)=>pi===ME?'אתם':st.players[pi].name;
+const R=el=>el&&el.getBoundingClientRect();
+const oppEl=pi=>$(`.opp[data-pi="${pi}"]`);
+async function animEv(e,st){
+ if(e.k==='play'){
+  const c=e.c,src=e.pi===ME?$(`#hand [data-id="${c.id}"]`):oppEl(e.pi),dst=$('#pile .card');
+  const what=c.p===-1?`מעבר מפלגה ל<b style="color:${st.parties[e.color].c}">${esc(st.parties[e.color].n)}</b>`:typeof c.v==='number'?`<b style="color:${st.parties[c.p].c}">${esc(c.mk)}</b> (${c.v})`:`<b style="color:${st.parties[c.p].c}">${ACT[c.v]}</b>`;
+  caption(`${esc(nm(st,e.pi))} ${e.pi===ME?'הנחתם':'מניח/ה'} ${what}`);
+  if(e.pi!==ME&&!e.extra){const o=oppEl(e.pi);if(o){o.classList.add('pulse');setTimeout(()=>o.classList.remove('pulse'),600)}await wait(250)}
+  SFX.swish();
+  if(e.pi===ME&&src)src.style.visibility='hidden';
+  if(e.pi!==ME){const o=oppEl(e.pi);if(o){const cn=o.querySelector('.cnt'),n=parseInt(cn.textContent)-1;cn.textContent=n+' קלפים';const b=o.querySelector('.backs i');b&&b.remove()}}
+  const f=await fly(cardHTML(c),R(src),R(dst),e.extra?320:520);
+  SFX.card();$('#pile').innerHTML=pileHTML(c,e.color);f&&f.remove();
+  const pc=$('#pile .card');pc&&pc.classList.add('pulse');
+  const nx=st.players.length;
+  if(c.v==='skip'){banner('⛔ פגרה!','bad');SFX.bad();await wait(700)}
+  else if(c.v==='rev'){banner(nx===2?'🔄 מהפך! עוד תור':'🔄 מהפך!','info');SFX.pop();await wait(700)}
+  else if(c.v==='plus2'){banner('+2 גיוס!','bad');SFX.bad();await wait(700)}
+  else if(c.v==='again'){banner('🔁 הצבעה חוזרת','info');SFX.pop();await wait(600)}
+  else if(c.v==='list'){banner('📋 רשימה משותפת','info');SFX.pop();await wait(600)}
+  else if(c.p===-1){banner('מעבר ל'+st.parties[e.color].n,'info');SFX.pop();await wait(700)}
+  else await wait(e.extra?120:260);
+ }
+ if(e.k==='draw'){
+  caption(`${esc(nm(st,e.pi))} ${e.pi===ME?'לקחתם':'לוקח/ת'} ${e.n>1?e.n+' קלפים':'קלף'} מהקופה`);
+  if(e.pi===ME&&e.n>1){banner(`+${e.n} קלפים`,'bad');SFX.bad()}
+  const dst=e.pi===ME?R($('#hand')):R(oppEl(e.pi)),src=R($('#deck'));
+  const t=dst&&{left:dst.left+dst.width/2-30,top:dst.top+dst.height/2-42,width:60,height:84};
+  for(let k=0;k<Math.min(e.n,6);k++){SFX.draw();fly('<div class="deck"></div>',src,t,420).then(f=>f&&f.remove());await wait(170)}
+  await wait(380);
+ }
+ if(e.k==='win'){caption(`🏛️ ${esc(st.players[e.pi].name)} מרכיב/ה ממשלה!`);SFX.win();confetti();banner(e.pi===ME?'ניצחתם! ממשלה!':'ממשלה!');buzz([60,60,120]);await wait(900)}
+}
+const show=animQueue(async st=>{
+ const snap=JSON.parse(JSON.stringify(st));
+ if(!V||snap.eid<lastE){V=snap;lastE=snap.eid;render();if(V.turn===ME){SFX.turn();banner('תורכם!');buzz(80)}return}
+ const evs=snap.ev.filter(e=>e.id>lastE);
+ for(const e of evs)await animEv(e,snap);
+ lastE=snap.eid;V=snap;render();
+ if(V.winner==null&&V.turn===ME&&evs.length&&evs[evs.length-1].pi!==ME){SFX.turn();banner('תורכם!');buzz(80)}
+});
+function pickColor(cb){const m=document.createElement('div');m.className='modal';m.innerHTML=`<div><h2>לאיזו מפלגה עוברים?</h2><div class="cols">${V.parties.map((p,i)=>`<button style="--c:${p.c}" data-c="${i}">${esc(p.n)}</button>`).join('')}</div></div>`;document.body.appendChild(m);m.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{m.remove();cb(+b.dataset.c)})}
+function act(a){if(GUEST){NET.send({t:'move',a});return}if(apply(S,ME,a)){broadcast();show(S);tick()}}
 function broadcast(){if(NET&&!GUEST)NET.send({t:'state',s:S})}
-let tk=null;function tick(){clearTimeout(tk);if(!S||S.winner!=null)return;const P=S.players[S.turn];if(P.bot)tk=setTimeout(()=>{if(apply(S,S.turn,botMove(S,S.turn))){broadcast();render();tick()}},850)}
+/* הבוט "חושב" רק אחרי שכל האנימציות הסתיימו, כדי שיראו כל מהלך */
+let tk=null;function tick(){clearTimeout(tk);if(!S||S.winner!=null)return;const P=S.players[S.turn];if(!P.bot)return;
+ const go=()=>{if(show.busy()){tk=setTimeout(go,150);return}tk=setTimeout(()=>{if(show.busy())return go();if(apply(S,S.turn,botMove(S,S.turn))){broadcast();show(S);tick()}},700+Math.random()*500)};go()}
 function rules(){const m=document.createElement('div');m.className='modal';m.innerHTML=`<div><h2>החוקים</h2><p>כל אחד מתחיל עם 8 קלפים. בתור שלכם מניחים קלף מאותה מפלגה כמו הקלף העליון, או עם אותו מספר או אותה פעולה. אין קלף מתאים? לוקחים קלף מהקופה.</p><ul>${Object.keys(ACT).map(k=>`<li><b>${ACT[k]}</b>: ${ACTD[k]}</li>`).join('')}</ul><p>מי שנפטר/ת ראשון/ה מכל הקלפים מרכיב/ה ממשלה ומנצח/ת. כל קלף מספר הוא חבר/ת כנסת אמיתי/ת מהמפלגה, מכנסת שנבחרת באקראי.</p><button class="pri" id="rx">סגירה</button></div>`;document.body.appendChild(m);m.querySelector('#rx').onclick=()=>m.remove()}
 $('#rules').onclick=rules;
 
 function start(o){
  if(o.guest){NET=o.net;GUEST=true;S=o.init.s;ME=S.players.findIndex(p=>p.seat===NET.you);
-  NET.onGame=d=>{if(d.t==='state'){S=d.s;render()}};NET.onClose=()=>toast('החיבור לחדר נסגר');render();return}
+  NET.onGame=d=>{if(d.t==='state'){S=d.s;show(S)}};NET.onClose=()=>toast('החיבור לחדר נסגר');show(S);return}
  NET=o.net;ME=0;S=newGame(o.players);
- if(NET){NET.send({t:'start',s:S});NET.onGame=(d,from)=>{};
-  // מהלכים מהאורחים
-  const orig=NET.on.msg;NET.on.msg=(d,from)=>{if(d.t==='move'){const pi=S.players.findIndex(p=>p.seat===from);if(apply(S,pi,d.a)){broadcast();render();tick()}}else orig&&orig(d,from)}}
- render();tick()}
+ if(NET){NET.send({t:'start',s:S});
+  const orig=NET.on.msg;NET.on.msg=(d,from)=>{if(d.t==='move'){const pi=S.players.findIndex(p=>p.seat===from);if(apply(S,pi,d.a)){broadcast();show(S);tick()}}else orig&&orig(d,from)}}
+ show(S);tick()}
 loadData().then(()=>lobby({game:'memshala',title:'ממשלה!',sub:'משחק קלפים עם חברי הכנסת האמיתיים. מי שנפטר/ת ראשון/ה מהקלפים מרכיב/ה ממשלה.',min:2,max:4,start}));
 </script></body></html>

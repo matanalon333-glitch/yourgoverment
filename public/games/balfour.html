@@ -8,7 +8,21 @@
 #app{max-width:860px;margin:0 auto;padding:10px 8px 24px}
 .top{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .top h1{font-size:1.6em;margin:0}
-.board{display:grid;grid-template-columns:repeat(7,1fr);grid-template-rows:repeat(7,1fr);gap:3px;aspect-ratio:1;width:100%;max-width:760px;margin:8px auto}
+.bw{position:relative;max-width:760px;margin:8px auto}
+.board{display:grid;grid-template-columns:repeat(7,1fr);grid-template-rows:repeat(7,1fr);gap:3px;aspect-ratio:1;width:100%}
+#toks{position:absolute;inset:0;pointer-events:none}
+.ptok{position:absolute;width:clamp(13px,3.6vw,24px);height:clamp(13px,3.6vw,24px);border-radius:50%;border:2.5px solid #fff;box-shadow:0 3px 8px #000a;transition:left .17s ease-out,top .17s ease-out,transform .17s;z-index:3}
+.ptok.hop{transform:translateY(-10px) scale(1.25)}
+.ptok.me{outline:2px dashed #fff;outline-offset:2px}
+.ptok.far{transition:left .6s cubic-bezier(.3,1.4,.5,1),top .6s cubic-bezier(.3,1.4,.5,1)}
+.sq.land{box-shadow:0 0 0 3px #fff,0 0 18px 4px var(--acc);z-index:2}
+.dice.roll{animation:dr .12s infinite}
+@keyframes dr{50%{transform:rotate(12deg) scale(1.1)}}
+.newscard{position:fixed;left:50%;top:45%;transform:translate(-50%,-50%) rotateY(90deg);z-index:56;width:min(320px,84vw);background:#fffdf3;color:#14163a;border-radius:14px;padding:16px 18px;box-shadow:0 18px 50px #000b;border-top:10px solid #3aa05a;text-align:center;transition:transform .35s ease}
+.newscard.on{transform:translate(-50%,-50%) rotateY(0)}
+.newscard h3{margin:0 0 8px;font-family:'Secular One';color:#2a7d43}
+.newscard p{margin:0;font-size:1.1em;font-weight:700}
+.pp{transition:box-shadow .3s}
 .sq{background:#f4f6ff;color:#14163a;border-radius:6px;position:relative;overflow:hidden;font-size:clamp(8px,1.9vw,13px);line-height:1.1;text-align:center;padding:12px 2px 2px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;cursor:pointer;border:2px solid transparent}
 .sq .band{position:absolute;top:0;left:0;right:0;height:9px;background:var(--rc)}
 .sq .nm{font-weight:700}.sq .pr{color:#556;font-size:.9em}
@@ -34,7 +48,7 @@
 <div id="lobby" hidden></div>
 <main id="app" hidden>
  <div class="top"><h1>הדרך לבלפור</h1><div class="small mute" id="round"></div><button id="rules">חוקים</button></div>
- <div class="board" id="board"></div>
+ <div class="bw" id="bw"><div class="board" id="board"></div><div id="toks"></div></div>
  <div class="pl" id="pl"></div>
 </main>
 <script src="common.js"></script>
@@ -60,33 +74,34 @@ const CARDS=[
  ['קפיצה ליום הבחירות','tostart'],['זימון דחוף לוועדת חקירה','jail'],['אישור חנינה: יציאה מוועדת חקירה בחינם','free'],['סיור בתל אביב','to23'],
  ['מסע בחירות בפריפריה: לירוחם','to1'],['טור דעה בטלוויזיה','to16'],['תקלה במטה: חוזרים 3 משבצות','back3']];
 let S=null,NET=null,ME=0,GUEST=false;
-function newGame(players){return{players:players.map((p,i)=>({...p,c:PC[i],pos:0,money:1500,jail:0,free:0,out:false})),own:{},br:{},turn:0,phase:'roll',dice:[1,1],dbl:0,round:1,winner:null,log:['הקמפיין יוצא לדרך. 61 מנדטים = הדרך לבלפור.'],seq:0,card:null}}
+function newGame(players){return{players:players.map((p,i)=>({...p,c:PC[i],pos:0,money:1500,jail:0,free:0,out:false})),own:{},br:{},turn:0,phase:'roll',dice:[1,1],dbl:0,round:1,winner:null,log:['הקמפיין יוצא לדרך. 61 מנדטים = הדרך לבלפור.'],seq:0,card:null,ev:[],eid:0}}
 function lg(st,t){st.log.unshift(t);st.log=st.log.slice(0,40)}
+function ev(st,e){e.id=++st.eid;st.ev.push(e);if(st.ev.length>60)st.ev.shift()}
 const owner=(st,i)=>st.own[i];
 function regionFull(st,r,pi){return SQ.every((s,i)=>s.t!=='city'||s.r!==r||st.own[i]===pi)}
 function mandates(st,pi){let m=0;for(const i in st.own)if(st.own[i]===pi)m+=SQ[i].m+(st.br[i]||0);return m}
 function rentOf(st,i,dice){const s=SQ[i],o=st.own[i];
  if(s.t==='media'){const n=Object.keys(st.own).filter(k=>SQ[k].t==='media'&&st.own[k]===o).length;return 40*2**(n-1)}
  const b=st.br[i]||0;if(b)return s.rent*[1,4,8,14][b];return s.rent*(regionFull(st,s.r,o)?2:1)}
-function pay(st,pi,amt,to){const P=st.players[pi];P.money-=amt;if(to!=null)st.players[to].money+=amt;if(P.money<0)raise(st,pi)}
+function pay(st,pi,amt,to){const P=st.players[pi];P.money-=amt;if(to!=null)st.players[to].money+=amt;if(amt)ev(st,{k:'pay',pi,to,amt});if(P.money<0)raise(st,pi)}
 function raise(st,pi){const P=st.players[pi];
  // מוכרים סניפים ואז נכסים בחצי מחיר עד שהקופה חיובית
- for(const i of Object.keys(st.br))while(P.money<0&&st.own[i]===pi&&st.br[i]>0){st.br[i]--;P.money+=Math.round(SQ[i].p/4);lg(st,`${P.name} סוגר/ת סניף ב${SQ[i].n}.`)}
- for(const i of Object.keys(st.own))if(P.money<0&&st.own[i]===pi){delete st.own[i];delete st.br[i];P.money+=Math.round(SQ[i].p/2);lg(st,`${P.name} מוכר/ת את ${SQ[i].n}.`)}
- if(P.money<0){P.out=true;P.money=0;lg(st,`${P.name} פושט/ת רגל ופורש/ת מהמרוץ.`)}}
-function toJail(st,pi){const P=st.players[pi];P.pos=6;P.jail=1;st.dbl=0;lg(st,`${P.name} נשלח/ת לוועדת חקירה.`)}
-function move(st,pi,n){const P=st.players[pi];const np=(P.pos+n+24)%24;if(n>0&&np<P.pos){P.money+=150;lg(st,`${P.name} עובר/ת ביום הבחירות: +150.`)}P.pos=np;land(st,pi)}
+ for(const i of Object.keys(st.br))while(P.money<0&&st.own[i]===pi&&st.br[i]>0){st.br[i]--;ev(st,{k:'sell',pi,i});P.money+=Math.round(SQ[i].p/4);lg(st,`${P.name} סוגר/ת סניף ב${SQ[i].n}.`)}
+ for(const i of Object.keys(st.own))if(P.money<0&&st.own[i]===pi){ev(st,{k:'sell',pi,i});delete st.own[i];delete st.br[i];P.money+=Math.round(SQ[i].p/2);lg(st,`${P.name} מוכר/ת את ${SQ[i].n}.`)}
+ if(P.money<0){P.out=true;P.money=0;ev(st,{k:'out',pi});lg(st,`${P.name} פושט/ת רגל ופורש/ת מהמרוץ.`)}}
+function toJail(st,pi){const P=st.players[pi];ev(st,{k:'jail',pi,from:P.pos});P.pos=6;P.jail=1;st.dbl=0;lg(st,`${P.name} נשלח/ת לוועדת חקירה.`)}
+function move(st,pi,n){const P=st.players[pi];const np=(P.pos+n+24)%24;ev(st,{k:'move',pi,from:P.pos,n});if(n>0&&np<P.pos){P.money+=150;ev(st,{k:'bonus',pi,amt:150});lg(st,`${P.name} עובר/ת ביום הבחירות: +150.`)}P.pos=np;land(st,pi)}
 function land(st,pi){const P=st.players[pi],s=SQ[P.pos];st.card=null;
  if(s.t==='gojail'){toJail(st,pi);st.phase='end';return}
- if(s.t==='card'){const c=CARDS[Math.floor(Math.random()*CARDS.length)];st.card=c[0];lg(st,`${s.n}: ${c[0]}`);const e=c[1];
-  if(typeof e==='number'){if(e>0)P.money+=e;else pay(st,pi,-e)}
+ if(s.t==='card'){const c=CARDS[Math.floor(Math.random()*CARDS.length)];st.card=c[0];ev(st,{k:'card',pi,src:s.n,text:c[0]});lg(st,`${s.n}: ${c[0]}`);const e=c[1];
+  if(typeof e==='number'){if(e>0){P.money+=e;ev(st,{k:'bonus',pi,amt:e})}else pay(st,pi,-e)}
   else if(e==='each+20')st.players.forEach((q,j)=>{if(j!==pi&&!q.out){pay(st,j,20,pi)}});
   else if(e==='each-20')st.players.forEach((q,j)=>{if(j!==pi&&!q.out)pay(st,pi,20,j)});
-  else if(e==='tostart'){P.pos=0;P.money+=200}
+  else if(e==='tostart'){ev(st,{k:'jump',pi,from:P.pos,to:0});P.pos=0;P.money+=200;ev(st,{k:'bonus',pi,amt:200})}
   else if(e==='jail'){toJail(st,pi);st.phase='end';return}
   else if(e==='free')P.free++;
-  else if(e==='back3'){P.pos=(P.pos+21)%24;return land(st,pi)}
-  else if(e.startsWith('to')){const t=+e.slice(2);if(t<P.pos){P.money+=200}P.pos=t;return land(st,pi)}
+  else if(e==='back3'){ev(st,{k:'move',pi,from:P.pos,n:-3});P.pos=(P.pos+21)%24;return land(st,pi)}
+  else if(e.startsWith('to')){const t=+e.slice(2);ev(st,{k:'jump',pi,from:P.pos,to:t});if(t<P.pos){P.money+=200;ev(st,{k:'bonus',pi,amt:200})}P.pos=t;return land(st,pi)}
   st.phase='end';return}
  if(s.p){const o=st.own[P.pos];
   if(o==null){st.phase=P.money>=s.p?'buy':'end';return}
@@ -94,24 +109,24 @@ function land(st,pi){const P=st.players[pi],s=SQ[P.pos];st.card=null;
  st.phase='end'}
 function alive(st){return st.players.map((p,i)=>i).filter(i=>!st.players[i].out)}
 function checkWin(st){const a=alive(st);
- for(const i of a)if(mandates(st,i)>=61){st.winner=i;lg(st,`${st.players[i].name} הגיע/ה ל-61 מנדטים ונכנס/ת לבלפור!`);return true}
- if(a.length===1){st.winner=a[0];lg(st,`${st.players[a[0]].name} נשאר/ה לבד במרוץ ונכנס/ת לבלפור!`);return true}
- if(st.round>20){const b=a.sort((x,y)=>mandates(st,y)-mandates(st,x)||st.players[y].money-st.players[x].money)[0];st.winner=b;lg(st,`נגמרה הקדנציה. הכי הרבה מנדטים: ${st.players[b].name}.`);return true}
+ for(const i of a)if(mandates(st,i)>=61){st.winner=i;ev(st,{k:'win',pi:i});lg(st,`${st.players[i].name} הגיע/ה ל-61 מנדטים ונכנס/ת לבלפור!`);return true}
+ if(a.length===1){st.winner=a[0];ev(st,{k:'win',pi:a[0]});lg(st,`${st.players[a[0]].name} נשאר/ה לבד במרוץ ונכנס/ת לבלפור!`);return true}
+ if(st.round>20){const b=a.sort((x,y)=>mandates(st,y)-mandates(st,x)||st.players[y].money-st.players[x].money)[0];st.winner=b;ev(st,{k:'win',pi:b});lg(st,`נגמרה הקדנציה. הכי הרבה מנדטים: ${st.players[b].name}.`);return true}
  return false}
-function nextTurn(st){const n=st.players.length;let t=st.turn;do{t=(t+1)%n;if(t===0)st.round++}while(st.players[t].out);st.turn=t;st.phase='roll';st.dbl=0;st.card=null}
+function nextTurn(st){const n=st.players.length;let t=st.turn;do{t=(t+1)%n;if(t===0)st.round++}while(st.players[t].out);st.turn=t;st.phase='roll';st.dbl=0;st.card=null;ev(st,{k:'turn',pi:t})}
 function canBuild(st,pi,i){const s=SQ[i];return s.t==='city'&&st.own[i]===pi&&regionFull(st,s.r,pi)&&(st.br[i]||0)<3&&st.players[pi].money>=s.p/2}
 /* מהלכים: roll, buy, skip, build{i}, end, bail */
 function apply(st,pi,a){if(st.winner!=null||pi!==st.turn)return false;const P=st.players[pi];
- if(a.type==='roll'&&st.phase==='roll'){const d=[1+Math.floor(Math.random()*6),1+Math.floor(Math.random()*6)];st.dice=d;const dbl=d[0]===d[1];
-  if(P.jail){if(dbl){P.jail=0;lg(st,`${P.name} מגלגל/ת דאבל ויוצא/ת מהוועדה.`);move(st,pi,d[0]+d[1]);st.dbl=0;if(st.phase==='roll')st.phase='end'}
+ if(a.type==='roll'&&st.phase==='roll'){const d=[1+Math.floor(Math.random()*6),1+Math.floor(Math.random()*6)];st.dice=d;const dbl=d[0]===d[1];ev(st,{k:'roll',pi,d});
+  if(P.jail){if(dbl){P.jail=0;ev(st,{k:'free',pi});lg(st,`${P.name} מגלגל/ת דאבל ויוצא/ת מהוועדה.`);move(st,pi,d[0]+d[1]);st.dbl=0;if(st.phase==='roll')st.phase='end'}
    else{P.jail++;if(P.jail>3){P.jail=0;lg(st,`${P.name} משלם/ת 50 ויוצא/ת אחרי שלושה תורות.`);pay(st,pi,50);move(st,pi,d[0]+d[1])}else{lg(st,`${P.name} עדיין בוועדת חקירה.`);st.phase='end'}}
    st.seq++;checkWin(st);return true}
-  if(dbl){st.dbl++;if(st.dbl>=3){lg(st,`${P.name}: שלושה דאבלים ברצף. חשד להטיה!`);toJail(st,pi);st.phase='end';st.seq++;return true}}else st.dbl=0;
+  if(dbl){st.dbl++;if(st.dbl>=3){ev(st,{k:'triple',pi});lg(st,`${P.name}: שלושה דאבלים ברצף. חשד להטיה!`);toJail(st,pi);st.phase='end';st.seq++;return true}}else st.dbl=0;
   lg(st,`${P.name} מגלגל/ת ${d[0]}+${d[1]}.`);move(st,pi,d[0]+d[1]);st.seq++;checkWin(st);return true}
- if(a.type==='bail'&&st.phase==='roll'&&P.jail){if(P.free){P.free--;lg(st,`${P.name} משתמש/ת באישור חנינה.`)}else{if(P.money<50)return false;pay(st,pi,50);lg(st,`${P.name} משלם/ת ערבות 50.`)}P.jail=0;st.seq++;return true}
- if(a.type==='buy'&&st.phase==='buy'){const s=SQ[P.pos];if(P.money<s.p)return false;P.money-=s.p;st.own[P.pos]=pi;lg(st,`${P.name} קונה את ${s.n} (+${s.m} מנדטים).`);st.phase='end';st.seq++;checkWin(st);return true}
+ if(a.type==='bail'&&st.phase==='roll'&&P.jail){if(P.free){P.free--;lg(st,`${P.name} משתמש/ת באישור חנינה.`)}else{if(P.money<50)return false;pay(st,pi,50);lg(st,`${P.name} משלם/ת ערבות 50.`)}P.jail=0;ev(st,{k:'free',pi});st.seq++;return true}
+ if(a.type==='buy'&&st.phase==='buy'){const s=SQ[P.pos];if(P.money<s.p)return false;P.money-=s.p;st.own[P.pos]=pi;ev(st,{k:'buy',pi,i:P.pos,amt:s.p});lg(st,`${P.name} קונה את ${s.n} (+${s.m} מנדטים).`);st.phase='end';st.seq++;checkWin(st);return true}
  if(a.type==='skip'&&st.phase==='buy'){st.phase='end';st.seq++;return true}
- if(a.type==='build'&&st.phase==='end'&&canBuild(st,pi,a.i)){const s=SQ[a.i];P.money-=s.p/2;st.br[a.i]=(st.br[a.i]||0)+1;lg(st,`${P.name} פותח/ת סניף ב${s.n} (+1 מנדט).`);st.seq++;checkWin(st);return true}
+ if(a.type==='build'&&st.phase==='end'&&canBuild(st,pi,a.i)){const s=SQ[a.i];P.money-=s.p/2;st.br[a.i]=(st.br[a.i]||0)+1;ev(st,{k:'build',pi,i:a.i,amt:s.p/2});lg(st,`${P.name} פותח/ת סניף ב${s.n} (+1 מנדט).`);st.seq++;checkWin(st);return true}
  if(a.type==='end'&&st.phase==='end'){if(P.out){nextTurn(st)}else if(st.dbl>0&&!P.jail){st.phase='roll'}else nextTurn(st);st.seq++;checkWin(st);return true}
  return false}
 function botMove(st,pi){const P=st.players[pi];
@@ -122,35 +137,86 @@ function botMove(st,pi){const P=st.players[pi];
 
 /* ===== ציור ===== */
 const DIE=['','⚀','⚁','⚂','⚃','⚄','⚅'];
-function render(){if(!S)return;$('#app').hidden=false;$('#round').textContent=`סבב ${Math.min(S.round,20)} מתוך 20`;
- const my=S.turn===ME&&S.winner==null,P=S.players[S.turn],me=S.players[ME];
- let h='';SQ.forEach((s,i)=>{const[r,c]=cell(i),o=S.own[i],toks=S.players.filter(p=>!p.out&&p.pos===i).map(p=>`<i style="background:${p.c}" title="${esc(p.name)}"></i>`).join('');
-  const cls=s.t==='city'?'':s.t==='media'?'media':s.t==='card'?'card':'corner';
-  h+=`<div class="sq ${cls} ${o!=null?'own':''}" style="grid-row:${r+1};grid-column:${7-c};${s.t==='city'?`--rc:${RC[s.r]};`:''}${o!=null?`--oc:${S.players[o].c};background:color-mix(in srgb,${S.players[o].c} 28%,#f4f6ff)`:''}" data-i="${i}" title="${esc(s.n)}">${s.t==='city'?'<div class="band"></div>':''}<div class="nm">${esc(s.n)}</div>${s.p?`<div class="pr">${s.p}₪ · ${s.m}מ׳</div>`:''}${S.br[i]?`<div class="br">${'🏢'.repeat(S.br[i])}</div>`:''}<div class="tok">${toks}</div></div>`});
+let V=null,lastE=0;
+const nm=(st,pi)=>pi===ME?'אתם':st.players[pi].name;
+function sqStyle(i){const s=SQ[i],o=V.own[i];return `grid-row:${cell(i)[0]+1};grid-column:${7-cell(i)[1]};${s.t==='city'?`--rc:${RC[s.r]};`:''}${o!=null?`--oc:${V.players[o].c};background:color-mix(in srgb,${V.players[o].c} 30%,#f4f6ff)`:''}`}
+function sqInner(i){const s=SQ[i];return `${s.t==='city'?'<div class="band"></div>':''}<div class="nm">${esc(s.n)}</div>${s.p?`<div class="pr">${s.p}₪ · ${s.m}מ׳</div>`:''}${V.br[i]?`<div class="br">${'🏢'.repeat(V.br[i])}</div>`:''}`}
+function paintSq(i){const el=$(`.sq[data-i="${i}"]`);if(!el)return;el.style.cssText=sqStyle(i);el.classList.toggle('own',V.own[i]!=null);el.innerHTML=sqInner(i)}
+function panels(){$('#pl').innerHTML=V.players.map((p,i)=>`<div class="pp ${i===V.turn&&V.winner==null?'turn':''} ${p.out?'out':''}" data-pi="${i}"><span class="dot" style="background:${p.c}"></span><div><b class="${i===V.turn&&V.winner==null&&i!==ME?'think':''}">${esc(p.name)}${i===ME?' (אתם)':''}</b><small>${p.money}₪ · ${mandates(V,i)} מנדטים${p.jail?' · בוועדה':''}</small></div></div>`).join('')}
+function tokPos(pi,i){const bw=$('#bw').getBoundingClientRect(),r=$(`.sq[data-i="${i}"]`).getBoundingClientRect(),t=Math.min(24,Math.max(13,innerWidth*.036));
+ const k=V.players.filter((p,j)=>!p.out&&j<pi&&p.pos===i).length;return{x:r.left-bw.left+4+(k%2)*(t*.9),y:r.bottom-bw.top-t-4-Math.floor(k/2)*(t*.8)}}
+function placeTok(pi,i,cls){let t=$(`.ptok[data-pi="${pi}"]`);if(!t){t=document.createElement('i');t.className='ptok'+(pi===ME?' me':'');t.dataset.pi=pi;t.style.background=V.players[pi].c;t.title=V.players[pi].name;$('#toks').appendChild(t)}
+ t.hidden=V.players[pi].out;const p=tokPos(pi,i);t.style.left=p.x+'px';t.style.top=p.y+'px';if(cls){t.classList.add(cls);setTimeout(()=>t.classList.remove(cls),cls==='far'?650:170)}return t}
+function render(){if(!V)return;$('#app').hidden=false;$('#round').textContent=`סבב ${Math.min(V.round,20)} מתוך 20`;
+ const my=V.turn===ME&&V.winner==null,P=V.players[V.turn],me=V.players[ME];
+ let h='';SQ.forEach((s,i)=>{const cls=s.t==='city'?'':s.t==='media'?'media':s.t==='card'?'card':'corner';
+  h+=`<div class="sq ${cls} ${V.own[i]!=null?'own':''}" style="${sqStyle(i)}" data-i="${i}" title="${esc(s.n)}">${sqInner(i)}</div>`});
  let acts='';
- if(S.winner!=null)acts=`<button class="pri" id="again">משחק נוסף</button>`;
- else if(my){if(S.phase==='roll'){acts=`<button class="pri" data-a="roll">🎲 לגלגל</button>`;if(me.jail)acts+=`<button data-a="bail">${me.free?'אישור חנינה':'ערבות 50'}</button>`}
-  if(S.phase==='buy'){const s=SQ[me.pos];acts=`<button class="pri" data-a="buy">לקנות את ${esc(s.n)} ב-${s.p}</button><button data-a="skip">לוותר</button>`}
-  if(S.phase==='end'){const bs=Object.keys(S.own).map(Number).filter(i=>canBuild(S,ME,i));acts=bs.map(i=>`<button data-b="${i}">סניף ב${esc(SQ[i].n)} (${SQ[i].p/2})</button>`).join('')+`<button class="pri" data-a="end">${S.dbl>0&&!me.jail?'דאבל! לגלגל שוב':'סיום תור'}</button>`}}
- const msg=S.winner!=null?`<div class="win">${esc(S.players[S.winner].name)} בדרך לבלפור!</div>`:my?'התור שלכם':`התור של ${esc(P.name)}…`;
- h+=`<div class="center"><div class="dice" aria-label="קוביות ${S.dice[0]} ו-${S.dice[1]}">${DIE[S.dice[0]]}${DIE[S.dice[1]]}</div><div class="msg">${msg}</div>${S.card?`<div class="small" style="text-align:center">🗞️ ${esc(S.card)}</div>`:''}<div class="acts">${acts}</div><div class="log">${S.log.map(x=>`<div>${esc(x)}</div>`).join('')}</div></div>`;
- $('#board').innerHTML=h;
- $('#pl').innerHTML=S.players.map((p,i)=>`<div class="pp ${i===S.turn&&S.winner==null?'turn':''} ${p.out?'out':''}"><span class="dot" style="background:${p.c}"></span><div><b>${esc(p.name)}${i===ME?' (אתם)':''}</b><small>${p.money}₪ · ${mandates(S,i)} מנדטים${p.jail?' · בוועדה':''}</small></div></div>`).join('');
- $$('[data-a]').forEach(b=>b.onclick=()=>act({type:b.dataset.a}));
- $$('[data-b]').forEach(b=>b.onclick=()=>act({type:'build',i:+b.dataset.b}));
+ if(V.winner!=null)acts=`<button class="pri" id="again">משחק נוסף</button>`;
+ else if(my){if(V.phase==='roll'){acts=`<button class="pri" data-a="roll">🎲 לגלגל</button>`;if(me.jail)acts+=`<button data-a="bail">${me.free?'אישור חנינה':'ערבות 50'}</button>`}
+  if(V.phase==='buy'){const s=SQ[me.pos];acts=`<button class="pri" data-a="buy">לקנות את ${esc(s.n)} ב-${s.p}</button><button data-a="skip">לוותר</button>`}
+  if(V.phase==='end'){const bs=Object.keys(V.own).map(Number).filter(i=>canBuild(V,ME,i));acts=bs.map(i=>`<button data-b="${i}">סניף ב${esc(SQ[i].n)} (${SQ[i].p/2})</button>`).join('')+`<button class="pri" data-a="end">${V.dbl>0&&!me.jail?'דאבל! לגלגל שוב':'סיום תור'}</button>`}}
+ const msg=V.winner!=null?`<div class="win">${esc(V.players[V.winner].name)} בדרך לבלפור!</div>`:my?'<span style="color:var(--acc)">התור שלכם</span>':`<span class="think">${esc(P.name)} משחק/ת</span>`;
+ h+=`<div class="center"><div class="dice" aria-label="קוביות ${V.dice[0]} ו-${V.dice[1]}">${DIE[V.dice[0]]}${DIE[V.dice[1]]}</div><div class="msg">${msg}</div><div class="acts">${acts}</div><div class="log">${V.log.map(x=>`<div>${esc(x)}</div>`).join('')}</div></div>`;
+ $('#board').innerHTML=h;panels();
+ V.players.forEach((p,i)=>placeTok(i,p.pos));
+ $$('[data-a]').forEach(b=>b.onclick=()=>{if(!show.busy())act({type:b.dataset.a})});
+ $$('[data-b]').forEach(b=>b.onclick=()=>{if(!show.busy())act({type:'build',i:+b.dataset.b})});
  $$('.sq[data-i]').forEach(b=>b.onclick=()=>info(+b.dataset.i));
- if($('#again'))$('#again').onclick=()=>{if(GUEST){toast('המארח/ת מתחיל/ה משחק חדש');return}S=newGame(S.players.map(p=>({name:p.name,bot:p.bot,seat:p.seat,human:p.human})));broadcast();render();tick()}}
-function info(i){const s=SQ[i],o=S.own[i];const m=document.createElement('div');m.className='modal';
- m.innerHTML=`<div><h2>${esc(s.n)}</h2>${s.d?`<p>${esc(s.d)}</p>`:''}${s.p?`<p>מחיר ${s.p} · ${s.m} מנדטים${s.t==='city'?` · אגרת ביקור ${s.rent} (כפול עם כל האזור, ועם סניפים ×4/×8/×14)`:' · אגרה 40/80/160/320 לפי מספר כלי התקשורת'}</p><p>${o!=null?'בבעלות '+esc(S.players[o].name):'עדיין פנוי'}</p>`:''}<button class="pri" id="mx">סגירה</button></div>`;
+ if($('#again'))$('#again').onclick=()=>{if(GUEST){toast('המארח/ת מתחיל/ה משחק חדש');return}S=newGame(S.players.map(p=>({name:p.name,bot:p.bot,seat:p.seat,human:p.human})));V=null;$('#toks').innerHTML='';broadcast();show(S);tick()}}
+addEventListener('resize',()=>{if(V)V.players.forEach((p,i)=>placeTok(i,p.pos))});
+function info(i){const s=SQ[i],o=V.own[i];const m=document.createElement('div');m.className='modal';
+ m.innerHTML=`<div><h2>${esc(s.n)}</h2>${s.d?`<p>${esc(s.d)}</p>`:''}${s.p?`<p>מחיר ${s.p} · ${s.m} מנדטים${s.t==='city'?` · אגרת ביקור ${s.rent} (כפול עם כל האזור, ועם סניפים ×4/×8/×14)`:' · אגרה 40/80/160/320 לפי מספר כלי התקשורת'}</p><p>${o!=null?'בבעלות '+esc(V.players[o].name):'עדיין פנוי'}</p>`:''}<button class="pri" id="mx">סגירה</button></div>`;
  document.body.appendChild(m);m.querySelector('#mx').onclick=()=>m.remove()}
-function act(a){if(GUEST){NET.send({t:'move',a});return}if(apply(S,ME,a)){broadcast();render();tick()}}
+/* ===== הצגת מהלכים: קוביות מתגלגלות, הכלי צועד משבצת אחרי משבצת, כסף עף בין השחקנים ===== */
+const PR=pi=>{const e=$(`.pp[data-pi="${pi}"]`);return e&&e.getBoundingClientRect()};
+function money(pi,d){V.players[pi].money+=d;panels()}
+function landOn(i){$$('.sq.land').forEach(x=>x.classList.remove('land'));const el=$(`.sq[data-i="${i}"]`);el&&el.classList.add('land');setTimeout(()=>el&&el.classList.remove('land'),1400)}
+async function animEv(e,st){const P=V.players[e.pi];
+ switch(e.k){
+ case 'turn':V.turn=e.pi;panels();if(e.pi!==ME)caption(`התור של <b style="color:${P.c}">${esc(P.name)}</b>`);await wait(250);break;
+ case 'roll':{caption(`<b style="color:${P.c}">${esc(nm(st,e.pi))}</b> ${e.pi===ME?'מגלגלים':'מגלגל/ת'} קוביות…`);const d=$('.dice');SFX.dice();d&&d.classList.add('roll');
+  for(let k=0;k<9;k++){if(d)d.textContent=DIE[1+Math.floor(Math.random()*6)]+DIE[1+Math.floor(Math.random()*6)];await wait(REDUCED?10:65)}
+  d&&d.classList.remove('roll');if(d)d.textContent=DIE[e.d[0]]+DIE[e.d[1]];V.dice=e.d;
+  caption(`<b style="color:${P.c}">${esc(nm(st,e.pi))}</b>: ${e.d[0]} + ${e.d[1]} = ${e.d[0]+e.d[1]}`);
+  if(e.d[0]===e.d[1]){banner('דאבל!','info');SFX.pop()}await wait(450);break}
+ case 'move':{const sg=Math.sign(e.n);for(let k=1;k<=Math.abs(e.n);k++){P.pos=(e.from+sg*k+24)%24;placeTok(e.pi,P.pos,'hop');SFX.step();if(P.pos===0&&sg>0)floatText('יום הבחירות!',R0(),'#ffd23f');await wait(REDUCED?20:200)}
+  landOn(P.pos);caption(`<b style="color:${P.c}">${esc(nm(st,e.pi))}</b> ${e.pi===ME?'נוחתים':'נוחת/ת'} ב${esc(SQ[P.pos].n)}`);await wait(350);break}
+ case 'jump':SFX.swish();P.pos=e.to;placeTok(e.pi,e.to,'far');await wait(650);landOn(e.to);break;
+ case 'jail':SFX.siren();banner('🚨 לוועדת חקירה!','bad');caption(`<b style="color:${P.c}">${esc(nm(st,e.pi))}</b> ${e.pi===ME?'נשלחים':'נשלח/ת'} לוועדת חקירה`);P.pos=6;P.jail=1;placeTok(e.pi,6,'far');buzz(200);await wait(1100);panels();break;
+ case 'triple':banner('3 דאבלים ברצף!','bad');SFX.bad();await wait(800);break;
+ case 'free':SFX.pop();P.jail=0;panels();caption(`<b style="color:${P.c}">${esc(nm(st,e.pi))}</b> ${e.pi===ME?'יוצאים':'יוצא/ת'} מוועדת החקירה`);await wait(500);break;
+ case 'bonus':SFX.coin();money(e.pi,e.amt);floatText(`+${e.amt}₪`,PR(e.pi),'#3ee0a1');floatText(`+${e.amt}₪`,$(`.ptok[data-pi="${e.pi}"]`)?.getBoundingClientRect(),'#3ee0a1');await wait(550);break;
+ case 'pay':{SFX.pay();const to=e.to;caption(to!=null?`<b style="color:${P.c}">${esc(nm(st,e.pi))}</b> ${e.pi===ME?'משלמים':'משלם/ת'} ${e.amt}₪ ל<b style="color:${V.players[to].c}">${esc(nm(st,to))}</b>`:`<b style="color:${P.c}">${esc(nm(st,e.pi))}</b> ${e.pi===ME?'משלמים':'משלם/ת'} ${e.amt}₪`);
+  money(e.pi,-e.amt);floatText(`-${e.amt}₪`,PR(e.pi),'#ff5d73');const pr=PR(e.pi);if(pr)$(`.pp[data-pi="${e.pi}"]`).classList.add('shake');
+  if(to!=null){const f=await fly('<div style="font-size:28px;text-align:center">💰</div>',PR(e.pi),{...PR(to),width:34,height:34,left:PR(to).left+PR(to).width/2-17,top:PR(to).top+4},560);f&&f.remove();SFX.coin();money(to,e.amt);floatText(`+${e.amt}₪`,PR(to),'#3ee0a1')}
+  if(e.pi===ME&&e.amt>=100)buzz(120);await wait(500);$(`.pp[data-pi="${e.pi}"]`)?.classList.remove('shake');break}
+ case 'buy':SFX.coin();V.own[e.i]=e.pi;paintSq(e.i);money(e.pi,-e.amt);const el=$(`.sq[data-i="${e.i}"]`);el&&el.classList.add('pulse');
+  caption(`<b style="color:${P.c}">${esc(nm(st,e.pi))}</b> ${e.pi===ME?'קונים':'קונה'} את ${esc(SQ[e.i].n)} (+${SQ[e.i].m} מנדטים)`);floatText(`+${SQ[e.i].m} מנדטים`,el&&el.getBoundingClientRect(),'#ffd23f');await wait(900);break;
+ case 'build':{SFX.build();V.br[e.i]=(V.br[e.i]||0)+1;paintSq(e.i);money(e.pi,-e.amt);const el=$(`.sq[data-i="${e.i}"]`);el&&el.classList.add('pulse');
+  caption(`<b style="color:${P.c}">${esc(nm(st,e.pi))}</b> ${e.pi===ME?'פותחים':'פותח/ת'} סניף ב${esc(SQ[e.i].n)}`);floatText('🏢 +1 מנדט',el&&el.getBoundingClientRect(),'#ffd23f');await wait(750);break}
+ case 'card':{SFX.pop();const c=document.createElement('div');c.className='newscard';c.innerHTML=`<h3>🗞️ ${esc(e.src)}</h3><p>${esc(e.text)}</p><div class="small" style="color:#556;margin-top:6px">${esc(nm(st,e.pi))}</div>`;document.body.appendChild(c);c.getBoundingClientRect();c.classList.add('on');await wait(REDUCED?600:1900);c.classList.remove('on');await wait(350);c.remove();break}
+ case 'sell':SFX.bad();if(V.br[e.i])V.br[e.i]--;else delete V.own[e.i];paintSq(e.i);await wait(400);break;
+ case 'out':P.out=true;banner(`${P.name} פורש/ת`,'bad');SFX.bad();placeTok(e.pi,P.pos);await wait(1000);break;
+ case 'win':caption(`🏛️ <b>${esc(st.players[e.pi].name)}</b> בדרך לבלפור!`);SFX.win();confetti();banner(e.pi===ME?'ניצחתם! לבלפור!':'לבלפור!');buzz([60,60,120]);await wait(1000);break}}
+const R0=()=>$('.sq[data-i="0"]')?.getBoundingClientRect();
+const show=animQueue(async st=>{
+ const snap=JSON.parse(JSON.stringify(st));
+ if(!V||snap.eid<lastE){V=snap;lastE=snap.eid;render();if(V.turn===ME){SFX.turn();banner('תורכם!');buzz(80)}return}
+ const evs=snap.ev.filter(e=>e.id>lastE);
+ for(const e of evs)await animEv(e,snap);
+ lastE=snap.eid;V=snap;render();
+ if(V.winner==null&&evs.some(e=>e.k==='turn'&&e.pi===ME)){SFX.turn();banner('תורכם!');buzz(80)}
+});
+function act(a){if(GUEST){NET.send({t:'move',a});return}if(apply(S,ME,a)){broadcast();show(S);tick()}}
 function broadcast(){if(NET&&!GUEST)NET.send({t:'state',s:S})}
-let tk=null;function tick(){clearTimeout(tk);if(!S||S.winner!=null)return;const P=S.players[S.turn];if(P.bot||P.out)tk=setTimeout(()=>{if(apply(S,S.turn,P.out?{type:'end'}:botMove(S,S.turn))){broadcast();render();tick()}},700)}
+let tk=null;function tick(){clearTimeout(tk);if(!S||S.winner!=null)return;const P=S.players[S.turn];if(!P.bot&&!P.out)return;
+ const go=()=>{if(show.busy()){tk=setTimeout(go,150);return}tk=setTimeout(()=>{if(show.busy())return go();if(apply(S,S.turn,P.out?{type:'end'}:botMove(S,S.turn))){broadcast();show(S);tick()}},P.out?50:550+Math.random()*400)};go()}
 $('#rules').onclick=()=>{const m=document.createElement('div');m.className='modal';m.innerHTML=`<div><h2>החוקים</h2><p>כל אחד מתחיל עם 1500₪. מגלגלים שתי קוביות וזזים. על משבצת פנויה אפשר לקנות את העיר או את כלי התקשורת, וכל אחד שווה מנדטים. מי שנוחת אצל מישהו אחר משלם לו אגרה.</p><p>מי שמחזיק אזור שלם (שתי ערים באותו צבע) גובה אגרה כפולה ויכול לפתוח סניפים: עד 3 בכל עיר, כל סניף מוסיף מנדט ומעלה מאוד את האגרה.</p><p>דאבל = עוד גלגול. שלושה דאבלים ברצף או "נחקרים!" שולחים לוועדת חקירה. יוצאים בדאבל, בערבות של 50 או אחרי שלושה תורות.</p><p><b>ניצחון:</b> 61 מנדטים, או להישאר אחרונים במרוץ, או הכי הרבה מנדטים אחרי 20 סבבים. אין כאן כסף אמיתי: השקלים הם רק חלק מהמשחק.</p><button class="pri" id="rx">סגירה</button></div>`;document.body.appendChild(m);m.querySelector('#rx').onclick=()=>m.remove()};
 function start(o){
- if(o.guest){NET=o.net;GUEST=true;S=o.init.s;ME=S.players.findIndex(p=>p.seat===NET.you);NET.onGame=d=>{if(d.t==='state'){S=d.s;render()}};render();return}
+ if(o.guest){NET=o.net;GUEST=true;S=o.init.s;ME=S.players.findIndex(p=>p.seat===NET.you);NET.onGame=d=>{if(d.t==='state'){S=d.s;show(S)}};NET.onClose=()=>toast('החיבור לחדר נסגר');show(S);return}
  NET=o.net;ME=0;S=newGame(o.players);
- if(NET){NET.send({t:'start',s:S});const orig=NET.on.msg;NET.on.msg=(d,from)=>{if(d.t==='move'){const pi=S.players.findIndex(p=>p.seat===from);if(apply(S,pi,d.a)){broadcast();render();tick()}}else orig&&orig(d,from)}}
- render();tick()}
+ if(NET){NET.send({t:'start',s:S});const orig=NET.on.msg;NET.on.msg=(d,from)=>{if(d.t==='move'){const pi=S.players.findIndex(p=>p.seat===from);if(apply(S,pi,d.a)){broadcast();show(S);tick()}}else orig&&orig(d,from)}}
+ show(S);tick()}
 lobby({game:'balfour',title:'הדרך לבלפור',sub:'משחק לוח של קמפיין: קונים ערים וכלי תקשורת, פותחים סניפים ואוספים 61 מנדטים.',min:2,max:4,start});
 </script></body></html>
