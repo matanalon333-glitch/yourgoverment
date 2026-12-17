@@ -3004,15 +3004,32 @@ function realForm(pid){const m=$('#ownm'),P=parts.filter(p=>!p.own),sel=pid?pByI
  if($('#rb'))$('#rb').onclick=()=>realForm();
  m.querySelectorAll('[data-rp]').forEach(b=>b.onclick=()=>realForm(b.dataset.rp));
  if($('#rq')){$('#rq').oninput=e=>{const q=e.target.value.trim();m.querySelectorAll('[data-rm]').forEach(b=>b.hidden=q&&!b.dataset.rm.includes(q))};$('#rq').focus()}
- m.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{const name=b.dataset.rm,lead=name===sel.l;close();startGame('join',sel);
-  try{const idx=list.indexOf(name),seats=sel.s||1,slot=lead?1:Math.max(2,Math.min(idx+1,seats));
+ /* חבר/ת כנסת שאינו בראש הרשימה: להתמודד בפריימריז או לפרוש ולהקים מפלגה */
+ const go=(name,split,pn,pc)=>{const lead=name===sel.l;close();
+  if(split){OWN={n:pn,c:pc,pos:[...sel.pos],trust:null};ls.set('kn-own2',OWN);startGame('own')}else startGame('join',sel);
+  try{const idx=list.indexOf(name),seats=sel.s||1,slot=lead||split?1:Math.max(2,Math.min(idx+1,seats));
    let terms=0;Object.keys(MKS).forEach(k=>{if(+k<G.n&&Object.values(MKS[k]).some(a=>a.includes(name)))terms++});
-   G.name=name;G.real={name,party:sel.n,lead,slot};if(lead){G.cred=Math.min(.95,G.cred+.12);G.mom=(G.mom||1)+.1}
-   if(G.car){G.car.terms=terms;if(lead){G.car.standing=1;G.car.slot=1}}
+   G.name=name;G.real={name,party:sel.n,lead,slot,split:!!split};if(lead){G.cred=Math.min(.95,G.cred+.12);G.mom=(G.mom||1)+.1}
+   if(split){G.cred=Math.min(.95,G.cred+(terms?.06:.03));G.rec=G.rec.map(r=>r+.02+.01*Math.min(terms,4))}
+   if(G.car){G.car.terms=terms;if(lead||split){G.car.standing=1;G.car.slot=1}}
+   if(split){gLog(`<b>${esc(name)}</b> פורש/ת מ${esc(sel.n)} ומקים/ה את <b>${esc(G.own.n)}</b>${terms?`, אחרי ${terms} קדנציות בכנסת`:''}. המטרה הראשונה: לעבור את אחוז החסימה.`);ls.set('kn-game',G);return gRender()}
    if(lead){G.phase='camp';G.round=1;G.r0=1;G.qs=null;G.ap=apBase();G.qDone=false;G.money+=6e5;
     gLog(`<b>${esc(name)}</b> בראש ${esc(sel.n)}${terms?`, אחרי ${terms} קדנציות בכנסת`:''}. אתם מובילים את המפלגה לבחירות.`)}
    else gLog(`<b>${esc(name)}</b> מתמודד/ת בפריימריז של ${esc(sel.n)}${terms?`, אחרי ${terms} קדנציות בכנסת`:''}.`);
-   gRender()}catch(e){console.error(e)}})}
+   gRender()}catch(e){console.error(e)}};
+ const opt=(id,t,d)=>`<button class="copt" id="${id}" style="white-space:normal"><span style="white-space:normal;min-width:0;flex:1 1 0;max-width:100%"><b>${t}</b><br><span class="small mute">${d}</span></span></button>`,
+  foot=b=>`<div class="row" style="margin-top:14px;justify-content:space-between"><button id="${b}">חזרה</button><button id="rx">ביטול</button></div></div>`;
+ const pick=name=>{m.innerHTML=`<div class="card"><h2>${esc(name)}</h2><p class="mute" style="margin-top:0">${esc(name)} לא בראש ${esc(sel.n)}. איך ממשיכים?</p><div class="opts">`+
+   opt('rpr',`🗳️ להתמודד על מקום ב${esc(sel.n)}`,'פריימריז: מגייסים תמיכה בתוך המפלגה ומנסים להגיע למקום ריאלי ברשימה. מי שמצליח רץ עם מפלגה גדולה ומוכרת.')+
+   opt('rsp','🏗️ להקים מפלגה משלך',`פורשים מ${esc(sel.n)} ורצים לבד, ישר לקמפיין. אתם בראש הרשימה, אבל צריך לעבור את אחוז החסימה.`)+`</div>`+foot('rb');
+  $('#rx').onclick=close;$('#rb').onclick=()=>realForm(sel.id);$('#rpr').onclick=()=>go(name);
+  $('#rsp').onclick=()=>{m.innerHTML=`<div class="card"><h2>המפלגה החדשה של ${esc(name)}</h2><p class="mute" style="margin-top:0">המוכרות שצברתם עוברת איתכם, אבל הבסיס של ${esc(sel.n)} נשאר מאחור. העמדות של המפלגה החדשה מתחילות קרוב לאלה של ${esc(sel.n)}.</p>
+    <label for="rsn" style="display:block;font-weight:700;margin:8px 0 4px">שם המפלגה</label><input id="rsn" class="inp" maxlength="28" value="${esc(('רשימת '+name).slice(0,28))}" style="width:100%">
+    <label for="rsc" style="display:block;font-weight:700;margin:8px 0 4px">צבע</label><input id="rsc" type="color" value="#e5007d" class="inp" style="padding:4px">
+    <div class="row" style="justify-content:flex-end;margin-top:12px"><button class="pri" id="rgo">להקים ולצאת לקמפיין</button></div>`+foot('rb2');
+   $('#rx').onclick=close;$('#rb2').onclick=()=>pick(name);const n=$('#rsn');n.focus();n.select();
+   $('#rgo').onclick=()=>{const v=n.value.trim();if(!v)return n.focus();go(name,1,v,$('#rsc').value)}}};
+ m.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>b.dataset.rm===sel.l?go(b.dataset.rm):pick(b.dataset.rm))}
 
 window.__kn={achList:n=>achList(n),clDlg:(a,i,b,s)=>clDlg(a,i,b,s),voId:t=>voId(t),OPN:()=>OPN,achCnt:n=>achCnt(n),achOpen:()=>achOpen(),goalCheck:()=>goalCheck(),goalMet:()=>goalMet(),goalProg:()=>goalProg(),AQ,aqPool:n=>aqPool(n),achGive:i=>achGive(i),achGot:()=>achGot(),lkOpen:n=>lkOpen(n),dSpec:d=>dSpec(d),rvAns:a=>rvAns(a),crFire:()=>crFire(),crdPut:()=>crdPut(),gTerm:()=>gTerm(),gEnd:()=>gEnd(),gRetire:()=>gRetire(),ageRetire:f=>ageRetire(f),setLang:l=>setLang(l),trivGen:n=>trivGen(n),buildQs:()=>buildQs(),termList:()=>termList(),fuPick:(a,b)=>fuPick(a,b),chRec:(a,b,c)=>chRec(a,b,c),gShares:()=>gShares(),myKey:()=>myKey(),vwSay:j=>vwSay(j),vwSt:()=>vwSt(),gPrim:()=>gPrim(),primDay:()=>primDay(),triviaAsk:()=>triviaAsk(),quizOpen:()=>quizOpen(),TRIV,tourOpen:()=>tourOpen(),gDeadlock:()=>gDeadlock(),gCoalition:()=>gCoalition(),coalTry:e=>coalTry(e),gVictory:f=>gVictory(f),gRoles:()=>gRoles(),gCabinet:()=>gCabinet(),evSplit:l=>evSplit(l),MU,label:()=>label(),get G(){return G},gRender:()=>gRender()};
 }
