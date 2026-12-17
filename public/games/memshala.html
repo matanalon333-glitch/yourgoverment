@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ממשלה! · משחק קלפים של חברי כנסת</title>
+<meta name="description" content="משחק קלפים מהיר עם חברי הכנסת האמיתיים: מי שנפטר/ת ראשון/ה מהקלפים מרכיב/ה ממשלה. נגד המחשב או אונליין עם חברים.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700&family=Secular+One&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="games.css">
+<style>
+#app{max-width:980px;margin:0 auto;padding:12px 12px 24px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.top h1{font-size:1.7em;margin:0}
+.opps{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.opp{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 12px;min-width:120px}
+.opp.turn{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc)}
+.opp .n{font-weight:700}.opp .backs{display:flex;gap:2px;margin-top:4px;flex-wrap:wrap}
+.opp .backs i{width:10px;height:15px;border-radius:2px;background:#5a6fb0;display:block}
+.table{display:flex;gap:18px;align-items:center;justify-content:center;margin:14px 0;flex-wrap:wrap}
+.deck{width:92px;height:132px;border-radius:12px;background:repeating-linear-gradient(45deg,#24398a 0 8px,#1b2d72 8px 16px);border:2px solid #fff3;color:#fff;font-family:'Secular One';display:grid;place-items:center;text-align:center;padding:6px}
+.status{text-align:center;min-height:2.6em}
+.card{width:92px;height:132px;border-radius:12px;background:#fff;color:#14163a;border:4px solid var(--c);position:relative;padding:6px 6px 4px;display:flex;flex-direction:column;justify-content:space-between;text-align:center;box-shadow:0 6px 14px rgba(0,0,0,.35);flex:0 0 auto}
+.card .v{font-family:'Secular One';font-size:30px;line-height:1;color:var(--c)}
+.card .act{font-family:'Secular One';font-size:15px;line-height:1.1;color:var(--c)}
+.card .mk{font-size:11px;line-height:1.15;font-weight:700}
+.card .pn{font-size:10px;color:#fff;background:var(--c);border-radius:6px;padding:1px 3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card.wild{background:conic-gradient(from 0deg,#d6453d,#2554a8,#3aa05a,#f08c00,#d6453d);border-color:#fff}
+.card.wild .act{color:#fff;text-shadow:0 1px 3px #000;font-size:16px}
+.hand{display:flex;gap:6px;flex-wrap:wrap;padding:10px 4px 14px;justify-content:center}
+.hand button.card{cursor:pointer;min-height:auto}
+.hand button.card:disabled{opacity:.45;transform:none}
+.hand button.card:not(:disabled):hover{transform:translateY(-6px)}
+.bar{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.log{font-size:.88em;color:var(--mute);max-height:6.5em;overflow:auto;margin-top:8px;border-top:1px solid var(--line);padding-top:6px}
+.cols{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:10px}
+.cols button{border:3px solid var(--c);font-weight:700}
+.win{font-size:1.6em;color:var(--acc);font-family:'Secular One'}
+</style></head><body>
+<div id="lobby" hidden></div>
+<main id="app" hidden>
+ <div class="top"><h1>ממשלה!</h1><div class="mute small" id="era"></div><button id="rules">חוקים</button></div>
+ <div class="opps" id="opps"></div>
+ <div class="table"><button class="deck" id="deck" aria-label="לקחת קלף מהקופה">קופה<br><span id="dcount"></span></button><div id="pile"></div></div>
+ <div class="status" id="status" aria-live="polite"></div>
+ <div class="hand" id="hand" aria-label="הקלפים שלכם"></div>
+ <div class="bar" id="bar"></div>
+ <div class="log" id="log"></div>
+</main>
+<script src="common.js"></script>
+<script>
+/* ===== ממשלה! — משחק קלפים: מניחים קלף מאותה מפלגה או עם אותו מספר. מי שנפטר/ת ראשון/ה מכל הקלפים מנצח/ת ===== */
+const ACT={skip:'פגרה',rev:'מהפך',plus2:'+2 גיוס',again:'הצבעה חוזרת',list:'רשימה משותפת',switch:'מעבר מפלגה'};
+const ACTD={skip:'השחקן הבא מפסיד תור',rev:'כיוון המשחק מתהפך',plus2:'הבא לוקח 2 קלפים, אלא אם יניח +2 משלו',again:'מניחים עוד קלף מיד',list:'כל הקלפים של אותה מפלגה ביד יורדים יחד',switch:'בוחרים מפלגה חדשה. מתאים לכל קלף'};
+let DATA=null,S=null,NET=null,ME=0,GUEST=false;
+const KS=()=>DATA.knessets;
+async function loadData(){try{DATA=await (await fetch('data.json')).json()}catch(e){DATA={knessets:[{n:0,y:2026,parties:[{n:'כחולים',c:'#2554a8',mks:[]},{n:'אדומים',c:'#d6453d',mks:[]},{n:'ירוקים',c:'#3aa05a',mks:[]},{n:'כתומים',c:'#f08c00',mks:[]}]}]}}}
+function newGame(players){
+ const k=KS()[Math.floor(Math.random()*KS().length)];
+ const ps=k.parties.filter(p=>p.mks.length>=3).sort((a,b)=>b.s-a.s).slice(0,4);
+ while(ps.length<4){const f=k.parties.find(p=>!ps.includes(p));ps.push(f||{n:'עצמאים',c:'#9b6bd6',mks:[]})}
+ // צבעים שונים לכל מפלגה, גם אם במקור דומים
+ const PAL=['#2554a8','#d6453d','#3aa05a','#f08c00','#6a4fc9','#14a3b8'];const used=new Set();
+ const parties=ps.map((p,i)=>{let c=p.c;if(used.has(c)||!c)c=PAL.find(x=>!used.has(x));used.add(c);return{n:p.n,c,l:p.l}});
+ let id=0;const deck=[];
+ ps.forEach((p,pi)=>{const L=p.mks.length?p.mks:[p.l||p.n];
+  for(let r=0;r<2;r++){for(let v=1;v<=9;v++)deck.push({id:id++,p:pi,v,mk:L[(v-1+r*9)%L.length]});
+   ['skip','rev','plus2','again','list'].forEach(a=>deck.push({id:id++,p:pi,v:a}))}});
+ for(let i=0;i<4;i++)deck.push({id:id++,p:-1,v:'switch'});
+ shuffle(deck);
+ const st={k:{n:k.n,y:k.y},parties,players:players.map(p=>({...p,hand:deck.splice(0,8)})),deck,pile:[],color:0,turn:0,dir:1,pend:0,again:false,winner:null,log:[],seq:0};
+ let f=st.deck.findIndex(c=>typeof c.v==='number');const top=st.deck.splice(f,1)[0];st.pile.push(top);st.color=top.p;
+ st.turn=Math.floor(Math.random()*players.length);lg(st,`הכנסת ה-${k.n} (${k.y}). ${st.players[st.turn].name} פותח/ת.`);return st}
+function lg(st,t){st.log.unshift(t);st.log=st.log.slice(0,30)}
+const topC=()=>S.pile[S.pile.length-1];
+function canPlay(st,c){const t=st.pile[st.pile.length-1];
+ if(st.pend>0)return c.v==='plus2';
+ if(c.p===-1)return true;
+ return c.p===st.color||c.v===t.v}
+function nextIdx(st,k=1){const n=st.players.length;return ((st.turn+st.dir*k)%n+n)%n}
+function drawN(st,pi,n){for(let i=0;i<n;i++){if(!st.deck.length){const t=st.pile.pop();st.deck=shuffle(st.pile);st.pile=[t]}if(!st.deck.length)break;st.players[pi].hand.push(st.deck.pop())}}
+/* מהלך: {type:'play',id,color} או {type:'draw'} */
+function apply(st,pi,a){
+ if(st.winner!=null||pi!==st.turn)return false;
+ const P=st.players[pi];
+ if(a.type==='draw'){
+  if(st.pend>0){drawN(st,pi,st.pend);lg(st,`${P.name} לוקח/ת ${st.pend} קלפים.`);st.pend=0}else{drawN(st,pi,1);lg(st,`${P.name} לוקח/ת קלף.`)}
+  st.again=false;st.turn=nextIdx(st);st.seq++;return true}
+ const ix=P.hand.findIndex(c=>c.id===a.id);if(ix<0)return false;const c=P.hand[ix];if(!canPlay(st,c))return false;
+ P.hand.splice(ix,1);st.pile.push(c);st.again=false;
+ let name=typeof c.v==='number'?`${c.mk} (${c.v})`:ACT[c.v];
+ if(c.p===-1){st.color=Math.max(0,Math.min(3,a.color|0));lg(st,`${P.name}: מעבר מפלגה ל${st.parties[st.color].n}.`)}else{st.color=c.p;lg(st,`${P.name} מניח/ה ${name}.`)}
+ let step=1;
+ if(c.v==='skip')step=2;
+ if(c.v==='rev'){st.dir*=-1;if(st.players.length===2)step=2}
+ if(c.v==='plus2')st.pend+=2;
+ if(c.v==='list'){const same=P.hand.filter(x=>x.p===c.p&&typeof x.v==='number');same.forEach(x=>{P.hand.splice(P.hand.indexOf(x),1);st.pile.push(x)});if(same.length)lg(st,`רשימה משותפת: ${same.length} קלפים של ${st.parties[c.p].n} יורדים יחד.`)}
+ if(!P.hand.length){st.winner=pi;lg(st,`${P.name} מרכיב/ה ממשלה! 🏛️`);st.seq++;return true}
+ if(c.v==='again'){st.again=true;st.seq++;return true}
+ st.turn=nextIdx(st,step);st.seq++;return true}
+/* בוט: מעדיף קלפי פעולה כשליריב מעט קלפים, ובוחר את המפלגה שיש לו הכי הרבה ממנה */
+function botMove(st,pi){const P=st.players[pi];const ok=P.hand.filter(c=>canPlay(st,c));if(!ok.length)return{type:'draw'};
+ const minOpp=Math.min(...st.players.filter((_,i)=>i!==pi).map(p=>p.hand.length));
+ const score=c=>(c.p===-1?-5:0)+(typeof c.v!=='number'?(minOpp<=3?6:1):0)+(c.v==='list'?P.hand.filter(x=>x.p===c.p).length*2:0)+(c.p===st.color?1:0);
+ ok.sort((a,b)=>score(b)-score(a));const c=ok[0];
+ const cnt=[0,0,0,0];P.hand.forEach(x=>{if(x.p>=0)cnt[x.p]++});const col=cnt.indexOf(Math.max(...cnt));
+ return{type:'play',id:c.id,color:col}}
+
+/* ===== ציור ===== */
+function cardHTML(c,btn,dis){const P=c.p>=0?S.parties[c.p]:null,col=P?P.c:'#fff';
+ const inner=c.p===-1?`<div class="act">מעבר<br>מפלגה</div><div class="mk" style="color:#fff;text-shadow:0 1px 2px #000">בוחרים מפלגה</div><div></div>`
+  :typeof c.v==='number'?`<div class="v">${c.v}</div><div class="mk">${esc(c.mk)}</div><div class="pn">${esc(P.n)}</div>`
+  :`<div class="act">${ACT[c.v]}</div><div class="mk mute" style="color:#556">${ACTD[c.v]}</div><div class="pn">${esc(P.n)}</div>`;
+ const lab=c.p===-1?'מעבר מפלגה':typeof c.v==='number'?`${c.mk}, ${P.n}, ${c.v}`:`${ACT[c.v]}, ${P.n}`;
+ return btn?`<button class="card ${c.p===-1?'wild':''}" style="--c:${col}" data-id="${c.id}" ${dis?'disabled':''} aria-label="${esc(lab)}">${inner}</button>`:`<div class="card ${c.p===-1?'wild':''}" style="--c:${col}" aria-label="${esc(lab)}">${inner}</div>`}
+function render(){
+ if(!S)return;$('#app').hidden=false;$('#era').textContent=`מפלגות הכנסת ה-${S.k.n} (${S.k.y})`;
+ const me=S.players[ME],my=S.turn===ME&&S.winner==null;
+ $('#opps').innerHTML=S.players.map((p,i)=>i===ME?'':`<div class="opp ${i===S.turn&&S.winner==null?'turn':''}"><div class="n">${esc(p.name)}</div><div class="small mute">${p.hand.length} קלפים</div><div class="backs">${'<i></i>'.repeat(Math.min(p.hand.length,16))}</div></div>`).join('');
+ const t=topC(),col=S.parties[S.color];
+ $('#pile').innerHTML=cardHTML(t)+`<div class="small" style="text-align:center;margin-top:6px">צבע עכשיו: <b style="color:${col.c}">${esc(col.n)}</b></div>`;
+ $('#dcount').textContent=S.deck.length;
+ $('#status').innerHTML=S.winner!=null?`<div class="win">${esc(S.players[S.winner].name)} ${S.winner===ME?'(אתם!)':''} מרכיב/ה ממשלה!</div>`
+  :my?(S.pend>0?`תורכם. הניחו +2 או קחו ${S.pend} קלפים.`:S.again?'הצבעה חוזרת: הניחו עוד קלף או קחו קלף.':'תורכם. הניחו קלף מתאים או קחו קלף מהקופה.')
+  :`התור של ${esc(S.players[S.turn].name)}…`;
+ $('#hand').innerHTML=me.hand.slice().sort((a,b)=>(a.p-b.p)||(String(a.v).localeCompare(String(b.v)))).map(c=>cardHTML(c,true,!my||!canPlay(S,c))).join('');
+ $('#deck').disabled=!my;
+ $('#bar').innerHTML=S.winner!=null?`<button class="pri" id="again">משחק נוסף</button><a class="back" href="./memshala.html">לתפריט</a>`:'';
+ $('#log').innerHTML=S.log.map(x=>`<div>${esc(x)}</div>`).join('');
+ $$('#hand button.card').forEach(b=>b.onclick=()=>{const c=me.hand.find(x=>x.id===+b.dataset.id);if(c.p===-1)pickColor(col=>act({type:'play',id:c.id,color:col}));else act({type:'play',id:c.id})});
+ $('#deck').onclick=()=>act({type:'draw'});
+ if($('#again'))$('#again').onclick=()=>{if(GUEST){toast('המארח/ת מתחיל/ה משחק חדש');return}S=newGame(S.players.map(p=>({name:p.name,bot:p.bot,seat:p.seat,human:p.human})));broadcast();render();tick()};
+}
+function pickColor(cb){const m=document.createElement('div');m.className='modal';m.innerHTML=`<div><h2>לאיזו מפלגה עוברים?</h2><div class="cols">${S.parties.map((p,i)=>`<button style="--c:${p.c}" data-c="${i}">${esc(p.n)}</button>`).join('')}</div></div>`;document.body.appendChild(m);m.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{m.remove();cb(+b.dataset.c)})}
+function act(a){if(GUEST){NET.send({t:'move',a});return}if(apply(S,ME,a)){broadcast();render();tick()}}
+function broadcast(){if(NET&&!GUEST)NET.send({t:'state',s:S})}
+let tk=null;function tick(){clearTimeout(tk);if(!S||S.winner!=null)return;const P=S.players[S.turn];if(P.bot)tk=setTimeout(()=>{if(apply(S,S.turn,botMove(S,S.turn))){broadcast();render();tick()}},850)}
+function rules(){const m=document.createElement('div');m.className='modal';m.innerHTML=`<div><h2>החוקים</h2><p>כל אחד מתחיל עם 8 קלפים. בתור שלכם מניחים קלף מאותה מפלגה כמו הקלף העליון, או עם אותו מספר או אותה פעולה. אין קלף מתאים? לוקחים קלף מהקופה.</p><ul>${Object.keys(ACT).map(k=>`<li><b>${ACT[k]}</b>: ${ACTD[k]}</li>`).join('')}</ul><p>מי שנפטר/ת ראשון/ה מכל הקלפים מרכיב/ה ממשלה ומנצח/ת. כל קלף מספר הוא חבר/ת כנסת אמיתי/ת מהמפלגה, מכנסת שנבחרת באקראי.</p><button class="pri" id="rx">סגירה</button></div>`;document.body.appendChild(m);m.querySelector('#rx').onclick=()=>m.remove()}
+$('#rules').onclick=rules;
+
+function start(o){
+ if(o.guest){NET=o.net;GUEST=true;S=o.init.s;ME=S.players.findIndex(p=>p.seat===NET.you);
+  NET.onGame=d=>{if(d.t==='state'){S=d.s;render()}};NET.onClose=()=>toast('החיבור לחדר נסגר');render();return}
+ NET=o.net;ME=0;S=newGame(o.players);
+ if(NET){NET.send({t:'start',s:S});NET.onGame=(d,from)=>{};
+  // מהלכים מהאורחים
+  const orig=NET.on.msg;NET.on.msg=(d,from)=>{if(d.t==='move'){const pi=S.players.findIndex(p=>p.seat===from);if(apply(S,pi,d.a)){broadcast();render();tick()}}else orig&&orig(d,from)}}
+ render();tick()}
+loadData().then(()=>lobby({game:'memshala',title:'ממשלה!',sub:'משחק קלפים עם חברי הכנסת האמיתיים. מי שנפטר/ת ראשון/ה מהקלפים מרכיב/ה ממשלה.',min:2,max:4,start}));
+</script></body></html>
