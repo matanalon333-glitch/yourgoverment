@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>היומן הפוליטי · מה קרה היום בפוליטיקה הישראלית</title>
+<meta name="description" content="יומן יומי של הפוליטיקה הישראלית: מה קרה בכל יום ולמה זה חשוב. מתעדכן כל יום, והיומן ממשיך לגדול.">
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700&family=Secular+One&family=Frank+Ruhl+Libre:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="games.css">
+<style>
+main{max-width:720px;margin:0 auto;padding:18px 14px 60px}
+header h1{font-family:'Frank Ruhl Libre',serif;font-size:clamp(34px,8vw,52px);margin:0;line-height:1}
+header p{margin:6px 0 0;color:var(--mute)}
+.upd{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:12px 0 4px;font-size:.9em}
+.live{display:inline-flex;align-items:center;gap:6px;color:#3ee0a1;font-weight:700}
+.live i{width:9px;height:9px;border-radius:50%;background:#3ee0a1;box-shadow:0 0 0 0 #3ee0a1;animation:lv 2s infinite}
+@keyframes lv{70%{box-shadow:0 0 0 8px transparent}}
+.newc{background:var(--acc);color:#14163a;border-radius:999px;padding:2px 10px;font-weight:700}
+.tools{position:sticky;top:0;z-index:5;background:linear-gradient(var(--bg) 85%,transparent);padding:10px 0 12px}
+.tools input{width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:inherit;font:inherit}
+.chips{display:flex;gap:6px;flex-wrap:nowrap;overflow-x:auto;margin-top:8px;padding-bottom:4px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chips button{flex:0 0 auto;padding:5px 12px;border-radius:999px;font-size:.88em;background:var(--card);border:1px solid var(--line)}
+.chips button[aria-pressed="true"]{background:var(--acc);color:#14163a;border-color:var(--acc)}
+.day{margin-top:26px}
+.dh{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;border-bottom:2px solid var(--acc);padding-bottom:6px}
+.dh h2{font-family:'Frank Ruhl Libre',serif;margin:0;font-size:1.5em}
+.dh .heb{color:var(--mute);font-size:.9em}
+.dh .cnt{margin-inline-start:auto;color:var(--mute);font-size:.85em}
+.sum{font-size:1.08em;margin:10px 0 4px;line-height:1.5}
+.day.bg .dh{border-color:#7aa7ff}.day.bg .dh h2::before{content:'רקע · ';color:#7aa7ff}
+.it{position:relative;margin:12px 0;padding:12px 14px 10px;background:var(--card);border-radius:12px;border-inline-start:4px solid var(--tc)}
+.it .tg{display:inline-block;font-size:.78em;font-weight:700;color:var(--tc);margin-bottom:2px}
+.it h3{margin:0 0 4px;font-size:1.12em;line-height:1.35}
+.it p{margin:0;line-height:1.6}
+.why{margin-top:8px;padding:8px 10px;background:rgba(255,255,255,.05);border-radius:8px;font-size:.95em;line-height:1.55}
+.why b{color:var(--acc)}
+.src{margin-top:6px;font-size:.8em;color:var(--mute)}
+.src a{color:var(--mute)}
+.it .nw{position:absolute;top:10px;left:12px;background:var(--acc);color:#14163a;font-size:.72em;font-weight:700;border-radius:6px;padding:1px 7px}
+.it.fresh{animation:fr .6s ease both}
+@keyframes fr{from{opacity:0;transform:translateY(10px)}}
+.empty{color:var(--mute);text-align:center;margin:40px 0}
+footer{margin-top:40px;font-size:.85em;color:var(--mute);line-height:1.6;border-top:1px solid var(--line);padding-top:12px}
+mark{background:rgba(255,210,63,.35);color:inherit;border-radius:3px}
+#sndb{display:none}
+@media (prefers-reduced-motion:reduce){.it.fresh,.live i{animation:none}}
+</style></head><body>
+<main>
+<header><h1>היומן הפוליטי</h1><p>מה קרה היום בפוליטיקה הישראלית, ולמה זה חשוב. היומן מתעדכן כל יום וממשיך לגדול.</p></header>
+<div class="upd"><span class="live"><i></i>מתעדכן</span><span id="upd"></span><span id="newc"></span></div>
+<div class="tools">
+ <input id="q" type="search" placeholder="חיפוש: שם, מפלגה או נושא" aria-label="חיפוש ביומן">
+ <div class="chips" id="chips" role="group" aria-label="סינון לפי נושא"></div>
+</div>
+<div id="list" aria-live="polite"></div>
+<footer>הסיכומים נכתבים בעזרת בינה מלאכותית מתוך דיווחים בכלי תקשורת שונים. הם מנסים להציג את עמדות כל הצדדים בלי לנקוט עמדה, ולכל ידיעה מצורפים המקורות. כדאי לבדוק שם את הפרטים.<br><a class="back" href="./">חזרה למשחקים</a> · <a class="back" href="../">למשחק הראשי</a></footer>
+</main>
+<script src="common.js"></script>
+<script>
+const TC={'כנסת':'#7aa7ff','ממשלה':'#ffd23f','אופוזיציה':'#ff5d73','קואליציה':'#c18bff','ועדת חקירה':'#ff9f43','מדיני':'#3ee0a1','ביטחון':'#e06b6b','חברה':'#5fd3e8','התיישבות':'#c9a36b','בחירות':'#9be36b','משפט':'#e8a2ff','כלכלה':'#9fe0c0','מפלגות':'#ff8fb3'};
+let J=null,tag='',q='';
+const key=(d,i)=>d.d+'|'+i.h;
+const seen=new Set(store.get('yo-seen',[]));let firstVisit=!seen.size;
+const fmt=(d,o)=>{try{return new Date(d+'T12:00:00').toLocaleDateString('he-IL',o)}catch(e){return d}};
+function hl(s){s=esc(s);if(!q)return s;const r=q.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');return s.replace(new RegExp(r,'gi'),m=>`<mark>${m}</mark>`)}
+function draw(anim){
+ const tags=[...new Set(J.days.flatMap(d=>d.items.map(i=>i.tag)))];
+ $('#chips').innerHTML=[`<button aria-pressed="${!tag}" data-t="">הכול</button>`,...tags.map(t=>`<button aria-pressed="${tag===t}" data-t="${esc(t)}" style="${tag===t?'':`border-color:${TC[t]||'var(--line)'}`}">${esc(t)}</button>`)].join('');
+ $$('#chips button').forEach(b=>b.onclick=()=>{tag=b.dataset.t;draw()});
+ let n=0,h='';
+ for(const d of J.days){
+  const items=d.items.filter(i=>(!tag||i.tag===tag)&&(!q||[i.h,i.t,i.why,i.tag].join(' ').toLowerCase().includes(q.toLowerCase())));
+  if(!items.length)continue;n+=items.length;
+  h+=`<section class="day ${d.bg?'bg':''}"><div class="dh"><h2>${fmt(d.d,{weekday:'long',day:'numeric',month:'long'})}</h2><span class="heb">${fmt(d.d,{calendar:'hebrew',day:'numeric',month:'long',year:'numeric'})}</span><span class="cnt">${d.items.length} ידיעות</span></div>${!tag&&!q?`<p class="sum">${esc(d.sum)}</p>`:''}`+
+   items.map(i=>{const k=key(d,i),isNew=!firstVisit&&!seen.has(k);return `<article class="it ${anim&&isNew?'fresh':''}" style="--tc:${TC[i.tag]||'#aab'}">${isNew?'<span class="nw">חדש</span>':''}<span class="tg">${esc(i.tag)}</span><h3>${hl(i.h)}</h3><p>${hl(i.t)}</p>${i.why?`<div class="why"><b>למה זה חשוב:</b> ${hl(i.why)}</div>`:''}${i.src&&i.src.length?`<div class="src">מקורות: ${i.src.map(s=>`<a href="${esc(s[1])}" target="_blank" rel="noopener">${esc(s[0])}</a>`).join(' · ')}</div>`:''}</article>`}).join('')+`</section>`}
+ $('#list').innerHTML=h||'<p class="empty">לא נמצאו ידיעות. נסו מילה אחרת או נושא אחר.</p>';
+}
+function stats(){const all=J.days.flatMap(d=>d.items.map(i=>key(d,i)));const nw=firstVisit?0:all.filter(k=>!seen.has(k)).length;
+ const u=new Date(J.updated);$('#upd').textContent=`עודכן ${u.toLocaleString('he-IL',{weekday:'long',hour:'2-digit',minute:'2-digit'})} · ${J.days.filter(d=>!d.bg).length} ימים ביומן`;
+ $('#newc').innerHTML=nw?`<span class="newc">${nw} ידיעות חדשות מאז הביקור הקודם</span>`:'';return all}
+async function load(first){
+ try{const r=await fetch('yoman.json?t='+Date.now(),{cache:'no-store'});const nj=await r.json();
+  const before=J?new Set(J.days.flatMap(d=>d.items.map(i=>key(d,i)))):null;J=nj;
+  const all=stats();draw(true);
+  if(before){const add=all.filter(k=>!before.has(k)).length;if(add){toast(`נוספו ${add} ידיעות חדשות`);SFX.pop()}}
+  // מסמנים כנקרא אחרי כמה שניות, כדי שהתג "חדש" יישאר עד הביקור הבא
+  setTimeout(()=>{all.forEach(k=>seen.add(k));store.set('yo-seen',[...seen].slice(-2000))},4000);
+ }catch(e){if(first)$('#list').innerHTML='<p class="empty">לא הצלחנו לטעון את היומן. נסו לרענן את הדף.</p>'}}
+$('#q').oninput=e=>{q=e.target.value.trim();draw()};
+load(true);setInterval(load,10*60*1000);
+</script></body></html>
