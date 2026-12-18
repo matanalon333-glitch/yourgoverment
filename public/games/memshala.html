@@ -172,8 +172,8 @@ async function animEv(e,st){
   await wait(380);
  }
  if(e.k==='win'){caption(`🏛️ ${esc(st.players[e.pi].name)} מרכיב/ה ממשלה!`);SFX.win();confetti();banner(e.pi===ME?'ניצחתם! ממשלה!':'ממשלה!');buzz([60,60,120]);
-   /* ניצחון ב"ממשלה!": 20 מטבעות, כמו ניצחון בדראפט. בלי תקרה */
-   const gid=st.t0+'|'+st.k.n;if(e.pi===ME&&window.WALLET&&window.__mwPaid!==gid){window.__mwPaid=gid;WALLET.add(20,'ניצחון בממשלה!')}
+   /* מטבעות: נגד המחשב ניצחון 10. אונליין מול אנשים: ניצחון 25, הפסד 5 */
+   const gid=st.t0+'|'+st.k.n,online=!!NET&&st.players.some((p,i)=>i!==ME&&!p.bot);if(window.WALLET&&window.__mwPaid!==gid){window.__mwPaid=gid;if(e.pi===ME){WALLET.add(online?25:10,online?'ניצחון אונליין בממשלה!':'ניצחון בממשלה! נגד המחשב');WALLET.mission('win')}else if(online)WALLET.add(5,'השתתפות בממשלה! אונליין')}
    await wait(900)}
 }
 const show=animQueue(async st=>{

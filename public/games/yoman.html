@@ -40,6 +40,15 @@ header p{margin:6px 0 0;color:var(--mute)}
 .empty{color:var(--mute);text-align:center;margin:40px 0}
 footer{margin-top:40px;font-size:.85em;color:var(--mute);line-height:1.6;border-top:1px solid var(--line);padding-top:12px}
 mark{background:rgba(255,210,63,.35);color:inherit;border-radius:3px}
+#quiz{scroll-margin-top:70px;margin:16px 0 4px;background:linear-gradient(135deg,rgba(255,210,63,.14),rgba(122,167,255,.1));border:1px solid rgba(255,210,63,.45);border-radius:16px;padding:14px 16px}
+#quiz h2{margin:0;font-size:1.15em}#quiz .sub{color:var(--mute);font-size:.9em;margin:2px 0 10px}
+#quiz .qq{font-weight:700;font-size:1.08em;margin:8px 0;line-height:1.45}
+#quiz .opts{display:grid;gap:8px}
+#quiz .opts button{text-align:start;padding:10px 12px;border-radius:10px;background:var(--card);border:1px solid var(--line);color:inherit;font:inherit;min-height:44px}
+#quiz .opts button.ok{background:#1f7a4d;border-color:#3ee0a1}#quiz .opts button.bad{background:#7a1f35;border-color:#ff5d73}
+#quiz .ex{margin-top:8px;font-size:.93em;line-height:1.5}
+#quiz .nx{margin-top:10px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+#quiz .dots{display:flex;gap:5px}#quiz .dots i{width:10px;height:10px;border-radius:50%;background:var(--line)}#quiz .dots i.ok{background:#3ee0a1}#quiz .dots i.bad{background:#ff5d73}#quiz .dots i.cur{outline:2px solid var(--acc)}
 #sndb{display:none}
 @media (prefers-reduced-motion:reduce){.it.fresh,.live i{animation:none}}
 #exitb{position:fixed;top:12px;left:12px;z-index:60;display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:8px 14px;border-radius:999px;background:var(--card);border:1px solid var(--line);color:var(--ink);font-weight:700;text-decoration:none;box-shadow:0 4px 14px rgba(0,0,0,.35)}
@@ -51,6 +60,7 @@ header{padding-inline-end:0;padding-left:110px}@media (max-width:480px){header{p
 <main>
 <header><h1>היומן הפוליטי</h1><p>מה קרה היום בפוליטיקה הישראלית, ולמה זה חשוב. כל יום מופיעות כאן רק הידיעות של אותו יום, ולמחרת הן מתחלפות בחדשות.</p></header>
 <div class="upd"><span class="live"><i></i>מתעדכן</span><span id="upd"></span><span id="newc"></span></div>
+<section id="quiz" hidden aria-live="polite"></section>
 <div class="tools">
  <input id="q" type="search" placeholder="חיפוש: שם, מפלגה או נושא" aria-label="חיפוש ביומן">
  <div class="chips" id="chips" role="group" aria-label="סינון לפי נושא"></div>
@@ -59,6 +69,7 @@ header{padding-inline-end:0;padding-left:110px}@media (max-width:480px){header{p
 <footer>הסיכומים נכתבים בעזרת בינה מלאכותית מתוך דיווחים בכלי תקשורת שונים. הם מנסים להציג את עמדות כל הצדדים בלי לנקוט עמדה, ולכל ידיעה מצורפים המקורות. כדאי לבדוק שם את הפרטים.<br><a class="back" href="./">חזרה למשחקים</a> · <a class="back" href="../">למשחק הראשי</a></footer>
 </main>
 <script src="common.js"></script>
+<script src="wallet.js"></script>
 <script>
 const TC={'כנסת':'#7aa7ff','ממשלה':'#ffd23f','אופוזיציה':'#ff5d73','קואליציה':'#c18bff','ועדת חקירה':'#ff9f43','מדיני':'#3ee0a1','ביטחון':'#e06b6b','חברה':'#5fd3e8','התיישבות':'#c9a36b','בחירות':'#9be36b','משפט':'#e8a2ff','כלכלה':'#9fe0c0','מפלגות':'#ff8fb3'};
 let J=null,tag='',q='';
@@ -84,11 +95,27 @@ function stats(){const all=J.days.flatMap(d=>d.items.map(i=>key(d,i)));const nw=
 async function load(first){
  try{const r=await fetch('yoman.json?t='+Date.now(),{cache:'no-store'});const nj=await r.json();nj.days=(nj.days||[]).slice(0,1); // רק היום האחרון
   const before=J?new Set(J.days.flatMap(d=>d.items.map(i=>key(d,i)))):null;J=nj;
-  const all=stats();draw(true);
+  const all=stats();draw(true);quiz();
   if(before){const add=all.filter(k=>!before.has(k)).length;if(add){toast(`נוספו ${add} ידיעות חדשות`);SFX.pop()}}
   // מסמנים כנקרא אחרי כמה שניות, כדי שהתג "חדש" יישאר עד הביקור הבא
   setTimeout(()=>{all.forEach(k=>seen.add(k));store.set('yo-seen',[...seen].slice(-2000))},4000);
  }catch(e){if(first)$('#list').innerHTML='<p class="empty">לא הצלחנו לטעון את היומן. נסו לרענן את הדף.</p>'}}
+
+/* ===== החידון של היום: 3 שאלות על הידיעות של היום, 10 מטבעות לכל תשובה נכונה, פעם אחת לכל יום ביומן ===== */
+function quiz(){const box=$('#quiz'),d=J&&J.days&&J.days[0];if(!d||!d.quiz||!d.quiz.length){box.hidden=true;return}box.hidden=false;
+ const Q=d.quiz.slice(0,3);let st=store.get('yo-quiz',{});if(st.d!==d.d)st={d:d.d,ans:[]};const save=()=>store.set('yo-quiz',st);
+ const dots=()=>`<div class="dots" aria-hidden="true">${Q.map((q,i)=>`<i class="${st.ans[i]==null?(i===st.ans.length?'cur':''):st.ans[i]===q.a?'ok':'bad'}"></i>`).join('')}</div>`;
+ const head=`<h2>🧠 החידון של היום</h2><div class="sub">3 שאלות על מה שקרה היום · 10 🪙 על כל תשובה נכונה</div>`;
+ const i=st.ans.length;
+ if(i>=Q.length){const ok=Q.filter((q,k)=>st.ans[k]===q.a).length;box.innerHTML=head+`<p class="qq">${ok===Q.length?'מושלם! ':''}ענית נכון על ${ok} מתוך ${Q.length} וקיבלת ${ok*10} 🪙.</p><div class="nx">${dots()}<span class="small mute">חידון חדש יגיע עם הידיעות של מחר.</span></div>`;return}
+ const q=Q[i],ord=q.o.map((t,k)=>k).sort((a,b)=>((a*7+i*3+d.d.length)%5)-((b*7+i*3+d.d.length)%5));
+ box.innerHTML=head+`<div class="qq">${i+1}. ${esc(q.q)}</div><div class="opts">${ord.map(k=>`<button data-k="${k}">${esc(q.o[k])}</button>`).join('')}</div><div class="nx">${dots()}<span></span></div>`;
+ $$('#quiz .opts button').forEach(b=>b.onclick=()=>{if(st.ans.length!==i)return;const k=+b.dataset.k,ok=k===q.a;st.ans.push(k);save();
+  $$('#quiz .opts button').forEach(x=>{x.disabled=true;if(+x.dataset.k===q.a)x.classList.add('ok');else if(x===b)x.classList.add('bad')});
+  if(ok&&window.WALLET)WALLET.add(10,'תשובה נכונה בחידון');try{ok?SFX.coin():SFX.bad()}catch(e){}
+  const last=st.ans.length>=Q.length;if(last&&window.WALLET)WALLET.mission('quiz');
+  $('#quiz .nx').insertAdjacentHTML('beforebegin',`<div class="ex">${ok?'✅ נכון!':'❌ לא בדיוק.'} ${esc(q.x||'')}</div>`);
+  $('#quiz .nx').innerHTML=dots()+`<button class="pri" id="qn">${last?'לסיכום':'לשאלה הבאה'}</button>`;$('#qn').onclick=quiz;$('#qn').focus()})}
 $('#q').oninput=e=>{q=e.target.value.trim();draw()};
 load(true);setInterval(load,10*60*1000);
 </script></body></html>

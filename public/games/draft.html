@@ -204,7 +204,8 @@ function apply(d){S.res[d.i]=d;S.used[0].add(d.p[0]);S.used[1].add(d.p[1]);if(d.
  if(d.w===S.me){SFX.coin();banner('ניצחון במשבר')}else if(d.w===-1)SFX.pop();else SFX.bad();
  if(S.round===d.i)render()}
 function renderEnd(){const my=S.score[S.me],op=S.score[1-S.me];
- if(S.paid==null)S.paid=WALLET.earnDraft(S.left?15:my>op?20:my===op?15:10,my>op?'ניצחון בדראפט':'משחק דראפט');
+ /* מטבעות: נגד המחשב ניצחון 10, תיקו 5. אונליין: ניצחון 25, תיקו 10, הפסד 5, ויריב/ה שעזב/ה: 15 */
+ if(S.paid==null){S.paid=S.bot?(my>op?10:my===op?5:0):(S.left?15:my>op?25:my===op?10:5);if(S.paid)WALLET.add(S.paid,my>op?(S.bot?'ניצחון בדראפט נגד המחשב':'ניצחון אונליין בדראפט'):'משחק דראפט');if(my>op||S.left)WALLET.mission('win')}
  const t=S.left?'היריב/ה עזב/ה את המשחק':my>op?'הממשלה שלכם ניצחה!':my<op?'הממשלה של היריב/ה ניצחה':'תיקו!';
  app.innerHTML=`<div class="top"><h1>דראפט ממשלה</h1></div><div class="card2" style="text-align:center"><h2>${t}</h2><div class="score"><span>${esc(S.names[S.me])}</span><b>${my}</b><span>:</span><b>${op}</b><span>${esc(S.names[1-S.me])}</span></div>
  ${S.teams[S.me]?meters(S.teams[S.me]):''}<p>${S.paid?`קיבלתם <b style="color:var(--acc)">${S.paid} 🪙</b>. `:''}יש לכם ${WALLET.coins} מטבעות. <a href="galgal.html">לגלגל המזל</a></p><div class="row" style="justify-content:center"><button class="pri" id="again">דראפט חדש</button><a class="back" href="./">חזרה למשחקים</a></div></div>`;
