@@ -121,3 +121,10 @@ function confetti() { if (REDUCED) return; const cs = ['#ffd23f', '#ff5d73', '#3
 function buzz(p) { try { navigator.vibrate && navigator.vibrate(p) } catch (e) { } }
 /* תור אנימציות: מצבים חדשים מוצגים לפי הסדר */
 function animQueue(play) { let q = Promise.resolve(), n = 0; const f = (...a) => { n++; q = q.then(() => play(...a)).catch(e => console.error(e)).finally(() => n--); return q }; f.busy = () => n > 0; return f }
+
+/* ===== תמונות של אנשים על הקלפים =====
+   התמונות נטענות מהתיקייה photos/ לפי שם האדם, בלי גרשיים: למשל photos/ישראל כץ.jpg
+   אם אין תמונה, מוצגים ראשי התיבות בצבע המפלגה. */
+const photoFile = n => 'photos/' + encodeURIComponent(String(n).replace(/["'׳״`]/g, '').replace(/\s+/g, ' ').trim()) + '.jpg';
+const initials = n => { const w = String(n).replace(/\(.*?\)/g, '').replace(/["'׳״]/g, '').trim().split(/[\s-]+/).filter(Boolean); return (w[0] ? w[0][0] : '') + (w.length > 1 ? w[w.length - 1][0] : '') };
+function faceHTML(n, col, cls = '') { return `<span class="face ${cls}" style="--fc:${col || '#7a84a8'}" aria-hidden="true"><span class="ini">${esc(initials(n))}</span><img src="${photoFile(n)}" alt="" loading="lazy" onerror="this.remove()"></span>` }

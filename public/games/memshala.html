@@ -20,6 +20,8 @@
 .card .v{font-family:'Secular One';font-size:30px;line-height:1;color:var(--c)}
 .card .act{font-family:'Secular One';font-size:15px;line-height:1.1;color:var(--c)}
 .card .mk{font-size:11px;line-height:1.15;font-weight:700}
+.card .face.cf{width:38px;height:38px;margin:0 auto;border-color:var(--c)}.card .face.cf .ini{font-size:14px}
+.card .v{position:absolute;top:4px;right:7px}.card .mk{margin-top:auto}.card .face.cf{margin-top:22px}
 .card .pn{font-size:10px;color:#fff;background:var(--c);border-radius:6px;padding:1px 3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .card.wild{background:conic-gradient(from 0deg,#d6453d,#2554a8,#3aa05a,#f08c00,#d6453d);border-color:#fff}
 .card.wild .act{color:#fff;text-shadow:0 1px 3px #000;font-size:16px}
@@ -109,7 +111,7 @@ function botMove(st,pi){const P=st.players[pi];const ok=P.hand.filter(c=>canPlay
 /* ===== ציור ===== */
 function cardHTML(c,btn,dis){const P=c.p>=0?V.parties[c.p]:null,col=P?P.c:'#fff';
  const inner=c.p===-1?`<div class="act">מעבר<br>מפלגה</div><div class="mk" style="color:#fff;text-shadow:0 1px 2px #000">בוחרים מפלגה</div><div></div>`
-  :typeof c.v==='number'?`<div class="v">${c.v}</div><div class="mk">${esc(c.mk)}</div><div class="pn">${esc(P.n)}</div>`
+  :typeof c.v==='number'?`<div class="v">${c.v}</div>${faceHTML(c.mk,col,'cf')}<div class="mk">${esc(c.mk)}</div><div class="pn">${esc(P.n)}</div>`
   :`<div class="act">${ACT[c.v]}</div><div class="mk mute" style="color:#556">${ACTD[c.v]}</div><div class="pn">${esc(P.n)}</div>`;
  const lab=c.p===-1?'מעבר מפלגה':typeof c.v==='number'?`${c.mk}, ${P.n}, ${c.v}`:`${ACT[c.v]}, ${P.n}`;
  return btn?`<button class="card ${c.p===-1?'wild':''}" style="--c:${col}" data-id="${c.id}" ${dis?'disabled':''} aria-label="${esc(lab)}">${inner}</button>`:`<div class="card ${c.p===-1?'wild':''}" style="--c:${col}" aria-label="${esc(lab)}">${inner}</div>`}

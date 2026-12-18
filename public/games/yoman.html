@@ -49,7 +49,7 @@ header{padding-inline-end:0;padding-left:110px}@media (max-width:480px){header{p
 </style></head><body>
 <a id="exitb" href="../" aria-label="יציאה מהיומן וחזרה למשחק">✕<span> יציאה</span></a>
 <main>
-<header><h1>היומן הפוליטי</h1><p>מה קרה היום בפוליטיקה הישראלית, ולמה זה חשוב. היומן מתעדכן כל יום וממשיך לגדול.</p></header>
+<header><h1>היומן הפוליטי</h1><p>מה קרה היום בפוליטיקה הישראלית, ולמה זה חשוב. כל יום מופיעות כאן רק הידיעות של אותו יום, ולמחרת הן מתחלפות בחדשות.</p></header>
 <div class="upd"><span class="live"><i></i>מתעדכן</span><span id="upd"></span><span id="newc"></span></div>
 <div class="tools">
  <input id="q" type="search" placeholder="חיפוש: שם, מפלגה או נושא" aria-label="חיפוש ביומן">
@@ -79,10 +79,10 @@ function draw(anim){
  $('#list').innerHTML=h||'<p class="empty">לא נמצאו ידיעות. נסו מילה אחרת או נושא אחר.</p>';
 }
 function stats(){const all=J.days.flatMap(d=>d.items.map(i=>key(d,i)));const nw=firstVisit?0:all.filter(k=>!seen.has(k)).length;
- const u=new Date(J.updated);$('#upd').textContent=`עודכן ${u.toLocaleString('he-IL',{weekday:'long',hour:'2-digit',minute:'2-digit'})} · ${J.days.filter(d=>!d.bg).length} ימים ביומן`;
+ const u=new Date(J.updated);$('#upd').textContent=`עודכן ${u.toLocaleString('he-IL',{weekday:'long',hour:'2-digit',minute:'2-digit'})}`;
  $('#newc').innerHTML=nw?`<span class="newc">${nw} ידיעות חדשות מאז הביקור הקודם</span>`:'';return all}
 async function load(first){
- try{const r=await fetch('yoman.json?t='+Date.now(),{cache:'no-store'});const nj=await r.json();
+ try{const r=await fetch('yoman.json?t='+Date.now(),{cache:'no-store'});const nj=await r.json();nj.days=(nj.days||[]).slice(0,1); // רק היום האחרון
   const before=J?new Set(J.days.flatMap(d=>d.items.map(i=>key(d,i)))):null;J=nj;
   const all=stats();draw(true);
   if(before){const add=all.filter(k=>!before.has(k)).length;if(add){toast(`נוספו ${add} ידיעות חדשות`);SFX.pop()}}
