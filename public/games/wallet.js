@@ -30,13 +30,14 @@
   }
 
   const api = {
-    get coins() { return W.c | 0 },
+    get coins() { return Math.floor(+W.c || 0) },
+    get vip() { return !!W.vip },
     get spins() { return W.spins | 0 },
     get pity() { return W.pity | 0 },
     set pity(v) { W.pity = v; save() },
     key,
-    add(n, why, quiet) { n = Math.round(n); if (!n) return 0; W.c = Math.max(0, (W.c | 0) + n); save(); if (!quiet) toast(n, why); return n },
-    spend(n) { if ((W.c | 0) < n) return false; W.c -= n; W.spins = (W.spins | 0) + 1; save(); return true },
+    add(n, why, quiet) { n = Math.round(n); if (!n) return 0; W.c = Math.max(0, Math.floor(+W.c || 0) + n); save(); if (!quiet) toast(n, why); return n },
+    spend(n) { if (Math.floor(+W.c || 0) < n) return false; W.c -= n; W.spins = (W.spins | 0) + 1; save(); return true },
     has(name) { return !!W.own[key(name)] },
     give(name) { const k = key(name); const isNew = !W.own[k]; W.own[k] = (W.own[k] || 0) + 1; save(); return isNew },
     count() { return Object.keys(W.own).length },
@@ -58,7 +59,7 @@
     /* רקעים: קלאסי ומסך פתיחה חינם, השאר נקנים במטבעות */
     SKINS: { cards: ['מסך פתיחה', 0], classic: ['קלאסי', 0], poster: ['פוסטרים ברחוב', 300], note: ['מחברת', 300], paper: ['עיתון', 400], arcade: ['ארקייד 8-ביט', 600], tv90: ['טלוויזיה 90', 600], term: ['מסוף ירוק', 800] },
     hasSkin(id) { const k = api.SKINS[id]; return !!k && (k[1] === 0 || !!W.skins[id]) },
-    buySkin(id) { const k = api.SKINS[id]; if (!k || api.hasSkin(id) || (W.c | 0) < k[1]) return false; W.c -= k[1]; W.skins[id] = today(); save(); toast(-k[1], 'נפתח הרקע ' + k[0]); return true },
+    buySkin(id) { const k = api.SKINS[id]; if (!k || api.hasSkin(id) || Math.floor(+W.c || 0) < k[1]) return false; W.c -= k[1]; W.skins[id] = today(); save(); toast(-k[1], 'נפתח הרקע ' + k[0]); return true },
     giftSkin(id) { if (api.SKINS[id] && !W.skins[id]) { W.skins[id] = today(); save() } },
     get streak() { return W.streak | 0 },
     on(f) { listeners.push(f) },
@@ -71,8 +72,10 @@
     history.replaceState(null, '', location.pathname + location.search);
     const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(m[1]));
     const h = [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');
-    if (h !== 'b2cd84a5d82a5bbe9ea46a463814f021175d04c2ba49249955aebcfd5b8d5a20' || W.once.gift1) return;
-    W.once.gift1 = today(); save(); api.add(1000000000, 'מתנה מיוחדת');
+    /* שני קישורים פרטיים: כל אחד מהם פותח בדפדפן הזה את "20 קלפים במכה", והמיליארד ניתן פעם אחת בלבד */
+    if (h !== 'b2cd84a5d82a5bbe9ea46a463814f021175d04c2ba49249955aebcfd5b8d5a20' && h !== '89405a0a7f6cea307ce6b808752b9bf1bba926bac53b77c758607af91a6d7f86') return;
+    if (!W.vip) { W.vip = 1; save() }
+    if (!W.once.gift1) { W.once.gift1 = today(); save(); api.add(1000000000, 'מתנה מיוחדת') }
   } catch (e) { } })();
 
   /* סרגל עליון בעמודי המשחקים: מטבעות (רק תצוגה), גלגל המזל, חנות, האלבום שלי */
