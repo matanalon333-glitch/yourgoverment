@@ -12,7 +12,7 @@
   const listeners = [];
   let fresh = false;
   if (!W) { W = { c: WELCOME, own: {}, pity: 0, spins: 0, last: null, streak: 0, day: { d: null, draft: 0 }, once: {} }; fresh = true; try { localStorage.setItem(K, JSON.stringify(W)) } catch (e) { } }
-  W.own = W.own || {}; W.once = W.once || {}; W.day = W.day || { d: null, draft: 0 };
+  W.own = W.own || {}; W.once = W.once || {}; W.skins = W.skins || {}; W.day = W.day || { d: null, draft: 0 };
 
   /* הודעה קטנה למטה: "+30 🪙 בונוס יומי" */
   function css() {
@@ -54,6 +54,11 @@
       if (W.streak % 7 === 0) g += api.add(STREAK7, 'שבוע שלם ברצף!');
       return g;
     },
+    /* רקעים: קלאסי ומסך פתיחה חינם, השאר נקנים במטבעות */
+    SKINS: { cards: ['מסך פתיחה', 0], classic: ['קלאסי', 0], poster: ['פוסטרים ברחוב', 300], note: ['מחברת', 300], paper: ['עיתון', 400], arcade: ['ארקייד 8-ביט', 600], tv90: ['טלוויזיה 90', 600], term: ['מסוף ירוק', 800] },
+    hasSkin(id) { const k = api.SKINS[id]; return !!k && (k[1] === 0 || !!W.skins[id]) },
+    buySkin(id) { const k = api.SKINS[id]; if (!k || api.hasSkin(id) || (W.c | 0) < k[1]) return false; W.c -= k[1]; W.skins[id] = today(); save(); toast(-k[1], 'נפתח הרקע ' + k[0]); return true },
+    giftSkin(id) { if (api.SKINS[id] && !W.skins[id]) { W.skins[id] = today(); save() } },
     get streak() { return W.streak | 0 },
     on(f) { listeners.push(f) },
     fresh
@@ -62,9 +67,9 @@
 
   /* כפתור הגלגל בצד המסך, בכל המשחקים (חוץ מהגלגל עצמו) */
   function side() {
-    if (/galgal\.html/.test(location.pathname) || document.getElementById('wl-dock')) return;
+    if (/(galgal|hanut)\.html/.test(location.pathname) || document.getElementById('wl-dock')) return;
     css();
-    const s = document.createElement('style'); s.textContent = '#wl-dock{position:fixed;left:0;top:50%;transform:translateY(-50%);z-index:35;display:flex;flex-direction:column;align-items:flex-start;gap:8px}#wl-coins{display:flex;flex-direction:column;align-items:center;min-width:56px;padding:6px 4px;border-radius:0 12px 12px 0;background:#14163a;color:#ffd23f;border:2px solid #ffd23f;border-left:0;font:700 12px Heebo,system-ui,sans-serif;line-height:1.15;box-shadow:0 4px 12px rgba(0,0,0,.35);padding-left:max(4px,env(safe-area-inset-left,0px))}#wl-coins span{font-size:18px}#wl-coins b{font-size:13px}#wl-side{display:flex;flex-direction:column;align-items:center;gap:2px;width:56px;padding:10px 4px 8px;border-radius:0 16px 16px 0;background:linear-gradient(180deg,#ffe680,#ffd23f 55%,#e0a800);color:#14163a;border:2px solid #14163a;border-left:0;box-shadow:0 6px 18px rgba(0,0,0,.4);text-decoration:none;font:700 12px Heebo,system-ui,sans-serif;line-height:1.1;text-align:center;padding-left:max(4px,env(safe-area-inset-left,0px))}#wl-side .w{font-size:26px;line-height:1;display:inline-block;transition:transform .6s}#wl-side:hover .w{transform:rotate(180deg)}#wl-side b{font-size:13px}#wl-side:focus-visible{outline:3px solid #fff;outline-offset:2px}@media (max-width:560px){#wl-coins{min-width:46px}#wl-coins b{font-size:11.5px}#wl-side{width:46px;padding:8px 2px 6px;font-size:10.5px}#wl-side .w{font-size:21px}#wl-side b{font-size:11.5px}}@media (prefers-reduced-motion:reduce){#wl-side .w{transition:none}}';
+    const s = document.createElement('style'); s.textContent = '#wl-dock{position:fixed;left:0;top:50%;transform:translateY(-50%);z-index:35;display:flex;flex-direction:column;align-items:flex-start;gap:8px}#wl-coins{display:flex;flex-direction:column;align-items:center;min-width:56px;padding:6px 4px;border-radius:0 12px 12px 0;background:#14163a;color:#ffd23f;border:2px solid #ffd23f;border-left:0;font:700 12px Heebo,system-ui,sans-serif;line-height:1.15;box-shadow:0 4px 12px rgba(0,0,0,.35);padding-left:max(4px,env(safe-area-inset-left,0px))}#wl-coins span{font-size:18px}#wl-coins b{font-size:13px}#wl-side,#wl-shop{display:flex;flex-direction:column;align-items:center;gap:2px;width:56px;padding:10px 4px 8px;border-radius:0 16px 16px 0;background:linear-gradient(180deg,#ffe680,#ffd23f 55%,#e0a800);color:#14163a;border:2px solid #14163a;border-left:0;box-shadow:0 6px 18px rgba(0,0,0,.4);text-decoration:none;font:700 12px Heebo,system-ui,sans-serif;line-height:1.1;text-align:center;padding-left:max(4px,env(safe-area-inset-left,0px))}#wl-shop{background:linear-gradient(180deg,#8fd3ff,#4aa8ff 55%,#2a7fe0)}#wl-side .w,#wl-shop .w{font-size:26px;line-height:1;display:inline-block;transition:transform .6s}#wl-side:hover .w{transform:rotate(180deg)}#wl-side b{font-size:13px}#wl-side:focus-visible,#wl-shop:focus-visible{outline:3px solid #fff;outline-offset:2px}@media (max-width:560px){#wl-dock{gap:6px}#wl-coins{min-width:40px;padding:4px 2px}#wl-coins span{font-size:15px}#wl-coins b{font-size:10.5px}#wl-side,#wl-shop{width:40px;padding:7px 2px}#wl-side>span:not(.w),#wl-shop>span:not(.w){display:none}#wl-side .w,#wl-shop .w{font-size:21px}#wl-side b{font-size:11.5px}}@media (prefers-reduced-motion:reduce){#wl-side .w{transition:none}}';
     document.head.appendChild(s);
     const inGames = /\/games\//.test(location.pathname), onMenu = inGames && /\/games\/(index\.html)?$/.test(location.pathname);
     const a = document.createElement('a'); a.id = 'wl-side'; a.href = (inGames ? '' : 'games/') + 'galgal.html';
@@ -76,7 +81,11 @@
     const c = document.createElement('div'); c.id = 'wl-coins'; c.setAttribute('role', 'status'); c.setAttribute('aria-label', 'מטבעות');
     const upd = () => { c.innerHTML = '<span aria-hidden="true">🪙</span><b></b>'; c.querySelector('b').textContent = api.coins.toLocaleString('he-IL') };
     upd(); listeners.push(upd);
-    const box = document.createElement('div'); box.id = 'wl-dock'; box.append(c, a); document.body.appendChild(box);
+    const h = document.createElement('a'); h.id = 'wl-shop'; h.href = (inGames ? '' : 'games/') + 'hanut.html';
+    if (!onMenu) { h.target = '_blank'; h.rel = 'noopener' }
+    h.setAttribute('aria-label', 'החנות' + (onMenu ? '' : ' (נפתחת בלשונית חדשה)'));
+    h.innerHTML = '<span class="w" aria-hidden="true">🏪</span><span>חנות</span>';
+    const box = document.createElement('div'); box.id = 'wl-dock'; box.append(c, a, h); document.body.appendChild(box);
   }
   document.body ? side() : addEventListener('DOMContentLoaded', side);
   if (fresh) toast(WELCOME, 'מתנת פתיחה: 3 סיבובים בגלגל');

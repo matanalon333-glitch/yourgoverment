@@ -1086,7 +1086,13 @@ const tree=(P,i,j,s)=>{const[x,y]=P(i,j,0);return`<rect x="${x-1.5}" y="${y-s*.5
 
 /* ---------- skins + music ---------- */
 const MU={ctx:null,on:false,timer:null,next:0,step:0,si:0};
-function setSkin(s){if(!['cards','classic','poster','note','paper','arcade','tv90','term'].includes(s))s='classic';document.documentElement.dataset.skin=s;const sel=$('#skinsel');if(sel)sel.value=s;ls.set('kn-skin',s);}
+/* רקעים נעולים: נפתחים במטבעות (games/wallet.js) */
+const skinOK=s=>!window.WALLET||WALLET.hasSkin(s);
+function skinLabels(){const sel=$('#skinsel');if(!sel||!window.WALLET)return;[...sel.options].forEach(o=>{const k=WALLET.SKINS[o.value];if(!k)return;const ok=WALLET.hasSkin(o.value);o.textContent=(ok?'':'🔒 ')+k[0]+(ok?'':' · '+k[1]+' 🪙')})}
+function skinLocked(id){const k=WALLET.SKINS[id];gModal(`<h2 style="margin:0">🔒 ${esc(k[0])}</h2><p>הרקע הזה נפתח ב-${k[1]} מטבעות, והוא נשאר שלכם. יש לכם ${WALLET.coins.toLocaleString('he-IL')} מטבעות.</p>
+ <div class="row" style="justify-content:flex-end;gap:8px;flex-wrap:wrap"><button id="mx">סגירה</button>${WALLET.coins>=k[1]?`<button class="pri" id="skb">לפתוח עכשיו · ${k[1]} 🪙</button>`:`<a href="games/hanut.html" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;padding:10px 16px;border-radius:12px;background:#ffd23f;color:#14163a;font-weight:700;text-decoration:none">לחנות</a>`}</div>`);
+ $('#mx').onclick=gClose;const b=$('#skb');if(b)b.onclick=()=>{if(WALLET.buySkin(id)){gClose();setSkin(id)}}}
+function setSkin(s){if(!['cards','classic','poster','note','paper','arcade','tv90','term'].includes(s))s='classic';if(!skinOK(s)){const want=s;if(document.documentElement.dataset.skin!==s&&window.WALLET&&document.body)setTimeout(()=>skinLocked(want),0);s=skinOK(document.documentElement.dataset.skin)?document.documentElement.dataset.skin:'cards'}document.documentElement.dataset.skin=s;const sel=$('#skinsel');if(sel)sel.value=s;ls.set('kn-skin',s);skinLabels()}
 $('#skinsel').onchange=e=>setSkin(e.target.value);
 const NN={C:0,D:2,E:4,F:5,G:7,A:9,B:11};
 const midi=s=>{const m=/^([A-G])([#b]?)(\d)$/.exec(s);return m?12*(+m[3]+1)+NN[m[1]]+(m[2]==='#'?1:m[2]==='b'?-1:0):null};
@@ -1149,7 +1155,10 @@ const wantMusic=ls.get('knesset-music','1')!=='0';
 document.addEventListener('click',function first(e){document.removeEventListener('click',first,true);if(wantMusic&&!MU.on&&TR.length&&!e.target.closest('#mus,.mpanel'))muSet(true)},true);
 listTracks();
 
-if(!ls.get('kn-skinv3',false)){ls.set('kn-skinv3',true);ls.set('kn-skin','cards')}setSkin(ls.get('kn-skin','cards'));
+if(!ls.get('kn-skinv3',false)){ls.set('kn-skinv3',true);ls.set('kn-skin','cards')}
+/* מי שכבר השתמש ברקע לפני שהרקעים ננעלו, מקבל אותו במתנה */
+try{const s0=ls.get('kn-skin','cards');if(window.WALLET&&!ls.get('yg-skin-gf',false)){ls.set('yg-skin-gf',true);if(!WALLET.hasSkin(s0))WALLET.giftSkin(s0)}}catch(e){}
+setSkin(ls.get('kn-skin','cards'));
 load(fromHash());
 /* ================= מצב קריירה: מתחילים צעירים אחרי הצבא ================= */
 if(!ls.get('kn-mv2',false)){if(ls.get('kn-mode','career')==='classic')ls.set('kn-mode','career');ls.set('kn-mv2',true)}if(ls.get('kn-mode','career')==='online')ls.set('kn-mode','career');

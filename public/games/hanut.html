@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>החנות · הממשלה שלך</title>
+<meta name="description" content="החנות של הממשלה שלך: פותחים רקעים חדשים למשחק במטבעות שמרוויחים במשחק.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700&family=Secular+One&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="games.css">
+<style>
+#app{max-width:1000px;margin:0 auto;padding:12px max(4vw,16px) 40px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.top h1{margin:0;font-size:clamp(1.6em,5vw,2.2em)}
+.coins{display:inline-flex;align-items:center;gap:6px;background:#14163a;border:2px solid var(--acc);border-radius:999px;padding:6px 14px;font-family:'Secular One';font-size:1.25em;color:var(--acc)}
+h2{margin:22px 0 4px}
+.sub{color:var(--mute);margin:0 0 12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px}
+.sk{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
+.sk.cur{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc)}
+.pv{height:130px;background:var(--pbg);position:relative;display:grid;place-items:center;padding:14px}
+.pv .c{width:100%;max-width:170px;background:var(--pc);color:var(--pi);border-radius:var(--pr);padding:10px 12px;box-shadow:var(--ps);font-family:var(--pf);text-align:right}
+.pv .c b{display:block;font-size:17px;line-height:1.1}.pv .c small{display:block;opacity:.8;font-size:11px;margin:3px 0 7px}
+.pv .c i{display:inline-block;font-style:normal;font-size:11px;font-weight:700;background:var(--pa);color:var(--pn);border-radius:999px;padding:2px 9px}
+.pv .lk{position:absolute;top:8px;right:8px;background:#14163aee;color:#fff;border-radius:999px;padding:2px 9px;font-size:12px;font-weight:700}
+.sk .bd{padding:10px 12px 12px;display:flex;flex-direction:column;gap:8px;flex:1}
+.sk .nm{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.sk .nm b{font-size:1.05em}.sk .nm span{color:var(--acc);font-family:'Secular One'}
+.sk button{width:100%;margin-top:auto}
+.soon{background:var(--card);border:1px dashed var(--line);border-radius:16px;padding:16px;color:var(--mute)}
+.links{margin-top:26px}
+</style></head><body>
+<div id="app">
+ <div class="top"><h1>🏪 החנות</h1><span class="coins" aria-live="polite"><span id="coin">0</span> 🪙</span></div>
+ <h2>🎨 רקעים למשחק</h2>
+ <p class="sub">קלאסי ומסך פתיחה פתוחים לכולם. את השאר פותחים במטבעות, והם נשארים שלכם. אחרי שבוחרים, הרקע מופיע במשחק הראשי (בטעינה הבאה שלו).</p>
+ <div class="grid" id="skins"></div>
+ <h2>🚀 שדרוגי קריירה</h2>
+ <div class="soon">בקרוב: שדרוגים שמשפרים את תחילת הקריירה בממשלה.</div>
+ <p class="links"><a class="back" href="../">חזרה למשחק הראשי</a> · <a class="back" href="./">למשחקים</a> · <a class="back" href="galgal.html">לגלגל המזל</a></p>
+</div>
+<script src="common.js"></script>
+<script src="wallet.js"></script>
+<script>
+{
+/* איך כל רקע נראה, בקטן: רקע, כרטיס, טקסט, צבע הדגשה */
+const LOOK={cards:['linear-gradient(180deg,#16306a,#0b1a3a)','#13284d','#eef3ff','#ffc83d','#2a1800','12px','0 4px 10px #0006','Heebo'],
+ classic:['linear-gradient(180deg,#8fc6ff,#e9f4ff)','#fff','#10162b','#0038b8','#fff','12px','0 4px 10px #0003','Heebo'],
+ poster:['#ffe45c','#fbfaf6','#141414','#d7141a','#fff','2px','0 2px 3px #0005',"'Secular One'"],
+ note:['repeating-linear-gradient(180deg,#fdfbf2 0 15px,#a9c4e8 15px 16px)','rgba(255,255,255,.85)','#1f2f5a','#c62828','#fff','14px','none','cursive'],
+ paper:['#f3efe4','#fbf9f3','#111','#111','#fff','0','0 0 0 1px #111','Georgia,serif'],
+ arcade:['linear-gradient(180deg,#0d0221,#26084d 55%,#ff3c8e)','#1b0f3d','#fdf6ff','#00e5ff','#0d0221','0','6px 6px 0 #000','monospace'],
+ tv90:['radial-gradient(ellipse at 50% 40%,#1a2c8f,#060b33 65%,#000)','#0000a8','#ffff00','#55ff55','#000','2px','0 0 0 3px #000','Arial'],
+ term:['#010a03','#031208','#4dff7a','#4dff7a','#000','0','0 0 14px #0f5a2655',"'Courier New',monospace"]};
+const curSkin=()=>{try{return JSON.parse(localStorage.getItem('kn-skin'))||'cards'}catch(e){return 'cards'}};
+const setCur=id=>{try{localStorage.setItem('kn-skin',JSON.stringify(id))}catch(e){}};
+const coinEl=$('#coin');const showCoins=()=>{coinEl.textContent=WALLET.coins.toLocaleString('he-IL')};
+function render(){showCoins();const cur=curSkin();
+ $('#skins').innerHTML=Object.entries(WALLET.SKINS).map(([id,[nm,price]])=>{const L=LOOK[id],own=WALLET.hasSkin(id),miss=price-WALLET.coins;
+  const btn=own?(id===cur?`<button disabled>✓ בשימוש</button>`:`<button class="pri" data-use="${id}">להשתמש ברקע הזה</button>`)
+   :miss>0?`<button disabled>חסרים ${miss.toLocaleString('he-IL')} 🪙</button>`:`<button class="pri" data-buy="${id}">לפתוח · ${price} 🪙</button>`;
+  return `<div class="sk${id===cur?' cur':''}"><div class="pv" style="--pbg:${L[0]};--pc:${L[1]};--pi:${L[2]};--pa:${L[3]};--pn:${L[4]};--pr:${L[5]};--ps:${L[6]};--pf:${L[7]}">${own?'':'<span class="lk">🔒 נעול</span>'}<div class="c"><b>הממשלה שלך</b><small>הכנסת ה-26 · 2026</small><i>להקים מפלגה</i></div></div>
+   <div class="bd"><div class="nm"><b>${esc(nm)}</b><span>${price?(own?'נפתח':price+' 🪙'):'חינם'}</span></div>${btn}</div></div>`}).join('');
+ $$('[data-buy]').forEach(b=>b.onclick=()=>{const id=b.dataset.buy;if(WALLET.buySkin(id)){setCur(id);SFX.win();confetti();render()}});
+ $$('[data-use]').forEach(b=>b.onclick=()=>{setCur(b.dataset.use);SFX.pop();render()})}
+WALLET.on(render);WALLET.daily();render();
+}
+</script></body></html>
