@@ -19,6 +19,18 @@
  background:conic-gradient(from 0deg,var(--seg));transition:transform 4.6s cubic-bezier(.12,.62,.08,1)}
 .disc::after{content:'';position:absolute;inset:0;border-radius:50%;background:repeating-conic-gradient(from 0deg,rgba(255,255,255,.0) 0 8.5deg,rgba(0,0,0,.18) 8.5deg 9deg)}
 .ptr{position:absolute;top:-14px;left:50%;transform:translateX(-50%);width:0;height:0;border-left:20px solid transparent;border-right:20px solid transparent;border-top:38px solid #fff;filter:drop-shadow(0 4px 4px rgba(0,0,0,.5));z-index:3}
+#labs{position:absolute;inset:0;z-index:1;pointer-events:none;overflow:hidden;border-radius:50%}
+html,body{overflow-x:clip}
+.lab{position:absolute;inset:0;display:flex;justify-content:center}
+.lab b{margin-top:7%;font-family:'Secular One';color:#fff;text-shadow:0 2px 4px rgba(0,0,0,.6);line-height:1}
+.lab b.num{font-size:clamp(22px,5.5vw,38px)}.lab b.x{font-size:clamp(11px,2.4vw,16px);opacity:.75;margin-top:4%}
+.stat{text-align:center;min-height:3em;margin-top:12px;font-size:1.05em;line-height:1.5}
+.rrow{display:flex;gap:clamp(8px,2vw,16px);justify-content:center;width:100%;max-width:900px}
+.res .rrow .big{flex:1 1 0;min-width:0;max-width:250px;width:auto;display:flex;flex-direction:column;gap:6px;align-items:stretch}
+.rrow .msg2{text-align:center;min-height:1.4em}
+.cc.lose{background:#262b45;color:#9aa3c4;border:3px dashed #5b6487;justify-content:center;box-shadow:none}.cc.lose .nm{font-size:44px;color:#9aa3c4}.cc.lose .yr{color:#9aa3c4;font-size:14px}
+.rrow.n3 .fr .cc .nm,.rrow.n4 .fr .cc .nm{font-size:clamp(11px,2.6vw,18px)}.rrow.n3 .fr .cc .face .ini,.rrow.n4 .fr .cc .face .ini{font-size:clamp(14px,4vw,30px)}
+@media (max-width:560px){.rrow.n3 .fr .cc,.rrow.n4 .fr .cc{padding:6px 3px;border-width:3px}.rrow.n3 .fr .cc .yr,.rrow.n4 .fr .cc .yr,.rrow.n3 .fr .cc .ro,.rrow.n4 .fr .cc .ro{font-size:9px}.rrow.n3 .fr .cc .fm,.rrow.n4 .fr .cc .fm,.rrow.n3 .fr .cc .rb,.rrow.n4 .fr .cc .rb{font-size:8.5px}.rrow .msg2{font-size:11px}}
 .hub{position:absolute;inset:31%;border-radius:50%;z-index:2;display:grid;place-items:center;text-align:center;background:radial-gradient(circle at 40% 35%,#ffe680,#ffd23f 45%,#c99a00);color:#14163a;border:5px solid #14163a;box-shadow:0 8px 20px rgba(0,0,0,.45);font-family:'Secular One';font-size:clamp(15px,3.6vw,22px);line-height:1.15;padding:0;align-content:center;gap:4px;min-height:0}
 .hub small{display:block;font-family:Heebo;font-weight:700;font-size:.62em}
 .hub:disabled{filter:grayscale(.6);opacity:.85}
@@ -44,7 +56,7 @@
 .res{position:fixed;inset:0;z-index:40;background:radial-gradient(80% 60% at 50% 45%,#2456c8,#081233);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:16px}
 .res h2{margin:0;font-size:clamp(1.5em,6vw,2.4em);text-align:center}
 .res .big{width:min(62vw,250px);perspective:1000px}
-.res .in{position:relative;display:block;aspect-ratio:5/7;transition:transform .8s cubic-bezier(.3,1.3,.5,1);transform-style:preserve-3d}
+.res .in{position:relative;display:block;aspect-ratio:5/7;width:100%;transition:transform .8s cubic-bezier(.3,1.3,.5,1);transform-style:preserve-3d}
 .res .in.open{transform:rotateY(180deg)}
 .res .bk,.res .fr{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:16px}
 .res .bk{background:repeating-linear-gradient(45deg,#24398a 0 10px,#1b2d72 10px 20px);border:4px solid #ffd23f;display:grid;place-items:center;font-family:'Secular One';color:#ffd23f;font-size:24px;text-align:center}
@@ -84,44 +96,66 @@ let D=null,tab='w',fam=null,flt='all',rot=0,busy=false;
 function cardH(c,own,n){const F=D.fams[c.f];const yrs=c.y[0]===c.y[1]?c.y[0]:c.y[0]+'–'+c.y[1];
  return `<div class="cc r${c.r}${own?'':' no'}" style="--fc:${F[1]}"><span class="rb">${RN[c.r]}</span>${n>1?`<span class="cnt">×${n}</span>`:''}${faceHTML(c.n,F[1])}<span class="nm">${esc(c.n)}</span><span class="yr">${yrs} · ${c.k.length?c.k.length+' כנסות':'שר/ה'}</span>${c.m?`<span class="ro">${esc(c.m.join(' · '))}</span>`:''}<span class="fm">${esc(F[0])}</span></div>`}
 
-/* ===== הגלגל: 4 חזרות של [רגיל 15%, נדיר 7%, אפי 2.5%, אגדי 0.5%] = בדיוק הסיכויים האמיתיים ===== */
-const REP=4,SEG=ODDS.map(o=>o/REP);
-function segCSS(){let a=0,s=[];for(let i=0;i<REP;i++)SEG.forEach((p,r)=>{s.push(`${RHEX[r]} ${a}% ${a+p}%`);a+=p});return s.join(',')}
-function angleFor(r){const i=Math.floor(Math.random()*REP);let st=i*25;for(let k=0;k<r;k++)st+=SEG[k];const w=SEG[r],m=w*.2;return (st+m+Math.random()*(w-2*m))*3.6}
-function roll(){const x=Math.random()*100;return x<60?0:x<88?1:x<98?2:3}
+/* ===== שני גלגלים: קודם גלגל הכמות (0 עד 4 סיבובים), ואז גלגל הקלפים, שיש בו גם "אין קלף" ===== */
+const NODDS=[15,35,28,15,7],NCOL=['#4a5275','#2f9b55','#1f9cc0','#7a4fd0','#d6453d'];
+const LOSE=25,CO=[LOSE,...ODDS.map(o=>o*(100-LOSE)/100)],CCOL=['#262b45',...RHEX],REP=4;
+const CNAME=['אין קלף',...RN];
+let mode='c';
+function cardSegs(){const out=[];let a=0;for(let i=0;i<REP;i++)CO.forEach((p,k)=>{out.push([k,a,a+p/REP]);a+=p/REP});return out}
+function numSegs(){let a=0;return [1,0,2,3,4,1,0,2,3,4].map(n=>{const w=NODDS[n]/2,sg=[n,a,a+w];a+=w;return sg})}
+const segs=()=>mode==='n'?numSegs():cardSegs();
+const segCSS=()=>segs().map(([k,a,b])=>`${(mode==='n'?NCOL:CCOL)[k]} ${a}% ${b}%`).join(',');
+function labelsHTML(){return segs().filter(([k,a,b])=>mode==='n'||k===0).map(([k,a,b])=>`<span class="lab" style="transform:rotate(${(a+b)/2*3.6}deg)"><b class="${mode==='n'?'num':'x'}">${mode==='n'?k:'✕'}</b></span>`).join('')}
+const draw=arr=>{let x=Math.random()*arr.reduce((p,q)=>p+q,0);for(let k=0;k<arr.length;k++){if(x<arr[k])return k;x-=arr[k]}return arr.length-1};
+function setMode(m){mode=m;const d=$('#disc');if(!d)return;d.style.transition='none';rot=rot%360;d.style.transform=`rotate(${rot}deg)`;d.style.setProperty('--seg',segCSS());$('#labs').innerHTML=labelsHTML();d.getBoundingClientRect()}
+async function spinTo(kind,T){const d=$('#disc');T=REDUCED?300:T;
+ const S=segs().filter(sg=>sg[0]===kind),sg=S[Math.floor(Math.random()*S.length)],w=sg[2]-sg[1],m=w*.2,a=(sg[1]+m+Math.random()*(w-2*m))*3.6;
+ const base=rot-(rot%360);rot=base+360*(T>3000?6:4)+(360-a);
+ d.getBoundingClientRect(); /* כדי שהדפדפן יציג את נקודת ההתחלה, והגלגל באמת יסתובב */
+ d.style.transition=`transform ${T}ms cubic-bezier(.12,.62,.08,1)`;d.style.transform=`rotate(${rot}deg)`;
+ if(!REDUCED){let t=0,g=45;while(t<T-500){setTimeout(()=>SFX.step(),t);t+=g;g*=1.09}}
+ await wait(T+150)}
+const status=h=>{const e=$('#stat');if(e)e.innerHTML=h};
 
 function renderWheel(){
- $('#vw').innerHTML=`<div class="wwrap"><div class="wheel"><span class="ptr" aria-hidden="true"></span><div class="disc" id="disc" style="--seg:${segCSS()};transform:rotate(${rot}deg)"></div>
-  <button class="hub" id="spin" ${WALLET.coins<PRICE?'disabled':''}>לסובב<small>${PRICE} 🪙</small></button></div>
-  <div class="side"><h2>מה יוצא בגלגל?</h2><div class="mute small">כל סיבוב נותן חבר/ת כנסת אחד/ת מכל הזמנים. הנדירות נקבעת לפי עובדות: כמה כנסות כיהנו, ומי היו שרים, ראשי מפלגות, ראשי ממשלה, נשיאים או יושבי ראש הכנסת.</div>
-  <div class="odds">${RN.map((n,r)=>`<div><i style="background:${RC[r]}"></i>${n}<span class="small mute">${['כנסת אחת או שתיים','3 כנסות ומעלה','שר/ה או ראש/ת מפלגה','ראש/ת ממשלה, נשיא/ה או יו"ר הכנסת'][r]}</span><b>${ODDS[r]}%</b></div>`).join('')}</div>
+ $('#vw').innerHTML=`<div class="wwrap"><div><div class="wheel"><span class="ptr" aria-hidden="true"></span><div class="disc" id="disc" style="--seg:${segCSS()};transform:rotate(${rot}deg)"><div id="labs">${labelsHTML()}</div></div>
+  <button class="hub" id="spin" ${WALLET.coins<PRICE?'disabled':''}>לסובב<small>${PRICE} 🪙</small></button></div><div class="stat" id="stat" aria-live="polite"></div></div>
+  <div class="side"><h2>איך זה עובד?</h2><div class="mute small">כל סיבוב עולה ${PRICE} מטבעות. קודם <b>גלגל הכמות</b> קובע כמה סיבובים תקבלו, מ-0 עד 4. אחר כך <b>גלגל הקלפים</b> מסתובב פעם אחת על כל סיבוב, ובכל פעם יוצא חבר/ת כנסת או "אין קלף". הנדירות נקבעת לפי עובדות: כמה כנסות כיהנו, ומי היו שרים, ראשי מפלגות, ראשי ממשלה, נשיאים או יושבי ראש הכנסת.</div>
+  <h3 style="margin:12px 0 4px">גלגל הכמות</h3><div class="odds n">${NODDS.map((o,k)=>`<div><i style="background:${NCOL[k]}"></i>${k} ${k===1?'סיבוב':'סיבובים'}<b>${o}%</b></div>`).join('')}</div>
+  <h3 style="margin:12px 0 4px">גלגל הקלפים</h3><div class="odds">${CO.map((o,k)=>`<div><i style="background:${CCOL[k]};${k?'':'outline:1px solid #888'}"></i>${CNAME[k]}<span class="small mute">${['הסיבוב הזה הולך לאיבוד','כנסת אחת או שתיים','3 כנסות ומעלה','שר/ה או ראש/ת מפלגה','ראש/ת ממשלה, נשיא/ה או יו"ר הכנסת'][k]}</span><b>${o}%</b></div>`).join('')}</div>
   ${WALLET.coins<PRICE?`<p class="warn">חסרים לכם ${PRICE-WALLET.coins} מטבעות לסיבוב.</p>`:''}
   <div class="earn"><b>איך מרוויחים מטבעות:</b><br>רגע חשוב במשחק הראשי בפעם הראשונה (למשל לעבור את אחוז החסימה או לקבל תיק): 30 · ניצחון בדראפט: 30, תיקו 15, הפסד 10 (עד 150 ביום) · בונוס יומי: 30, ועוד 50 בכל שבוע ברצף · קלף כפול בגלגל: 25.<br><span class="small">המטבעות והאלבום נשמרים בדפדפן הזה.</span></div></div></div>`;
  $('#spin').onclick=spin}
 
 async function spin(){if(busy||!WALLET.spend(PRICE))return;busy=true;$('#spin').disabled=true;SFX.coin();
- const r=roll();
- const pool=D.cards.filter(c=>c.r===r),c=pool[Math.floor(Math.random()*pool.length)];
- const a=angleFor(r),base=rot-(rot%360);rot=base+360*6+(360-a);
- const disc=$('#disc');if(REDUCED)disc.style.transition='transform .3s';disc.style.transform=`rotate(${rot}deg)`;
- const T=REDUCED?300:4600;if(!REDUCED){let t=0,g=45;while(t<T-500){setTimeout(()=>SFX.step(),t);t+=g;g*=1.09}}
- await wait(T+150);const isNew=WALLET.give(c.n);if(!isNew)WALLET.add(DUP,'קלף כפול',true);reveal(c,isNew);busy=false}
+ setMode('n');status('<b>גלגל הכמות:</b> כמה סיבובים תקבלו?');
+ const n=draw(NODDS);await spinTo(n,3800);
+ banner(n?`${n} ${n===1?'סיבוב':'סיבובים'}!`:'0 סיבובים');n?SFX.coin():SFX.bad();
+ status(n?`יצא <b>${n}</b>! עכשיו גלגל הקלפים.`:'יצא 0. הפעם אין סיבובים.');await wait(REDUCED?200:1300);
+ const got=[];
+ if(n){setMode('c');await wait(REDUCED?0:250);
+  for(let i=0;i<n;i++){status(`<b>סיבוב ${i+1} מתוך ${n}</b>${got.length?' · '+got.map(g=>g?esc(g.c.n):'אין קלף').join(' · '):''}`);
+   const k=draw(CO);await spinTo(k,i===0?3800:2800);
+   if(!k){got.push(null);SFX.bad()}
+   else{const r=k-1,pool=D.cards.filter(c=>c.r===r),c=pool[Math.floor(Math.random()*pool.length)],isNew=WALLET.give(c.n);if(!isNew)WALLET.add(DUP,'קלף כפול',true);got.push({c,isNew});r>=2?SFX.win():SFX.pop()}
+   status(`<b>סיבוב ${i+1} מתוך ${n}</b> · ${got.map(g=>g?esc(g.c.n):'אין קלף').join(' · ')}`);await wait(REDUCED?100:700)}}
+ busy=false;results(n,got)}
 
-async function reveal(c,isNew){const d=document.createElement('div');d.className='res'+(c.r>=2?' glow'+c.r:'');d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');
- d.innerHTML=`<h2>${['קלף רגיל','קלף נדיר!','קלף אפי!','קלף אגדי!!'][c.r]}</h2><div class="big"><span class="in" id="rin"><span class="bk">הממשלה<br>שלך</span><span class="fr">${cardH(c,true)}</span></span></div>
-  <div class="msg" id="rmsg"></div><div class="row"><button class="pri" id="again" ${WALLET.coins<PRICE?'disabled':''}>לסובב שוב · ${PRICE} 🪙</button><button id="toal">לאלבום שלי</button><button id="cls">סגירה</button></div>`;
+async function results(n,got){const cards=got.filter(Boolean),best=cards.reduce((m,g)=>Math.max(m,g.c.r),-1);
+ const d=document.createElement('div');d.className='res'+(best>=2?' glow'+best:'');d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');
+ const title=!n?'0 סיבובים הפעם':!cards.length?'לא יצא אף קלף':cards.length===1?'קיבלתם קלף אחד':`קיבלתם ${cards.length} קלפים!`;
+ d.innerHTML=`<h2>${title}</h2>${n?`<div class="rrow n${got.length}">${got.map((g,i)=>`<div class="big"><span class="in" data-i="${i}"><span class="bk">הממשלה<br>שלך</span><span class="fr">${g?cardH(g.c,true):'<div class="cc lose"><span class="nm">✕</span><span class="yr">אין קלף</span></div>'}</span></span><div class="small msg2" data-m="${i}"></div></div>`).join('')}</div>`:'<p class="msg">גלגל הכמות עצר על 0. נסו שוב!</p>'}
+  <div class="row"><button class="pri" id="again" ${WALLET.coins<PRICE?'disabled':''}>לסובב שוב · ${PRICE} 🪙</button><button id="toal">לאלבום שלי</button><button id="cls">סגירה</button></div>`;
  document.body.appendChild(d);d.querySelector('#again').focus();
- /* הכפתורים עובדים מיד, גם לפני שהקלף סיים להתהפך */
  let gone=false;const close=()=>{if(gone)return;gone=true;d.remove();render()};
  d.querySelector('#cls').onclick=close;d.querySelector('#toal').onclick=()=>{close();go('m')};
- /* "לסובב שוב": חוזרים לגלגל, הוא מסתובב, ורק אז הקלף נחשף */
+ /* "לסובב שוב": חוזרים לגלגל, הוא מסתובב, ורק אז רואים מה יצא */
  d.querySelector('#again').onclick=()=>{if(gone||WALLET.coins<PRICE)return;close();spin()};
  d.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
- await wait(REDUCED?0:350);if(gone)return;d.querySelector('#rin').classList.add('open');SFX.swish();
- await wait(REDUCED?0:700);if(gone)return;
- const F=D.fams[c.f];d.querySelector('#rmsg').innerHTML=isNew?`<b style="color:var(--acc)">חדש באלבום!</b> ${esc(F[0])}: ${ownedIn(c.f)}/${D.cards.filter(x=>x.f===c.f).length}`:`כבר יש לכם את ${esc(c.n)}. קיבלתם <b style="color:var(--acc)">${DUP} 🪙</b> במקום.`;
- if(c.r===3){SFX.win();confetti()}else if(c.r===2)SFX.win();else SFX.pop();
-}
+ for(let i=0;i<got.length;i++){await wait(REDUCED?0:i?450:300);if(gone)return;d.querySelector(`[data-i="${i}"]`).classList.add('open');SFX.swish();
+  const g=got[i],m=d.querySelector(`[data-m="${i}"]`);
+  m.innerHTML=!g?'הסיבוב הלך לאיבוד':g.isNew?'<b style="color:var(--acc)">חדש באלבום!</b>':`כבר היה לכם · <b style="color:var(--acc)">+${DUP} 🪙</b>`}
+ if(best===3){SFX.win();confetti()}else if(best===2)SFX.win();else if(!cards.length)SFX.bad()}
 
 /* ===== האלבום ===== */
 const ownedIn=f=>D.cards.filter(c=>c.f===f&&WALLET.has(c.n)).length;
