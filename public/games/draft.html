@@ -98,7 +98,8 @@ const CRISES=[['מתיחות בגבול הצפון','ירי לעבר יישוב�
  ['סנקציות מחו"ל','מדינות מאיימות בצעדים כלכליים נגד ישראל.','for','fin'],['מבצע צבאי','הממשלה צריכה לאשר מבצע ולהסביר אותו לעולם.','def','for'],['הקואליציה מתנדנדת','שותפה בקואליציה מאיימת לפרוש.','pm','int'],
  ['מחאת יוקר המחיה','מאות אלפים יוצאים לרחובות בגלל מחירי הדיור.','fin','int'],['בחירות לרשויות המקומיות','צריך לארגן בחירות בכל הערים והמועצות.','int','jus'],['פרשת שחיתות','חקירה חדשה מסעירה את הפוליטיקה.','jus','int'],
  ['תוכנית לימודים חדשה','ויכוח ציבורי על מה ילמדו בבתי הספר.','edu','pm'],['פיגוע ומתיחות ביטחונית','הציבור מצפה לתגובה מהירה ומאופקת.','def','int'],['תקציב המדינה','חייבים להעביר תקציב, אחרת הולכים לבחירות.','fin','pm']];
-const ROUNDS=5;
+const ROUNDS=7,WIN=4; // ראשון/ה ל-4 ניצחונות מנצח/ת. יש 7 שרים, אז לכל היותר 7 משברים
+const over=()=>S.score[0]>=WIN||S.score[1]>=WIN||S.round+1>=ROUNDS;
 const mk=(r,a)=>({r,n:a[0],f:a[1],a:a[2],b:a[3],y:a[4],x:Math.min(95,Math.round(60+a[4]*2.6))});
 const sameEra=(c,o)=>c.a<=o.b+6&&o.a<=c.b+6;
 function chemOf(team){const cs=team.filter(Boolean),per=new Map();let sum=0;
@@ -154,7 +155,7 @@ function renderDraft(){const team=teamArr(),C=chemOf(team);const base=C.team;
  ${meters(team)}
  <div class="board">${slotH(ROLES[0])}<div style="grid-column:1/-1;height:0"></div>${ROLES.slice(1).map(slotH).join('')}</div>
  ${S.slot?`<div class="card2"><h2 style="margin:0">בוחרים עכשיו: ${RN[S.slot]}</h2><div class="row" style="justify-content:flex-start"><button class="pri" id="reopen">לפתוח את 5 הקלפים</button></div></div>`
- :`<div class="card2"><h2 style="margin:0">הממשלה מוכנה!</h2><p class="help">ניסיון ממוצע ${ovr(team)}, כימיה ${base}. במשחק יהיו ${ROUNDS} משברים, ובכל אחד שולחים שר/ה אחד/ת. כל שר/ה משחק/ת פעם אחת בלבד.</p><div class="row"><button class="pri" id="ready">${S.bot?'למשחק נגד המחשב':'למשחק מול היריב/ה'}</button></div></div>`}`;
+ :`<div class="card2"><h2 style="margin:0">הממשלה מוכנה!</h2><p class="help">ניסיון ממוצע ${ovr(team)}, כימיה ${base}. במשחק יש משברים, ובכל אחד שולחים שר/ה אחד/ת. הראשון/ה שמנצח/ת ב-${WIN} משברים מנצח/ת במשחק. כל שר/ה משחק/ת פעם אחת בלבד.</p><div class="row"><button class="pri" id="ready">${S.bot?'למשחק נגד המחשב':'למשחק מול היריב/ה'}</button></div></div>`}`;
  $$('[data-s]').forEach(b=>b.onclick=()=>{if(S.slot===b.dataset.s)return openPack();S.slot=b.dataset.s;newOpts();render()});
  if($('#reopen'))$('#reopen').onclick=openPack;
  if(S.slot&&!S.shown)openPack();
@@ -171,7 +172,7 @@ function onNet(d){
 /* ===== המשחק: משבר אחרי משבר ===== */
 function renderMatch(){const i=S.round,cr=S.crises[i],my=S.teams[S.me],op=S.teams[1-S.me],res=S.res[i];
  const myC=chemOf(my).team,opC=chemOf(op).team;
- let h=`<div class="top"><h1>דראפט ממשלה</h1><span class="chip">משבר ${i+1} מתוך ${ROUNDS}</span></div>
+ let h=`<div class="top"><h1>דראפט ממשלה</h1><span class="chip">משבר ${i+1} · ראשון/ה ל-${WIN} מנצח/ת</span></div>
  <div class="score"><span>${esc(S.names[S.me])}</span><b>${S.score[S.me]}</b><span>:</span><b>${S.score[1-S.me]}</b><span>${esc(S.names[1-S.me])}</span></div>
  <div class="card2 crisis"><h2>${esc(cr[0])}</h2><div>${esc(cr[1])}</div><div class="help" style="margin-top:6px">מתאים במיוחד: <b>${RN[cr[2]]}</b> (+15) · עוזר: <b>${RN[cr[3]]}</b> (+7) · בונוס כימיה: אתם +${Math.round(myC/5)}, היריב/ה +${Math.round(opC/5)}</div></div>`;
  if(!res){const mine=S.picks[i]&&S.picks[i][S.me];
@@ -180,11 +181,11 @@ function renderMatch(){const i=S.round,cr=S.crises[i],my=S.teams[S.me],op=S.team
  else{const [a,b]=[res.p[S.me],res.p[1-S.me]];const w=res.w===-1?-1:res.w===S.me?0:1;
   const side=(t,k,roll,ch,cls)=>{const c=t[k],f=fitOf(c,cr);return `<div class="${cls}">${cardHTML(c,{fit:f})}<div class="calc">${c.x} ניסיון + ${f} תפקיד + ${Math.round(ch/5)} כימיה + ${roll} מזל<br>= <b>${c.x+f+Math.round(ch/5)+roll}</b></div></div>`};
   h+=`<div class="duel">${side(my,a,res.r[S.me],myC,w===0?'win':'')}<span class="vs">מול</span>${side(op,b,res.r[1-S.me],opC,w===1?'win':'')}</div>
-  <div class="card2" style="text-align:center"><h2 style="margin:0">${w===-1?'תיקו בסבב הזה':w===0?'ניצחתם במשבר!':'היריב/ה ניצח/ה במשבר'}</h2><div class="row" style="justify-content:center"><button class="pri" id="nx">${i+1<ROUNDS?'למשבר הבא':'לתוצאה הסופית'}</button></div></div>`}
+  <div class="card2" style="text-align:center"><h2 style="margin:0">${w===-1?'תיקו בסבב הזה':w===0?'ניצחתם במשבר!':'היריב/ה ניצח/ה במשבר'}</h2><div class="row" style="justify-content:center"><button class="pri" id="nx">${over()?'לתוצאה הסופית':'למשבר הבא'}</button></div></div>`}
  h+=`<div class="card2"><div class="help" style="margin-bottom:6px">הממשלה של ${esc(S.names[1-S.me])} · ניסיון ${ovr(op)} · כימיה ${opC}</div><div class="mini">${op.map((c,k)=>`<span style="--fc:${FAM[c.f][1]}" class="${S.used[1-S.me].has(k)?'used':''}">${RN[c.r]}: ${esc(c.n)} (${c.x})</span>`).join('')}</div></div>`;
  app.innerHTML=h;
  $$('[data-k]').forEach(b=>b.onclick=()=>choose(+b.dataset.k));
- if($('#nx'))$('#nx').onclick=()=>{S.round++;if(S.round>=ROUNDS){S.phase='end';if(S.score[S.me]>S.score[1-S.me]){SFX.win();confetti()}}render()}}
+ if($('#nx'))$('#nx').onclick=()=>{const fin=over();S.round++;if(fin){S.phase='end';if(S.score[S.me]>S.score[1-S.me]){SFX.win();confetti()}}render()}}
 function botPick(i){const cr=S.crises[i],t=S.teams[1];let best=-1,bs=-1;t.forEach((c,k)=>{if(S.used[1].has(k))return;const s=c.x+fitOf(c,cr)*1.4+rnd(10);if(s>bs){bs=s;best=k}});return best}
 function choose(k){const i=S.round;S.picks[i]=S.picks[i]||[null,null];S.picks[i][S.me]=k;SFX.card();
  if(S.bot){S.picks[i][1]=botPick(i);return resolve(i)}
