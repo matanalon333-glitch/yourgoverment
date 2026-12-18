@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>גלגל המזל · הממשלה שלך</title>
+<title>החנות · הממשלה שלך</title>
 <meta name="description" content="אוספים את כל חברי הכנסת מכל הזמנים: מסובבים גלגל מזל ב-100 מטבעות, ומשלימים אלבום לפי משפחות מפלגות.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700&family=Secular+One&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="games.css">
@@ -26,7 +26,6 @@
 .odds{display:grid;gap:6px;margin:10px 0}
 .odds div{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:7px 10px}
 .odds i{width:14px;height:14px;border-radius:4px;flex:none}.odds b{margin-inline-start:auto;font-family:'Secular One'}
-.pity{margin:10px 0;font-size:.92em;color:var(--mute)}.pity .bar{height:8px;border-radius:4px;background:#0e1b4a;overflow:hidden;margin-top:5px}.pity .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--r1),var(--r2));transition:width .4s}
 .earn{font-size:.9em;color:var(--mute);line-height:1.7;margin-top:12px}.earn b{color:var(--ink)}
 /* ===== קלף ===== */
 .cc{--rc:var(--r0);position:relative;border-radius:14px;background:linear-gradient(165deg,#fff,#e8edfb);color:#14163a;border:3px solid var(--rc);padding:10px 8px 8px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:3px;box-shadow:0 5px 14px rgba(0,0,0,.35);min-height:178px}
@@ -68,7 +67,7 @@
 @media (max-width:700px){.wwrap{grid-template-columns:1fr}.grid{grid-template-columns:repeat(auto-fill,minmax(108px,1fr));gap:8px}.cc{min-height:160px}.cc .face{width:46px;height:46px}.cc .nm{font-size:12.5px}}
 </style></head><body>
 <div id="app">
- <div class="top"><h1>גלגל המזל</h1><span class="coins" aria-live="polite"><span id="coin">0</span> 🪙</span></div>
+ <div class="top"><h1>החנות</h1><span class="coins" aria-live="polite"><span id="coin">0</span> 🪙</span></div>
  <div class="tabs" role="tablist"><button role="tab" id="t1" aria-selected="true">🎡 הגלגל</button><button role="tab" id="t2" aria-selected="false">📒 האלבום <span id="acnt"></span></button></div>
  <section id="vw"></section>
  <p style="margin-top:28px"><a class="back" href="./">חזרה למשחקים</a> · <a class="back" href="../">למשחק הראשי</a></p>
@@ -77,7 +76,7 @@
 <script src="wallet.js"></script>
 <script>
 {
-const PRICE=100,DUP=25,PITY=10;
+const PRICE=100,DUP=25;
 const RN=['רגיל','נדיר','אפי','אגדי'],ODDS=[60,28,10,2],RC=['var(--r0)','var(--r1)','var(--r2)','var(--r3)'],RHEX=['#9aa3b8','#3b82f6','#a855f7','#f5b301'];
 let D=null,tab='w',fam=null,flt='all',rot=0,busy=false;
 const coinEl=$('#coin');const showCoins=()=>{coinEl.textContent=WALLET.coins.toLocaleString('he-IL')};WALLET.on(showCoins);showCoins();
@@ -89,20 +88,19 @@ function cardH(c,own,n){const F=D.fams[c.f];const yrs=c.y[0]===c.y[1]?c.y[0]:c.y
 const REP=4,SEG=ODDS.map(o=>o/REP);
 function segCSS(){let a=0,s=[];for(let i=0;i<REP;i++)SEG.forEach((p,r)=>{s.push(`${RHEX[r]} ${a}% ${a+p}%`);a+=p});return s.join(',')}
 function angleFor(r){const i=Math.floor(Math.random()*REP);let st=i*25;for(let k=0;k<r;k++)st+=SEG[k];const w=SEG[r],m=w*.2;return (st+m+Math.random()*(w-2*m))*3.6}
-function roll(){if(WALLET.pity>=PITY-1)return Math.random()<ODDS[2]/(ODDS[2]+ODDS[3])?2:3;const x=Math.random()*100;return x<60?0:x<88?1:x<98?2:3}
+function roll(){const x=Math.random()*100;return x<60?0:x<88?1:x<98?2:3}
 
-function renderWheel(){const left=PITY-WALLET.pity;
+function renderWheel(){
  $('#vw').innerHTML=`<div class="wwrap"><div class="wheel"><span class="ptr" aria-hidden="true"></span><div class="disc" id="disc" style="--seg:${segCSS()};transform:rotate(${rot}deg)"></div>
   <button class="hub" id="spin" ${WALLET.coins<PRICE?'disabled':''}>לסובב<small>${PRICE} 🪙</small></button></div>
   <div class="side"><h2>מה יוצא בגלגל?</h2><div class="mute small">כל סיבוב נותן חבר/ת כנסת אחד/ת מכל הזמנים. הנדירות נקבעת לפי עובדות: כמה כנסות כיהנו, ומי היו שרים, ראשי מפלגות, ראשי ממשלה, נשיאים או יושבי ראש הכנסת.</div>
   <div class="odds">${RN.map((n,r)=>`<div><i style="background:${RC[r]}"></i>${n}<span class="small mute">${['כנסת אחת או שתיים','3 כנסות ומעלה','שר/ה או ראש/ת מפלגה','ראש/ת ממשלה, נשיא/ה או יו"ר הכנסת'][r]}</span><b>${ODDS[r]}%</b></div>`).join('')}</div>
-  <div class="pity">${left<=1?'<b style="color:var(--ink)">הסיבוב הבא מבטיח קלף אפי או אגדי!</b>':`עוד ${left} סיבובים לכל היותר עד קלף אפי או אגדי מובטח`}<div class="bar"><i style="width:${WALLET.pity/(PITY-1)*100}%"></i></div></div>
   ${WALLET.coins<PRICE?`<p class="warn">חסרים לכם ${PRICE-WALLET.coins} מטבעות לסיבוב.</p>`:''}
-  <div class="earn"><b>איך מרוויחים מטבעות:</b><br>הישג חדש במשחק הראשי: 30 · ניצחון בדראפט: 30, תיקו 15, הפסד 10 (עד 150 ביום) · בונוס יומי: 30, ועוד 50 בכל שבוע ברצף · קלף כפול בגלגל: 25.<br><span class="small">המטבעות והאלבום נשמרים בדפדפן הזה.</span></div></div></div>`;
+  <div class="earn"><b>איך מרוויחים מטבעות:</b><br>רגע חשוב במשחק הראשי בפעם הראשונה (למשל לעבור את אחוז החסימה או לקבל תיק): 30 · ניצחון בדראפט: 30, תיקו 15, הפסד 10 (עד 150 ביום) · בונוס יומי: 30, ועוד 50 בכל שבוע ברצף · קלף כפול בגלגל: 25.<br><span class="small">המטבעות והאלבום נשמרים בדפדפן הזה.</span></div></div></div>`;
  $('#spin').onclick=spin}
 
 async function spin(){if(busy||!WALLET.spend(PRICE))return;busy=true;$('#spin').disabled=true;SFX.coin();
- const r=roll();WALLET.pity=r>=2?0:WALLET.pity+1;
+ const r=roll();
  const pool=D.cards.filter(c=>c.r===r),c=pool[Math.floor(Math.random()*pool.length)];
  const a=angleFor(r),base=rot-(rot%360);rot=base+360*6+(360-a);
  const disc=$('#disc');if(REDUCED)disc.style.transition='transform .3s';disc.style.transform=`rotate(${rot}deg)`;
