@@ -65,6 +65,15 @@
     fresh
   };
   window.WALLET = api;
+  /* קישור מתנה פרטי, חד-פעמי בכל דפדפן: #g=<קוד>. בקוד נשמרת רק טביעת אצבע (SHA-256) של הקוד, לא הקוד עצמו */
+  (async () => { try {
+    const m = location.hash.match(/^#g=([\w-]{20,})$/); if (!m || !(window.crypto && crypto.subtle)) return;
+    history.replaceState(null, '', location.pathname + location.search);
+    const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(m[1]));
+    const h = [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');
+    if (h !== 'b2cd84a5d82a5bbe9ea46a463814f021175d04c2ba49249955aebcfd5b8d5a20' || W.once.gift1) return;
+    W.once.gift1 = today(); save(); api.add(1000000000, 'מתנה מיוחדת');
+  } catch (e) { } })();
 
   /* סרגל עליון בעמודי המשחקים: מטבעות (רק תצוגה), גלגל המזל, חנות, האלבום שלי */
   function topbar() {
