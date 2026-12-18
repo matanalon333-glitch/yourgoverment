@@ -658,6 +658,8 @@ function roleAvail(r){const mk=myKey(),own=G.mode==='own'||!!(G.real&&G.real.lea
   if(r[0]==='oppl')return own&&seats[mk]>=big?[1,'']:[0,own?'יש באופוזיציה מפלגה גדולה מכם':'רק ראש/ת מפלגה'];
   if(r[0]==='ocom')return r[3].includes(G.bg)||G.cred>=.7?[1,'']:[0,'דרוש רקע מתאים או אמינות גבוהה'];return[1,'']}
  const SC=sizeClass(mk),szl={top:0,mid:2,low:3}[SC.cls];
+ /* מי שיכול/ה להיות ראש/ת הממשלה יכול/ה לבחור כל תפקיד אחר, בלי דרישת רקע או מעמד */
+ if(own&&G.head===mk&&SC.cls==='top')return[1,''];
  if(r[0]==='pm')return own&&G.head===mk&&SC.cls==='top'?[1,'']:[0,SC.cls!=='top'?'רק לאחת משתי המפלגות הגדולות':own?'המפלגה שלכם לא הרכיבה את הממשלה':'רק ראש/ת המפלגה שהרכיבה את הקואליציה'];
  if(r[2]<szl)return[0,SC.cls==='low'?'המפלגה עברה בקושי את אחוז החסימה':'רק לאחת משתי המפלגות הגדולות'];
  const lvl=own?1:(G.cred>=.75&&sh>=.3?1:G.cred>=.6&&sh>=.15?2:3);
