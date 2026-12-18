@@ -2083,7 +2083,7 @@ function achOpen(){const W=window.WALLET,c=W?W.coins:0;gModal(`<h2 style="margin
  <p class="mute" style="margin:6px 0 10px">בגלגל המזל (${100} מטבעות לסיבוב) אוספים את כל חברי הכנסת מכל הזמנים לאלבום. שרים שבאלבום משתפרים בדראפט.</p>
  <h3 style="margin:8px 0 4px">איך מרוויחים מטבעות</h3><ul style="margin:0;padding-inline-start:20px;line-height:1.8">
  <li>${ACH_COIN} מטבעות על כל רגע חשוב בפעם הראשונה: לעבור את אחוז החסימה, להיכנס לממשלה, לקבל תיק, לנאום במליאה, לשרוד משבר ועוד.</li>
- <li>בקריירה, בכל פעם: פריימריז 20, כניסה לממשלה 50 ומעלה לפי התפקיד. ראש/ת הממשלה: 300 עם מפלגה שהקמתם, 200 עם מפלגה קיימת.</li><li>שלוש משימות יומיות, 30 כל אחת, ועוד 50 בכל שבוע ברצף.</li><li>"ממשלה!" ודראפט נגד המחשב: ניצחון 10 (בדראפט תיקו 5).</li><li>"ממשלה!" ודראפט אונליין מול אנשים: ניצחון 25, הפסד 5 (בדראפט תיקו 10).</li><li>חידון היומן הפוליטי: 10 על כל תשובה נכונה, פעם ביום.</li></ul>${window.WALLET?WALLET.missionsHTML('games/'):''}
+ <li>בקריירה, בכל פעם: פריימריז 20, כניסה לממשלה 50 ומעלה לפי התפקיד. ראש/ת הממשלה: 300 עם מפלגה שהקמתם, 200 עם מפלגה קיימת.</li><li>בונוס יומי: 30, ועוד 50 בכל שבוע ברצף.</li><li>ניצחון ב"ממשלה!" (משחק הקלפים): 20.</li><li>דראפט ממשלה: ניצחון 20, תיקו 15, הפסד 10.</li></ul>
  <div class="row" style="justify-content:flex-end;margin-top:14px"><button id="mx">סגירה</button><a class="pri" href="games/galgal.html" style="display:inline-flex;align-items:center;justify-content:center;padding:10px 16px;border-radius:12px;background:#ffd23f;color:#14163a;font-weight:700;text-decoration:none">🎡 לגלגל המזל</a></div>
  <p class="small mute" style="margin:8px 0 0">הגלגל נפתח בלשונית חדשה, והמשחק כאן נשאר שמור.</p>`);$('#mx').onclick=gClose}
 /* ================= שנים נעולות: מתחילים ב-1949, וכל 30 הישגים פותחים את הבחירות הבאות ================= */
@@ -2110,7 +2110,6 @@ function dPaint(){let c=$('#daily');const sp=dSpec(dToday()),st=dSt(),best=st.be
 /* ================= רישום הישגים מתוך המשחק ================= */
 const HI=()=>{if(G.hist&&typeof G.hist==='object'){G.hst=G.hst||G.hist;delete G.hist}return G.hst=G.hst||{max:0,pm:0,gov:0,fell:0,cr:0,rv:0,el:0}};
 try{if(G&&G.hist&&typeof G.hist==='object'){G.hst=G.hist;delete G.hist;ls.set('kn-game',G)}}catch(e){}
-{const _gm=gElection;gElection=function(){_gm.apply(this,arguments);try{if(((G.result||{})[myKey()]||0)>0&&window.WALLET)WALLET.mission('thr')}catch(e){}}}
 {const _ge=gElection;gElection=function(){_ge.apply(this,arguments);try{const mk=myKey(),R0=G.result||{},s=R0[mk]||0,h=HI();h.el++;h.max=Math.max(h.max,s);if(s>0)achGive('pass');if(s>=10)achGive('s10');if(s>=20)achGive('s20');if(s>0&&Object.keys(R0).every(k=>R0[k]<=s))achGive('big');if((G.cycle||1)>=3)achGive('cyc3');dScore()}catch(e){}}}
 /* מטבעות בקריירה, בכל פעם מחדש ובלי תקרה: 20 על פריימריז, 50 על כניסה לממשלה ועוד לפי דרגת התפקיד.
    ראש/ת הממשלה: 300 עם מפלגה שהקמתם, 200 עם מפלגה קיימת (הצטרפות או ח"כ אמיתי/ת) */

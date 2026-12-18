@@ -1,7 +1,7 @@
-/* ארנק משותף לכל המשחקים: מטבעות, קלפים באלבום ומשימות יומיות.
+/* ארנק משותף לכל המשחקים: מטבעות, קלפים באלבום ובונוס יומי.
    נשמר בדפדפן (localStorage) תחת yg-wallet, כך שהמשחק הראשי, הדראפט והגלגל רואים אותו דבר. */
 (function () {
-  const K = 'yg-wallet', WELCOME = 300, STREAK7 = 50;
+  const K = 'yg-wallet', WELCOME = 300, DAILY = 30, STREAK7 = 50;
   const ALIAS = { 'אברהם בייגה שוחט': 'אברהם שוחט', 'חיים יוסף צדוק': 'חיים צדוק', 'אהרן ידלין': 'אהרון ידלין', 'יולי יואל אדלשטיין': 'יולי אדלשטיין', 'משה חיים שפירא': 'חיים משה שפירא', 'ישראל ישעיהו שרעבי': 'ישראל ישעיהו' };
   const norm = n => String(n).replace(/\(.*?\)/g, '').replace(/["'׳״`]/g, '').replace(/[-–]/g, ' ').replace(/\s+/g, ' ').trim();
   const key = n => { const k = norm(n); return ALIAS[k] || k };
@@ -18,7 +18,7 @@
   function css() {
     if (document.getElementById('wl-css')) return;
     const s = document.createElement('style'); s.id = 'wl-css';
-    s.textContent = '.wl-mis{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);border-radius:12px;padding:10px 12px;margin:10px 0;line-height:1.6}.wl-mis ul{list-style:none;margin:6px 0;padding:0}.wl-mis li.ok{opacity:.65}.wl-mis a{color:inherit}.wl-mis small{opacity:.7}.wl-t{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:9999;display:flex;align-items:center;gap:8px;background:#14163a;color:#fff;border:2px solid #ffd23f;border-radius:999px;padding:8px 16px;font:700 15px Heebo,system-ui,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.4);animation:wlin .35s ease-out}.wl-t b{color:#ffd23f;font-size:17px}@keyframes wlin{from{opacity:0;transform:translate(-50%,16px)}to{opacity:1;transform:translate(-50%,0)}}@media (prefers-reduced-motion:reduce){.wl-t{animation:none}}';
+    s.textContent = '.wl-t{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:9999;display:flex;align-items:center;gap:8px;background:#14163a;color:#fff;border:2px solid #ffd23f;border-radius:999px;padding:8px 16px;font:700 15px Heebo,system-ui,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.4);animation:wlin .35s ease-out}.wl-t b{color:#ffd23f;font-size:17px}@keyframes wlin{from{opacity:0;transform:translate(-50%,16px)}to{opacity:1;transform:translate(-50%,0)}}@media (prefers-reduced-motion:reduce){.wl-t{animation:none}}';
     (document.head || document.documentElement).appendChild(s);
   }
   let tq = Promise.resolve();
@@ -46,21 +46,15 @@
     /* מטבעות ממשחקים. earn עם תקרה נשאר לשימוש עתידי; כרגע אין תקרות */
     earn(game, n, why, cap) { const d = today(); if (W.day.d !== d) W.day = { d }; const left = Math.max(0, cap - (W.day[game] | 0)), g = Math.min(n, left); W.day[game] = (W.day[game] | 0) + g; save(); if (g) api.add(g, why); return g },
     earnDraft(n, why) { return api.add(n, why) },
-    /* משימות יומיות (במקום בונוס יומי): שלוש משימות, כל אחת פעם ביום. יום שבו השלמתם לפחות משימה אחת נספר ברצף, וכל 7 ימים ברצף: +50 */
-    MIS: { win: ['לנצח במשחק קלפים: ממשלה! או דראפט', 30, 'index.html'], thr: ['לעבור את אחוז החסימה במשחק הראשי', 30, '../'], quiz: ['לפתור את החידון של היומן הפוליטי', 30, 'yoman.html#quiz'] },
-    missions() { const d = today(); if (!W.mis || W.mis.d !== d) { W.mis = { d, done: {} }; save() } return Object.keys(api.MIS).map(id => ({ id, label: api.MIS[id][0], n: api.MIS[id][1], href: api.MIS[id][2], done: !!W.mis.done[id] })) },
-    mission(id) {
-      if (!api.MIS[id]) return 0; api.missions(); if (W.mis.done[id]) return 0;
-      const first = !Object.keys(W.mis.done).length; W.mis.done[id] = 1;
-      if (first) { const y = new Date(); y.setDate(y.getDate() - 1); const yd = y.getFullYear() + '-' + String(y.getMonth() + 1).padStart(2, '0') + '-' + String(y.getDate()).padStart(2, '0'); W.streak = W.last === yd ? (W.streak | 0) + 1 : 1; W.last = W.mis.d }
-      save(); let g = api.add(api.MIS[id][1], 'משימה יומית: ' + api.MIS[id][0]);
-      if (first && W.streak % 7 === 0) g += api.add(STREAK7, 'שבוע שלם ברצף!');
+    /* בונוס יומי: 30, ועוד 50 בכל יום שביעי ברצף */
+    daily() {
+      const d = today(); if (W.last === d) return 0;
+      const y = new Date(); y.setDate(y.getDate() - 1); const yd = y.getFullYear() + '-' + String(y.getMonth() + 1).padStart(2, '0') + '-' + String(y.getDate()).padStart(2, '0');
+      W.streak = W.last === yd ? (W.streak | 0) + 1 : 1; W.last = d; save();
+      let g = api.add(DAILY, 'בונוס יומי · יום ' + W.streak + ' ברצף');
+      if (W.streak % 7 === 0) g += api.add(STREAK7, 'שבוע שלם ברצף!');
       return g;
     },
-    /* תיבת משימות להצגה בכל עמוד */
-    missionsHTML(base) { css(); const L = api.missions(), done = L.filter(m => m.done).length; return '<div class="wl-mis"><b>משימות היום · ' + done + '/' + L.length + '</b>' + (api.streak > 1 && W.last === W.mis.d ? ' <span style="opacity:.75">· ' + api.streak + ' ימים ברצף</span>' : '') + '<ul>' + L.map(m => '<li class="' + (m.done ? 'ok' : '') + '">' + (m.done ? '✅' : '⬜') + ' ' + (m.done ? m.label : '<a href="' + (base || '') + m.href + '">' + m.label + '</a>') + ' · <b>' + m.n + ' 🪙</b></li>').join('') + '</ul><small>השלימו לפחות משימה אחת בכל יום, ובכל שבוע ברצף תקבלו עוד 50.</small></div>' },
-    /* תאימות לאחור: הבונוס היומי הוחלף במשימות */
-    daily() { api.missions(); return 0 },
     /* רקעים: קלאסי ומסך פתיחה חינם, השאר נקנים במטבעות */
     SKINS: { cards: ['מסך פתיחה', 0], classic: ['קלאסי', 0], poster: ['פוסטרים ברחוב', 300], note: ['מחברת', 300], paper: ['עיתון', 400], arcade: ['ארקייד 8-ביט', 600], tv90: ['טלוויזיה 90', 600], term: ['מסוף ירוק', 800] },
     hasSkin(id) { const k = api.SKINS[id]; return !!k && (k[1] === 0 || !!W.skins[id]) },
