@@ -84,7 +84,6 @@ html,body{overflow-x:clip}
 .prof .tl .kn{font-weight:700}.prof .tl .pt{color:var(--pc2,#fff)}.prof .tl .ld{font-size:.8em;color:var(--acc);font-weight:700}
 .prof .more{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
 .prof .more a{flex:1 1 auto;text-align:center}
-.r20{position:fixed;inset:0;z-index:40;background:rgba(5,10,35,.97);overflow:auto;padding:16px}.r20 .in20{max-width:900px;margin:0 auto}.r20 h2{margin:0;text-align:center;font-family:'Secular One'}.r20 p{text-align:center;margin:4px 0 12px}.g20{position:relative;animation:g20 .45s ease both}.g20 .nw{position:absolute;bottom:-6px;left:50%;transform:translateX(-50%);background:var(--acc);color:#14163a;font-size:11px;font-weight:700;border-radius:999px;padding:1px 8px}@keyframes g20{from{opacity:0;transform:scale(.6) rotateY(90deg)}}@media (prefers-reduced-motion:reduce){.g20{animation:none}}
 /* ===== אלבום ===== */
 .fams{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 10px;scroll-snap-type:x proximity}
 .fams button{flex:none;scroll-snap-align:start;display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-width:150px;text-align:start;border-inline-start:6px solid var(--fc)}
@@ -140,13 +139,13 @@ const status=h=>{const e=$('#stat');if(e)e.innerHTML=h};
 
 function renderWheel(){
  $('#vw').innerHTML=`<div class="wwrap"><div><div class="wheel"><span class="ptr" aria-hidden="true"></span><div class="disc" id="disc" style="--seg:${segCSS()};transform:rotate(${rot}deg)"><div id="labs">${labelsHTML()}</div></div>
-  <button class="hub" id="spin" ${WALLET.coins<PRICE?'disabled':''}>לסובב<small>${PRICE} 🪙</small></button></div><div class="stat" id="stat" aria-live="polite"></div>${WALLET.vip?`<button class="pri" id="spin20" style="display:block;margin:10px auto 0" ${WALLET.coins<PRICE*20?'disabled':''}>🎴 20 קלפים במכה · ${(PRICE*20).toLocaleString('he-IL')} 🪙</button>`:''}</div>
+  <button class="hub" id="spin" ${WALLET.coins<PRICE?'disabled':''}>לסובב<small>${PRICE} 🪙</small></button></div><div class="stat" id="stat" aria-live="polite"></div></div>
   <div class="side"><h2>איך זה עובד?</h2><div class="mute small">כל סיבוב עולה ${PRICE} מטבעות. קודם <b>גלגל הכמות</b> קובע כמה סיבובים תקבלו, מ-0 עד 4. אחר כך <b>גלגל הקלפים</b> מסתובב פעם אחת על כל סיבוב, ובכל פעם יוצא חבר/ת כנסת או "אין קלף". הנדירות נקבעת לפי עובדות: כמה כנסות כיהנו, ומי היו שרים, ראשי מפלגות, ראשי ממשלה, נשיאים או יושבי ראש הכנסת.</div>
   <h3 style="margin:12px 0 4px">גלגל הכמות</h3><div class="odds n">${NODDS.map((o,k)=>`<div><i style="background:${NCOL[k]}"></i>${k} ${k===1?'סיבוב':'סיבובים'}<span class="small mute">${o} מתוך ${NTOT} חלקים</span><b>${Math.round(o/NTOT*1000)/10}%</b></div>`).join('')}</div>
   <h3 style="margin:12px 0 4px">גלגל הקלפים</h3><div class="odds">${CO.map((o,k)=>`<div><i style="background:${CCOL[k]};${k?'':'outline:1px solid #888'}"></i>${CNAME[k]}<span class="small mute">${['הסיבוב הזה הולך לאיבוד','כנסת אחת או שתיים','3 כנסות ומעלה','שר/ה או ראש/ת מפלגה','ראש/ת ממשלה, נשיא/ה או יו"ר הכנסת'][k]}</span><b>${o}%</b></div>`).join('')}</div>
   ${WALLET.coins<PRICE?`<p class="warn">חסרים לכם ${PRICE-WALLET.coins} מטבעות לסיבוב.</p>`:''}
   <div class="earn"><b>איך מרוויחים מטבעות:</b><br>רגע חשוב במשחק הראשי בפעם הראשונה (למשל לעבור את אחוז החסימה או לקבל תיק): 30 · בקריירה, בכל פעם: עוברים פריימריז 20 · בממשלה 50, סגן/ית שר או יו"ר ועדה 75, שר/ה 125, שר/ה בכיר/ה 200, ראש/ת הממשלה 300 עם מפלגה שהקמתם, 200 עם מפלגה קיימת · ניצחון ב"ממשלה!" (משחק הקלפים): 20 · ניצחון בדראפט: 20, תיקו 15, הפסד 10 · בונוס יומי: 30, ועוד 50 בכל שבוע ברצף · קלף כפול בגלגל: 25.<br><span class="small">המטבעות והאלבום נשמרים בדפדפן הזה.</span></div></div></div>`;
- $('#spin').onclick=spin;if($('#spin20'))$('#spin20').onclick=spin20}
+ $('#spin').onclick=spin}
 
 async function spin(){if(busy||!WALLET.spend(PRICE))return;busy=true;$('#spin').disabled=true;SFX.coin();
  setMode('n');status('<b>גלגל הכמות:</b> כמה סיבובים תקבלו?');
@@ -163,17 +162,6 @@ async function spin(){if(busy||!WALLET.spend(PRICE))return;busy=true;$('#spin').
  busy=false;results(n,got)}
 
 
-/* ===== 20 קלפים במכה (נפתח רק בדפדפן שקיבל את הקישור הפרטי): בלי גלגל הכמות ובלי "אין קלף", הנדירות לפי אותם סיכויים ===== */
-async function spin20(){if(busy||!WALLET.vip||!WALLET.spend(PRICE*20))return;busy=true;SFX.coin();
- const got=[];for(let i=0;i<20;i++){const r=draw(ODDS),pool=D.cards.filter(c=>c.r===r),c=pool[Math.floor(Math.random()*pool.length)],isNew=WALLET.give(c.n);if(!isNew)WALLET.add(DUP,'קלף כפול',true);got.push({c,isNew})}
- busy=false;const nw=got.filter(g=>g.isNew).length,dup=20-nw,best=Math.max(...got.map(g=>g.c.r));
- const d=document.createElement('div');d.className='r20';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');d.setAttribute('aria-label','20 קלפים');
- d.innerHTML=`<div class="in20"><h2>20 קלפים!</h2><p class="mute">${nw} חדשים באלבום${dup?` · ${dup} כפולים (+${dup*DUP} 🪙)`:''} · ${RN.map((n,r)=>`${n}: ${got.filter(g=>g.c.r===r).length}`).reverse().join(' · ')}</p>
-  <div class="grid">${got.sort((a,b)=>b.c.r-a.c.r).map((g,i)=>`<div class="g20" style="animation-delay:${REDUCED?0:i*70}ms">${cardH(g.c,true)}${g.isNew?'<span class="nw">חדש!</span>':''}</div>`).join('')}</div>
-  <div class="row" style="justify-content:center;margin-top:14px"><button class="pri" id="a20" ${WALLET.coins<PRICE*20?'disabled':''}>עוד 20 · ${(PRICE*20).toLocaleString('he-IL')} 🪙</button><button id="c20">סגירה</button></div></div>`;
- document.body.appendChild(d);if(best>=2){SFX.win();if(best===3)confetti()}else SFX.pop();
- const close=()=>{d.remove();render()};d.querySelector('#c20').onclick=close;d.querySelector('#a20').onclick=()=>{close();spin20()};
- d.addEventListener('keydown',e=>{if(e.key==='Escape')close()});d.querySelector('#c20').focus()}
 async function results(n,got){const cards=got.filter(Boolean),best=cards.reduce((m,g)=>Math.max(m,g.c.r),-1);
  const d=document.createElement('div');d.className='res'+(best>=2?' glow'+best:'');d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');
  const title=!n?'0 סיבובים הפעם':!cards.length?'לא יצא אף קלף':cards.length===1?'קיבלתם קלף אחד':`קיבלתם ${cards.length} קלפים!`;

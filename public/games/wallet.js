@@ -12,7 +12,7 @@
   const listeners = [];
   let fresh = false;
   if (!W) { W = { c: WELCOME, own: {}, pity: 0, spins: 0, last: null, streak: 0, day: { d: null, draft: 0 }, once: {} }; fresh = true; try { localStorage.setItem(K, JSON.stringify(W)) } catch (e) { } }
-  W.own = W.own || {}; W.once = W.once || {}; W.skins = W.skins || {}; W.day = W.day || { d: null, draft: 0 };
+  delete W.vip; W.own = W.own || {}; W.once = W.once || {}; W.skins = W.skins || {}; W.day = W.day || { d: null, draft: 0 };
 
   /* הודעה קטנה למטה: "+30 🪙 בונוס יומי" */
   function css() {
@@ -31,7 +31,6 @@
 
   const api = {
     get coins() { return Math.floor(+W.c || 0) },
-    get vip() { return !!W.vip },
     get spins() { return W.spins | 0 },
     get pity() { return W.pity | 0 },
     set pity(v) { W.pity = v; save() },
@@ -66,17 +65,6 @@
     fresh
   };
   window.WALLET = api;
-  /* קישור מתנה פרטי, חד-פעמי בכל דפדפן: #g=<קוד>. בקוד נשמרת רק טביעת אצבע (SHA-256) של הקוד, לא הקוד עצמו */
-  (async () => { try {
-    const m = location.hash.match(/^#g=([\w-]{20,})$/); if (!m || !(window.crypto && crypto.subtle)) return;
-    history.replaceState(null, '', location.pathname + location.search);
-    const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(m[1]));
-    const h = [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');
-    /* שני קישורים פרטיים: כל אחד מהם פותח בדפדפן הזה את "20 קלפים במכה", והמיליארד ניתן פעם אחת בלבד */
-    if (h !== 'b2cd84a5d82a5bbe9ea46a463814f021175d04c2ba49249955aebcfd5b8d5a20' && h !== '89405a0a7f6cea307ce6b808752b9bf1bba926bac53b77c758607af91a6d7f86') return;
-    if (!W.vip) { W.vip = 1; save() }
-    if (!W.once.gift1) { W.once.gift1 = today(); save(); api.add(1000000000, 'מתנה מיוחדת') }
-  } catch (e) { } })();
 
   /* סרגל עליון בעמודי המשחקים: מטבעות (רק תצוגה), גלגל המזל, חנות, האלבום שלי */
   function topbar() {
