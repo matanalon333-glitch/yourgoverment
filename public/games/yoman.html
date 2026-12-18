@@ -42,7 +42,12 @@ footer{margin-top:40px;font-size:.85em;color:var(--mute);line-height:1.6;border-
 mark{background:rgba(255,210,63,.35);color:inherit;border-radius:3px}
 #sndb{display:none}
 @media (prefers-reduced-motion:reduce){.it.fresh,.live i{animation:none}}
+#exitb{position:fixed;top:12px;left:12px;z-index:60;display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:8px 14px;border-radius:999px;background:var(--card);border:1px solid var(--line);color:var(--ink);font-weight:700;text-decoration:none;box-shadow:0 4px 14px rgba(0,0,0,.35)}
+#exitb:hover{border-color:var(--acc)}
+header{padding-inline-end:0;padding-left:110px}@media (max-width:480px){header{padding-left:0;padding-top:44px}}
+@media (max-width:760px){#exitb{width:44px;padding:0;justify-content:center}#exitb span{display:none}.tools input{width:calc(100% - 52px);margin-left:52px}}
 </style></head><body>
+<a id="exitb" href="../" aria-label="יציאה מהיומן וחזרה למשחק">✕<span> יציאה</span></a>
 <main>
 <header><h1>היומן הפוליטי</h1><p>מה קרה היום בפוליטיקה הישראלית, ולמה זה חשוב. היומן מתעדכן כל יום וממשיך לגדול.</p></header>
 <div class="upd"><span class="live"><i></i>מתעדכן</span><span id="upd"></span><span id="newc"></span></div>
