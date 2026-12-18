@@ -634,7 +634,7 @@ function gCoalition(){cur=getK(G.n);G.phase='coal';ls.set('kn-game',G);if(!G.cse
  const W={};ids.forEach(id=>{if(id!==mk)W[id]=willing(gInfo(id))});
  const pairVeto=id=>{for(const o of sel)if(o!==id&&o!==mk&&!ok(gInfo(o),gInfo(id)))return o;return null};
  /* מי שמרכיב/ה את הקואליציה עומד/ת בראשה, גם אם שותפה גדולה יותר (כמו בנט ב-2021). שותפה גדולה מכם מורידה יציבות */
- const tot=[...sel].reduce((a,k)=>a+seats[k],0),head=mk,bigP=[...sel].filter(k=>k!==mk&&seats[k]>seats[mk]).sort((a,b)=>seats[b]-seats[a])[0];
+ const tot=[...sel].reduce((a,k)=>a+seats[k],0),top2=sizeClass(mk).cls==='top',head=top2?mk:[...sel].sort((a,b)=>seats[b]-seats[a])[0],bigP=[...sel].filter(k=>k!==mk&&seats[k]>seats[mk]).sort((a,b)=>seats[b]-seats[a])[0];
  const LBL=['מסרבת לשבת איתכם','מתלבטת: תדרוש ויתורים','רוצה לשבת איתכם'];
  const reach=tot+ids.filter(id=>id!==mk&&!sel.has(id)&&W[id].v>0&&!pairVeto(id)).reduce((a,k)=>a+seats[k],0);
  $('#game').innerHTML=`<div class="ggrid"><div class="gcol"><div class="card"><span class="step">משא ומתן קואליציוני · הכנסת ה-${G.n}</span><h2>עם מי תשבו?</h2>
@@ -642,25 +642,30 @@ function gCoalition(){cur=getK(G.n);G.phase='coal';ls.set('kn-game',G);if(!G.cse
  <div class="opts">${ids.filter(id=>id!==mk).map(id=>{const p=gInfo(id),w=W[id],on=sel.has(id),pv=on?null:pairVeto(id),dis=!on&&(w.v===0||pv);
   return`<button class="copt cp" data-p="${esc(id)}" aria-pressed="${on}" ${dis?'disabled':''}><span><span class="sw" style="background:${p.c}"></span><b>${esc(id)}</b> · ${seats[id]}<br><span class="small ${w.v===2?'good':w.v===1?'':'warn'}">${pv?'וטו של '+esc(pv):LBL[w.v]}</span>${w.why&&w.v<2?`<br><span class="small mute">${esc(w.why)}</span>`:''}</span><span class="small">${on?'בקואליציה':''}</span></button>`}).join('')}</div></div></div>
  <div class="gcol"><div class="card"><div class="fig" id="ghemi"></div><div class="tot">${tot} <span style="font-size:.45em">מתוך 61</span></div>
- <p class="mute">${tot>=61?`יש רוב! אתם הרכבתם את הקואליציה, ולכן ${esc(mk)} תעמוד בראש הממשלה.${bigP?` <span class="warn">${esc(bigP)} גדולה מכם (${seats[bigP]} מול ${seats[mk]}), ולכן הקואליציה תהיה פחות יציבה.</span>`:''}`:reach<61?`<b class="warn">תיקו:</b> גם עם כל המפלגות שמוכנות לשבת איתכם מגיעים רק ל-${reach}. אם גם לאף מפלגה אחרת לא יהיה רוב, הולכים לבחירות חוזרות בעוד חצי שנה.`:`חסרים ${61-tot} מנדטים.`}</p>
+ <p class="mute">${tot>=61?`יש רוב! ${head===mk?`אתם הרכבתם את הקואליציה, ולכן ${esc(mk)} תעמוד בראש הממשלה.`:`${esc(mk)} אינה אחת משתי המפלגות הגדולות בכנסת, ולכן בראש הממשלה תעמוד ${esc(head)}, הגדולה בקואליציה.`}${head===mk&&bigP?` <span class="warn">${esc(bigP)} גדולה מכם (${seats[bigP]} מול ${seats[mk]}), ולכן הקואליציה תהיה פחות יציבה.</span>`:''}`:reach<61?`<b class="warn">תיקו:</b> גם עם כל המפלגות שמוכנות לשבת איתכם מגיעים רק ל-${reach}. אם גם לאף מפלגה אחרת לא יהיה רוב, הולכים לבחירות חוזרות בעוד חצי שנה.`:`חסרים ${61-tot} מנדטים.`}</p>
  <div class="row"><button class="pri" id="cform" ${tot>=61?'':'disabled'}>להקים את הקואליציה</button><button id="copp" ${reach<61?'class="pri"':''}>${reach<61?'לוותר על ההרכבה':'ללכת לאופוזיציה'}</button></div></div></div></div>`;
  const hs={};ids.forEach(id=>hs[id]=sel.has(id)?seats[id]:0);hs['אחרים']=120-tot;
  hemiIn($('#ghemi'),hs,id=>id==='אחרים'?{c:'#c8cbd8',pos:[9,9,9]}:gInfo(id));
  $('#game').querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{const id=b.dataset.p;sel.has(id)?sel.delete(id):sel.add(id);G.csel=[...sel];gCoalition()});
- $('#cform').onclick=()=>{const seatsIn=[...sel].reduce((a,k)=>a+seats[k],0);G.coal=[...sel];G.head=head;G.stab=Math.round(70-[...sel].filter(id=>id!==mk&&W[id].v===1).length*10-(bigP?10:0));G.myShare=seats[mk]/seatsIn;G.inGov=true;gRoles()};
+ $('#cform').onclick=()=>{const seatsIn=[...sel].reduce((a,k)=>a+seats[k],0);G.coal=[...sel];G.head=head;G.stab=Math.round(70-[...sel].filter(id=>id!==mk&&W[id].v===1).length*10-(head===mk&&bigP?10:0));G.myShare=seats[mk]/seatsIn;G.inGov=true;gRoles()};
  $('#copp').onclick=()=>{G.coal=[];G.inGov=false;G.head=null;G.stab=null;{const b=coalTry([mk]);if(b.t<61){G.inDead=[mk];return gDeadlock()}otherGov(b)}gRoles()};stats()}
 const LEAD=()=>!!G&&(G.mode==='own'||!!(G.real&&G.real.lead));
+/* גודל המפלגה קובע אילו תפקידים פתוחים: 2 הגדולות בכנסת = הכל, באמצע = חלק, בקושי עברה (עד 6 מנדטים) = רק 3 התפקידים הבסיסיים */
+function sizeClass(k){const R0=G.result||{},me=R0[k]||0,rank=1+Object.keys(R0).filter(x=>x!==k&&R0[x]>me).length;return{rank,seats:me,cls:rank<=2?'top':me<=6?'low':'mid'}}
+const SIZE_TXT={top:'אחת משתי המפלגות הגדולות: כל התפקידים פתוחים',mid:'מפלגה בינונית: תיקים רגילים פתוחים, בלי ראשות הממשלה והתיקים הבכירים',low:'מפלגה קטנה: רק ח"כ בקואליציה, סגן/ית שר או יו"ר ועדה'};
 function roleAvail(r){const mk=myKey(),own=G.mode==='own'||!!(G.real&&G.real.lead),sh=G.myShare||0,bgOk=r[3].includes(G.bg),exp=bgOk||G.cred>=.85;
  if(!G.inGov){const seats=G.result,opp=Object.keys(seats).filter(k=>seats[k]>0&&k!==mk),big=Math.max(0,...opp.map(k=>seats[k]));
   if(r[0]==='oppl')return own&&seats[mk]>=big?[1,'']:[0,own?'יש באופוזיציה מפלגה גדולה מכם':'רק ראש/ת מפלגה'];
   if(r[0]==='ocom')return r[3].includes(G.bg)||G.cred>=.7?[1,'']:[0,'דרוש רקע מתאים או אמינות גבוהה'];return[1,'']}
- if(r[0]==='pm')return own&&G.head===mk?[1,'']:[0,own?'המפלגה שלכם לא הרכיבה את הממשלה':'רק ראש/ת המפלגה שהרכיבה את הקואליציה'];
- const lvl=own?(G.head===mk?1:sh>=.2?1:sh>=.08?2:3):(G.cred>=.75&&sh>=.3?1:G.cred>=.6&&sh>=.15?2:3);
- if(r[2]<lvl&&r[2]<3)return[0,own?'אין למפלגה מספיק מנדטים לתיק כזה':'אין לכם מספיק מעמד בסיעה'];
+ const SC=sizeClass(mk),szl={top:0,mid:2,low:3}[SC.cls];
+ if(r[0]==='pm')return own&&G.head===mk&&SC.cls==='top'?[1,'']:[0,SC.cls!=='top'?'רק לאחת משתי המפלגות הגדולות':own?'המפלגה שלכם לא הרכיבה את הממשלה':'רק ראש/ת המפלגה שהרכיבה את הקואליציה'];
+ if(r[2]<szl)return[0,SC.cls==='low'?'המפלגה עברה בקושי את אחוז החסימה':'רק לאחת משתי המפלגות הגדולות'];
+ const lvl=own?1:(G.cred>=.75&&sh>=.3?1:G.cred>=.6&&sh>=.15?2:3);
+ if(r[2]<lvl&&r[2]<3)return[0,'אין לכם מספיק מעמד בסיעה'];
  if(r[2]<=2&&!exp)return[0,'דרוש רקע מקצועי מתאים ('+r[3].map(b=>BGS[b]).join(' / ')+')'];return[1,'']}
 function gRoles(){G.phase='role';ls.set('kn-game',G);const L=G.inGov?ROLES:OROLES;
  $('#game').innerHTML=`<div class="card" style="max-width:860px;margin:0 auto"><span class="step">${G.inGov?'חלוקת התיקים':'באופוזיציה'}</span><h2>איזה תפקיד תבקשו?</h2>
- <p class="mute" style="margin-top:0">הרקע שלכם: <b>${BGS[G.bg]||'—'}</b> · אמינות ${Math.round(G.cred*100)}%${G.inGov?` · ${esc(myKey())} מחזיקה ${Math.round((G.myShare||0)*100)}% מהקואליציה`:''}. התפקידים פתוחים לפי גודל המפלגה, המעמד שלכם והידע שלכם.</p><p class="goal">מטרה: ${GOALS[G.goal]||''}</p>
+ <p class="mute" style="margin-top:0">הרקע שלכם: <b>${BGS[G.bg]||'—'}</b> · אמינות ${Math.round(G.cred*100)}%${G.inGov?` · ${esc(myKey())} מחזיקה ${Math.round((G.myShare||0)*100)}% מהקואליציה`:''}. התפקידים פתוחים לפי גודל המפלגה, המעמד שלכם והידע שלכם.</p>${G.inGov?(()=>{const z=sizeClass(myKey());return `<p style="margin:4px 0"><b>${esc(myKey())}: ${z.seats} מנדטים, המקום ה-${z.rank} בגודלה.</b> ${SIZE_TXT[z.cls]}.</p>`})():''}<p class="goal">מטרה: ${GOALS[G.goal]||''}</p>
  <div class="pp">${L.map(r=>{const[a,why]=roleAvail(r);return`<button data-r="${r[0]}" ${a?'':'disabled'} style="--c:${a?'var(--blue)':'var(--line)'}"><b>${r[1]}</b>${r[3].includes(G.bg)?' <span class="step" style="margin:0">מתאים לרקע שלכם</span>':''}<br><span class="small mute">${a?'פתוח עבורכם':esc(why)}</span></button>`}).join('')}</div></div>`;
  $('#game').querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{const r=L.find(x=>x[0]===b.dataset.r);G.role=r[0];G.roleName=r[1];G.fit=r[3].includes(G.bg);G.tr=1;G.score=0;G.ap=2;G.tdone=false;G.tlog=[];G.iss0=issSnapshot();G.consDone=false;G.extDone=false;G.ext={};
   G.cab=null;if(r[0]==='pm'&&G.inGov)return gCabinet();roleGo()});stats()}
