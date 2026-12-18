@@ -111,14 +111,16 @@ async function reveal(c,isNew){const d=document.createElement('div');d.className
  d.innerHTML=`<h2>${['קלף רגיל','קלף נדיר!','קלף אפי!','קלף אגדי!!'][c.r]}</h2><div class="big"><span class="in" id="rin"><span class="bk">הממשלה<br>שלך</span><span class="fr">${cardH(c,true)}</span></span></div>
   <div class="msg" id="rmsg"></div><div class="row"><button class="pri" id="again" ${WALLET.coins<PRICE?'disabled':''}>לסובב שוב · ${PRICE} 🪙</button><button id="toal">לאלבום</button><button id="cls">סגירה</button></div>`;
  document.body.appendChild(d);d.querySelector('#again').focus();
- await wait(REDUCED?0:350);d.querySelector('#rin').classList.add('open');SFX.swish();
- await wait(REDUCED?0:700);
+ /* הכפתורים עובדים מיד, גם לפני שהקלף סיים להתהפך */
+ let gone=false;const close=()=>{if(gone)return;gone=true;d.remove();render()};
+ d.querySelector('#cls').onclick=close;d.querySelector('#toal').onclick=()=>{fam=c.f;tab='a';close()};
+ d.querySelector('#again').onclick=()=>{close();spin()};
+ d.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
+ await wait(REDUCED?0:350);if(gone)return;d.querySelector('#rin').classList.add('open');SFX.swish();
+ await wait(REDUCED?0:700);if(gone)return;
  const F=D.fams[c.f];d.querySelector('#rmsg').innerHTML=isNew?`<b style="color:var(--acc)">חדש באלבום!</b> ${esc(F[0])}: ${ownedIn(c.f)}/${D.cards.filter(x=>x.f===c.f).length}`:`כבר יש לכם את ${esc(c.n)}. קיבלתם <b style="color:var(--acc)">${DUP} 🪙</b> במקום.`;
  if(c.r===3){SFX.win();confetti()}else if(c.r===2)SFX.win();else SFX.pop();
- const close=()=>{d.remove();render()};
- d.querySelector('#cls').onclick=close;d.querySelector('#toal').onclick=()=>{fam=c.f;tab='a';close()};
- d.querySelector('#again').onclick=()=>{d.remove();render();spin()};
- d.addEventListener('keydown',e=>{if(e.key==='Escape')close()})}
+}
 
 /* ===== האלבום ===== */
 const ownedIn=f=>D.cards.filter(c=>c.f===f&&WALLET.has(c.n)).length;
