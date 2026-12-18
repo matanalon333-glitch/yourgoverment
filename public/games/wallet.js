@@ -12,6 +12,9 @@
   const listeners = [];
   let fresh = false;
   if (!W) { W = { c: WELCOME, own: {}, pity: 0, spins: 0, last: null, streak: 0, day: { d: null, draft: 0 }, once: {} }; fresh = true; try { localStorage.setItem(K, JSON.stringify(W)) } catch (e) { } }
+  /* איפוס חד-פעמי של המטבעות (אחרי הסרת הצ'יטים): כל דפדפן חוזר ל-300 מטבעות פעם אחת. האלבום והרקעים נשארים */
+  if (!fresh && W.rs !== 1) { W.c = WELCOME; W.rs = 1; try { localStorage.setItem(K, JSON.stringify(W)) } catch (e) { } }
+  if (fresh) { W.rs = 1; try { localStorage.setItem(K, JSON.stringify(W)) } catch (e) { } }
   delete W.vip; W.own = W.own || {}; W.once = W.once || {}; W.skins = W.skins || {}; W.day = W.day || { d: null, draft: 0 };
 
   /* הודעה קטנה למטה: "+30 🪙 בונוס יומי" */
