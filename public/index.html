@@ -600,7 +600,7 @@ function gElection(){const sh=gShares();for(const k in sh)sh[k]*=R(.94,1.06);con
  <div class="fig" id="ghemi"></div><table class="poll">${ids.map(id=>`<tr${id===mk?' class="me"':''}><td><span class="sw" style="background:${gInfo(id).c}"></span>${esc(id)}</td><td class="n">${seats[id]}</td></tr>`).join('')}</table>
  ${myS?'':`<p class="warn">לא עברתם את אחוז החסימה. זה לא סוף הדרך: אפשר להמשיך לבחירות הבאות עם אותה מפלגה, ולבנות אותה מחדש.</p>`}<div class="row" style="justify-content:flex-end;margin-top:14px"><button id="gquit">משחק חדש</button>${myS?(goalCheck()?'<button class="pri" id="gwin">להגשמת המטרה</button>':'<button class="pri" id="gco">להרכבת הממשלה</button>'):'<button class="pri" id="gnx">להמשיך לבחירות הבאות</button>'}</div></div>`;
  const hs={};ids.forEach(id=>hs[id]=seats[id]);hemiIn($('#ghemi'),hs,gInfo);
- $('#gquit').onclick=gExit;if($('#gco'))$('#gco').onclick=gCoalition;if($('#gwin'))$('#gwin').onclick=()=>gVictory('elect');if($('#gnx'))$('#gnx').onclick=()=>{if(!myS)return nextElections();if(coalTry([mk]).t<61){G.inDead=[mk];return gDeadlock()}nextElections()};stats()}
+ $('#gquit').onclick=gExit;if($('#gco'))$('#gco').onclick=gCoalition;if($('#gwin'))$('#gwin').onclick=()=>gVictory('elect');if($('#gnx'))$('#gnx').onclick=()=>{if(!myS)return nextElections();{const b=coalTry([mk]);if(b.t<61){G.inDead=[mk];return gDeadlock()}otherGov(b)}nextElections()};stats()}
 /* ================= אחרי הבחירות: קואליציה, תפקיד וקדנציה ================= */
 const BGS={none:'אין',army:'קצין/ה בכיר/ה במילואים',econ:'כלכלן/ית',law:'עורך/ת דין',edu:'מחנך/ת',med:'רופא/ה',press:'עיתונאי/ת',social:'פעיל/ה חברתי/ת',biz:'איש/אשת עסקים',rabbi:'רב/רבנית',diplo:'דיפלומט/ית'};
 const GOALS={pm:'להיות ראש/ת הממשלה (רק למי שמקים מפלגה)',senior:'לקבל תיק בכיר: ביטחון, אוצר, חוץ או משפטים',minister:'להיות שר/ה בממשלה',seats:'להגיע ל-10 מנדטים ומעלה',opp:'להוביל את האופוזיציה',full:'לסיים קדנציה מלאה בממשלה',trust:'לסיים את הקדנציה עם 80% אמון ציבור'};
@@ -647,7 +647,7 @@ function gCoalition(){cur=getK(G.n);G.phase='coal';ls.set('kn-game',G);if(!G.cse
  hemiIn($('#ghemi'),hs,id=>id==='אחרים'?{c:'#c8cbd8',pos:[9,9,9]}:gInfo(id));
  $('#game').querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{const id=b.dataset.p;sel.has(id)?sel.delete(id):sel.add(id);G.csel=[...sel];gCoalition()});
  $('#cform').onclick=()=>{const seatsIn=[...sel].reduce((a,k)=>a+seats[k],0);G.coal=[...sel];G.head=head;G.stab=Math.round(70-[...sel].filter(id=>id!==mk&&W[id].v===1).length*10);G.myShare=seats[mk]/seatsIn;G.inGov=true;gRoles()};
- $('#copp').onclick=()=>{G.coal=[];G.inGov=false;G.head=null;G.stab=null;if(coalTry([mk]).t<61){G.inDead=[mk];return gDeadlock()}gRoles()};stats()}
+ $('#copp').onclick=()=>{G.coal=[];G.inGov=false;G.head=null;G.stab=null;{const b=coalTry([mk]);if(b.t<61){G.inDead=[mk];return gDeadlock()}otherGov(b)}gRoles()};stats()}
 const LEAD=()=>!!G&&(G.mode==='own'||!!(G.real&&G.real.lead));
 function roleAvail(r){const mk=myKey(),own=G.mode==='own'||!!(G.real&&G.real.lead),sh=G.myShare||0,bgOk=r[3].includes(G.bg),exp=bgOk||G.cred>=.85;
  if(!G.inGov){const seats=G.result,opp=Object.keys(seats).filter(k=>seats[k]>0&&k!==mk),big=Math.max(0,...opp.map(k=>seats[k]));
@@ -874,18 +874,24 @@ function nextElections(){(G.career=G.career||[]).push(`הכנסת ה-${G.n} (${G
  const tot=G.parties.reduce((a,p)=>a+p.s,0)||1,own=G.mode==='own'?(R0[mk]||0):0;G.parties.forEach(p=>p.s=Math.max(1,Math.round(p.s*(120-own)/tot)));
  if(G.mode==='own'){let n=G.own.n;while(G.parties.some(x=>x.n===n))n+=' (חדשה)';G.own.n=n}
  const prevEra=eraKey(y0);setEra(G.y,true);if(eraKey(G.y)!==prevEra)L(`<b>הציבור השתנה:</b> בשנים האלה הבוחרים מתחלקים לקבוצות חדשות, כמו ${SEG3.slice(0,3).map(s=>s[0]).join(', ')}.`);
- G.rec=G.rec.map(r=>Math.max(.05,r*.85));G.mom=1;G.money+=rep?3e5:6e5;G.round=rep?7:1;G.r0=G.round;G.repeat=false;G.inDead=null;G.ap=3;G.qDone=false;G.dl=null;G.result=null;G.csel=null;G.coal=[];G.role=null;G.roleName=null;G.inGov=false;G.stab=null;G.phase='camp';G.said=(G.said||[]).slice(-12);G.mb=(G.mb||0)*.5;G.jb=(G.jb||0)*.5;
+ G.rec=G.rec.map(r=>Math.max(.05,r*.85));G.mom=1;G.money+=rep?3e5:6e5;G.round=rep?7:1;G.r0=G.round;G.repeat=false;G.inDead=null;G.oc=null;G.ap=3;G.qDone=false;G.dl=null;G.result=null;G.csel=null;G.coal=[];G.role=null;G.roleName=null;G.inGov=false;G.stab=null;G.phase='camp';G.said=(G.said||[]).slice(-12);G.mb=(G.mb||0)*.5;G.jb=(G.jb||0)*.5;
  G.qs=buildQs();G.news=[];(G.lastChanges||[]).forEach(h=>logs.push(h));logs.reverse().forEach(h=>gLog(h));gLog(`מתחילים קמפיין לבחירות לכנסת ה-${G.n} (${G.y})${rep?', בחירות חוזרות אחרי תיקו פוליטי':fell?', בחירות מוקדמות אחרי שהממשלה נפלה':''}.`);G.prev=gAlloc(gShares());showGame()}
-function coalSim(){const R0=G.result||{},ids=Object.keys(R0).filter(k=>R0[k]>0).sort((a,b)=>R0[b]-R0[a]);if(!ids.length)return[];const big=ids[0],c=[big];let t=R0[big];
+function coalSim(){if(G.oc&&G.oc.length)return G.oc;const R0=G.result||{},ids=Object.keys(R0).filter(k=>R0[k]>0).sort((a,b)=>R0[b]-R0[a]);if(!ids.length)return[];const big=ids[0],c=[big];let t=R0[big];
  for(const k of ids.slice(1).sort((a,b)=>dist(gInfo(a).pos,gInfo(big).pos)-dist(gInfo(b).pos,gInfo(big).pos))){if(t>=61)break;if(ok(gInfo(big),gInfo(k))){c.push(k);t+=R0[k]}}return c}
 
 /* תיקו פוליטי: אם אף מפלגה לא מצליחה להרכיב קואליציה של 61, הולכים לבחירות חוזרות בעוד חצי שנה */
-function coalTry(excl){const R0=G.result||{},ids=Object.keys(R0).filter(k=>R0[k]>0&&!excl.includes(k)).sort((a,b)=>R0[b]-R0[a]);let best={c:[],t:0};
- for(const big of ids.slice(0,3)){const c=[big];let t=R0[big];for(const k of ids.filter(x=>x!==big).sort((a,b)=>dist(gInfo(a).pos,gInfo(big).pos)-dist(gInfo(b).pos,gInfo(big).pos))){if(t>=61)break;if(c.every(o=>ok(gInfo(o),gInfo(k)))){c.push(k);t+=R0[k]}}if(t>best.t)best={c,t}}return best}
+function coalTry(excl){const R0=G.result||{},ids=Object.keys(R0).filter(k=>R0[k]>0&&!excl.includes(k)).sort((a,b)=>R0[b]-R0[a]);let best={c:[],t:0};const tries=[];
+ /* כמו במציאות: המשימה עוברת בין ראשי המפלגות הגדולות, וכל אחד/ת מנסה לצרף מפלגות שמוכנות לשבת איתו/ה */
+ for(const big of ids.slice(0,4)){const c=[big];let t=R0[big];for(const k of ids.filter(x=>x!==big).sort((a,b)=>dist(gInfo(a).pos,gInfo(big).pos)-dist(gInfo(b).pos,gInfo(big).pos))){if(t>=61)break;if(ok(gInfo(big),gInfo(k))){c.push(k);t+=R0[k]}}
+  tries.push({c,t});if(t>best.t)best={c,t};if(t>=61)break}
+ best.tries=tries;return best}
+/* מפלגה אחרת הרכיבה ממשלה: נשמר, ומוצג ביומן */
+function otherGov(b){G.oc=b.c.slice();const L=gInfo(b.c[0]).l;gLog(`<b>הנשיא/ה הטיל/ה את הרכבת הממשלה על ${esc(L||b.c[0])}</b>${L?` (${esc(b.c[0])})`:''}, שהצליח/ה להרכיב קואליציה של ${b.t}: ${b.c.map(esc).join(', ')}.`)}
 function repDate(){const m=/(\d+)\.(\d+)\.(\d+)/.exec(G.ed||getK(G.n).d||'');let mo=(m?+m[2]:11)+6,yr=m?+m[3]:G.y;if(mo>12){mo-=12;yr++}return[mo,yr]}
 function gDeadlock(){G.phase='dead';ls.set('kn-game',G);stats();const R0=G.result,b=coalTry(G.inDead||[]),[mo,yr]=repDate(),mk=myKey();
  $('#game').innerHTML=`<div class="card" style="max-width:820px;margin:0 auto"><span class="step">תיקו פוליטי · הכנסת ה-${G.n}</span><h1>אין ממשלה: הולכים לבחירות חוזרות</h1>
- <p style="font-size:18px">אף מפלגה לא הצליחה להרכיב קואליציה של 61 חברי כנסת. ${b.c.length?`הניסיון הקרוב ביותר היה של <b>${esc(b.c[0])}</b>, שהגיעה ל-${b.t} בלבד.`:''}</p>
+ <p style="font-size:18px">אחרי שלא הצלחתם, הנשיא/ה העביר/ה את המשימה לראשי המפלגות האחרות, אחד אחרי השני. אף אחד מהם לא הגיע ל-61.</p>
+ ${(b.tries||[]).length?`<ol style="line-height:1.9;margin:6px 0 12px">${b.tries.map(x=>{const L=gInfo(x.c[0]).l;return `<li><span class="sw" style="background:${gInfo(x.c[0]).c}"></span><b>${esc(L||x.c[0])}</b>${L?` (${esc(x.c[0])})`:''}: הגיע/ה ל-<b>${x.t}</b> מנדטים${x.c.length>1?` <span class="small mute">עם ${x.c.slice(1).map(esc).join(', ')}</span>`:''}</li>`}).join('')}</ol>`:''}
  <p>הכנסת מתפזרת, והבחירות החוזרות ייערכו בעוד חצי שנה, ב${MONTHS[mo-1]} ${yr}. הקמפיין יהיה קצר: 6 חודשים במקום שנה, והמפלגות ייכנסו אליו עם התוצאות של הבחירות האלה.</p>
  ${b.c.length?`<p class="small mute">הגוש הגדול ביותר: ${b.c.map(k=>`<span class="sw" style="background:${gInfo(k).c}"></span>${esc(k)} ${R0[k]}`).join(' · ')}</p>`:''}
  <div class="row" style="justify-content:flex-end;margin-top:14px"><button id="gquit">משחק חדש</button><button class="pri" id="grep">לבחירות החוזרות</button></div></div>`;
