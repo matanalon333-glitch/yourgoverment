@@ -62,17 +62,21 @@
 
   /* כפתור הגלגל בצד המסך, בכל המשחקים (חוץ מהגלגל עצמו) */
   function side() {
-    if (/galgal\.html/.test(location.pathname) || document.getElementById('wl-side')) return;
+    if (/galgal\.html/.test(location.pathname) || document.getElementById('wl-dock')) return;
     css();
-    const s = document.createElement('style'); s.textContent = '#wl-side{position:fixed;left:0;top:50%;transform:translateY(-50%);z-index:35;display:flex;flex-direction:column;align-items:center;gap:2px;width:56px;padding:10px 4px 8px;border-radius:0 16px 16px 0;background:linear-gradient(180deg,#ffe680,#ffd23f 55%,#e0a800);color:#14163a;border:2px solid #14163a;border-left:0;box-shadow:0 6px 18px rgba(0,0,0,.4);text-decoration:none;font:700 12px Heebo,system-ui,sans-serif;line-height:1.1;text-align:center;padding-left:max(4px,env(safe-area-inset-left,0px))}#wl-side .w{font-size:26px;line-height:1;display:inline-block;transition:transform .6s}#wl-side:hover .w{transform:rotate(180deg)}#wl-side b{font-size:13px}#wl-side:focus-visible{outline:3px solid #fff;outline-offset:2px}@media (max-width:560px){#wl-side{width:46px;padding:8px 2px 6px;font-size:10.5px}#wl-side .w{font-size:21px}#wl-side b{font-size:11.5px}}@media (prefers-reduced-motion:reduce){#wl-side .w{transition:none}}';
+    const s = document.createElement('style'); s.textContent = '#wl-dock{position:fixed;left:0;top:50%;transform:translateY(-50%);z-index:35;display:flex;flex-direction:column;align-items:flex-start;gap:8px}#wl-coins{display:flex;flex-direction:column;align-items:center;min-width:56px;padding:6px 4px;border-radius:0 12px 12px 0;background:#14163a;color:#ffd23f;border:2px solid #ffd23f;border-left:0;font:700 12px Heebo,system-ui,sans-serif;line-height:1.15;box-shadow:0 4px 12px rgba(0,0,0,.35);padding-left:max(4px,env(safe-area-inset-left,0px))}#wl-coins span{font-size:18px}#wl-coins b{font-size:13px}#wl-side{display:flex;flex-direction:column;align-items:center;gap:2px;width:56px;padding:10px 4px 8px;border-radius:0 16px 16px 0;background:linear-gradient(180deg,#ffe680,#ffd23f 55%,#e0a800);color:#14163a;border:2px solid #14163a;border-left:0;box-shadow:0 6px 18px rgba(0,0,0,.4);text-decoration:none;font:700 12px Heebo,system-ui,sans-serif;line-height:1.1;text-align:center;padding-left:max(4px,env(safe-area-inset-left,0px))}#wl-side .w{font-size:26px;line-height:1;display:inline-block;transition:transform .6s}#wl-side:hover .w{transform:rotate(180deg)}#wl-side b{font-size:13px}#wl-side:focus-visible{outline:3px solid #fff;outline-offset:2px}@media (max-width:560px){#wl-coins{min-width:46px}#wl-coins b{font-size:11.5px}#wl-side{width:46px;padding:8px 2px 6px;font-size:10.5px}#wl-side .w{font-size:21px}#wl-side b{font-size:11.5px}}@media (prefers-reduced-motion:reduce){#wl-side .w{transition:none}}';
     document.head.appendChild(s);
     const inGames = /\/games\//.test(location.pathname), onMenu = inGames && /\/games\/(index\.html)?$/.test(location.pathname);
     const a = document.createElement('a'); a.id = 'wl-side'; a.href = (inGames ? '' : 'games/') + 'galgal.html';
     if (!onMenu) { a.target = '_blank'; a.rel = 'noopener' }
     a.setAttribute('aria-label', 'גלגל המזל והאלבום, ' + api.coins + ' מטבעות' + (onMenu ? '' : ' (נפתח בלשונית חדשה)'));
-    a.innerHTML = '<span class="w" aria-hidden="true">🎡</span><span>גלגל</span><b id="wl-sc"></b>';
-    const upd = () => { const e = a.querySelector('#wl-sc'); if (e) e.textContent = api.coins.toLocaleString('he-IL') + '🪙' };
-    upd(); listeners.push(upd); document.body.appendChild(a);
+    a.innerHTML = '<span class="w" aria-hidden="true">🎡</span><span>גלגל<br>המזל</span>';
+    a.setAttribute('aria-label', 'גלגל המזל' + (onMenu ? '' : ' (נפתח בלשונית חדשה)'));
+    /* המטבעות: תג נפרד מעל הגלגל */
+    const c = document.createElement('div'); c.id = 'wl-coins'; c.setAttribute('role', 'status'); c.setAttribute('aria-label', 'מטבעות');
+    const upd = () => { c.innerHTML = '<span aria-hidden="true">🪙</span><b></b>'; c.querySelector('b').textContent = api.coins.toLocaleString('he-IL') };
+    upd(); listeners.push(upd);
+    const box = document.createElement('div'); box.id = 'wl-dock'; box.append(c, a); document.body.appendChild(box);
   }
   document.body ? side() : addEventListener('DOMContentLoaded', side);
   if (fresh) toast(WELCOME, 'מתנת פתיחה: 3 סיבובים בגלגל');

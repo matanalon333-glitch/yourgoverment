@@ -2054,15 +2054,15 @@ function achGive(id){const a=achFind(id);if(!a)return;const g=achAll();if(g[id])
  achLab()} /* במקום הישגים: כל רגע כזה נותן מטבעות, והודעה קטנה מראה כמה ולמה */
 /* מטבעות על הישגים שהושגו לפני שהיו מטבעות, ובונוס יומי */
 setTimeout(()=>{try{if(window.WALLET){const n=achCnt();WALLET.once('ach',n*ACH_COIN,'מטבעות על '+n+' הישגים קודמים');WALLET.daily()}}catch(e){}},1200);
-function achLab(){const b=$('#achb');if(b){b.querySelector('span').textContent=`🪙 ${window.WALLET?WALLET.coins.toLocaleString('he-IL'):0} · חנות`;b.title='מטבעות וחנות'}}
+function achLab(){const b=$('#achb');if(b){b.querySelector('span').textContent=`🪙 ${window.WALLET?WALLET.coins.toLocaleString('he-IL'):0} `;b.title='המטבעות שלכם'}}
 try{window.WALLET&&WALLET.on(()=>{try{achLab()}catch(e){}})}catch(e){}
 function achOpen(){const W=window.WALLET,c=W?W.coins:0;gModal(`<h2 style="margin:0">🪙 ${c.toLocaleString('he-IL')} מטבעות</h2>
- <p class="mute" style="margin:6px 0 10px">בחנות קונים סיבובים בגלגל המזל (${100} מטבעות לסיבוב) ואוספים את כל חברי הכנסת מכל הזמנים לאלבום. שרים שבאלבום משתפרים בדראפט.</p>
+ <p class="mute" style="margin:6px 0 10px">בגלגל המזל (${100} מטבעות לסיבוב) אוספים את כל חברי הכנסת מכל הזמנים לאלבום. שרים שבאלבום משתפרים בדראפט.</p>
  <h3 style="margin:8px 0 4px">איך מרוויחים מטבעות</h3><ul style="margin:0;padding-inline-start:20px;line-height:1.8">
  <li>${ACH_COIN} מטבעות על כל רגע חשוב בפעם הראשונה: לעבור את אחוז החסימה, להיכנס לממשלה, לקבל תיק, לנאום במליאה, לשרוד משבר ועוד.</li>
  <li>בונוס יומי: 30, ועוד 50 בכל שבוע ברצף.</li><li>דראפט ממשלה: ניצחון 30, תיקו 15, הפסד 10.</li></ul>
- <div class="row" style="justify-content:flex-end;margin-top:14px"><button id="mx">סגירה</button><a class="pri" href="games/galgal.html" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;justify-content:center;padding:10px 16px;border-radius:12px;background:#ffd23f;color:#14163a;font-weight:700;text-decoration:none">🏪 לחנות</a></div>
- <p class="small mute" style="margin:8px 0 0">החנות נפתחת בלשונית חדשה, והמשחק כאן נשאר שמור.</p>`);$('#mx').onclick=gClose}
+ <div class="row" style="justify-content:flex-end;margin-top:14px"><button id="mx">סגירה</button><a class="pri" href="games/galgal.html" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;justify-content:center;padding:10px 16px;border-radius:12px;background:#ffd23f;color:#14163a;font-weight:700;text-decoration:none">🎡 לגלגל המזל</a></div>
+ <p class="small mute" style="margin:8px 0 0">הגלגל נפתח בלשונית חדשה, והמשחק כאן נשאר שמור.</p>`);$('#mx').onclick=gClose}
 /* ================= שנים נעולות: מתחילים ב-1949, וכל 30 הישגים פותחים את הבחירות הבאות ================= */
 const LK0=()=>Math.max(0,K.findIndex(k=>k.n===1));
 function lkOpen(n){return true}
