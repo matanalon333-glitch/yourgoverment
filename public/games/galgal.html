@@ -114,10 +114,8 @@ async function reveal(c,isNew){const d=document.createElement('div');d.className
  /* הכפתורים עובדים מיד, גם לפני שהקלף סיים להתהפך */
  let gone=false;const close=()=>{if(gone)return;gone=true;d.remove();render()};
  d.querySelector('#cls').onclick=close;d.querySelector('#toal').onclick=()=>{close();go('m')};
- /* "לסובב שוב": בלי הגלגל, ישר קלף חדש שמתהפך */
- d.querySelector('#again').onclick=()=>{if(gone||!WALLET.spend(PRICE))return;gone=true;SFX.coin();
-  const r=roll(),pool=D.cards.filter(x=>x.r===r),c2=pool[Math.floor(Math.random()*pool.length)];
-  const isNew2=WALLET.give(c2.n);if(!isNew2)WALLET.add(DUP,'קלף כפול',true);d.remove();reveal(c2,isNew2)};
+ /* "לסובב שוב": חוזרים לגלגל, הוא מסתובב, ורק אז הקלף נחשף */
+ d.querySelector('#again').onclick=()=>{if(gone||WALLET.coins<PRICE)return;close();spin()};
  d.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
  await wait(REDUCED?0:350);if(gone)return;d.querySelector('#rin').classList.add('open');SFX.swish();
  await wait(REDUCED?0:700);if(gone)return;
