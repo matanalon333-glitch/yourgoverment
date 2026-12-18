@@ -67,6 +67,23 @@ html,body{overflow-x:clip}
 .glow3 .fr .cc{box-shadow:0 0 0 4px #fff3,0 0 60px 14px rgba(245,179,1,.7)}.glow2 .fr .cc{box-shadow:0 0 50px 10px rgba(168,85,247,.6)}
 .res .msg{font-size:1.1em;text-align:center;min-height:1.6em}
 .res .row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;max-width:100%;width:100%}
+.cc.own{cursor:pointer;transition:transform .15s}.cc.own:hover,.cc.own:focus-visible{transform:translateY(-3px)}.cc.own:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.prof>div{max-width:520px;max-height:90vh;overflow:auto;padding:0}
+.prof .ph{display:flex;gap:14px;align-items:center;padding:18px;background:linear-gradient(135deg,var(--fc),#14163a 75%);border-radius:16px 16px 0 0;position:relative}
+.prof .ph .face{width:84px;height:84px;flex:none;border:3px solid var(--rc);border-radius:50%}.prof .ph .face .ini{font-size:30px}
+.prof .ph h2{margin:0;font-size:1.5em;line-height:1.15}.prof .ph .rb2{display:inline-block;margin-top:6px;font-size:.8em;font-weight:700;color:#fff;background:var(--rc);border-radius:999px;padding:2px 10px}
+.prof .x{position:absolute;top:10px;left:10px;width:38px;height:38px;padding:0;border-radius:50%}
+.prof .bd{padding:14px 18px 18px}
+.prof .facts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}
+.prof .facts div{background:rgba(255,255,255,.06);border-radius:10px;padding:8px;text-align:center}.prof .facts b{display:block;font-size:1.35em;color:var(--acc)}.prof .facts small{color:var(--mute)}
+.prof h3{margin:14px 0 6px;font-size:1em}
+.prof .roles{display:flex;gap:6px;flex-wrap:wrap}.prof .roles span{background:rgba(255,210,63,.15);border:1px solid rgba(255,210,63,.4);border-radius:999px;padding:3px 10px;font-size:.9em}
+.prof .tl{list-style:none;margin:0;padding:0;border-inline-start:3px solid var(--line);margin-inline-start:6px}
+.prof .tl li{position:relative;padding:4px 14px 6px;line-height:1.35}
+.prof .tl li::before{content:'';position:absolute;inset-inline-start:-8px;top:9px;width:13px;height:13px;border-radius:50%;background:var(--pc,#7a84a8);border:2px solid var(--card)}
+.prof .tl .kn{font-weight:700}.prof .tl .pt{color:var(--pc2,#fff)}.prof .tl .ld{font-size:.8em;color:var(--acc);font-weight:700}
+.prof .more{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.prof .more a{flex:1 1 auto;text-align:center}
 /* ===== אלבום ===== */
 .fams{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 10px;scroll-snap-type:x proximity}
 .fams button{flex:none;scroll-snap-align:start;display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-width:150px;text-align:start;border-inline-start:6px solid var(--fc)}
@@ -94,7 +111,7 @@ let D=null,tab='w',fam=null,flt='all',rot=0,busy=false;
 
 
 function cardH(c,own,n){const F=D.fams[c.f];const yrs=c.y[0]===c.y[1]?c.y[0]:c.y[0]+'–'+c.y[1];
- return `<div class="cc r${c.r}${own?'':' no'}" style="--fc:${F[1]}"><span class="rb">${RN[c.r]}</span>${n>1?`<span class="cnt">×${n}</span>`:''}${faceHTML(c.n,F[1])}<span class="nm">${esc(c.n)}</span><span class="yr">${yrs} · ${c.k.length?c.k.length+' כנסות':'שר/ה'}</span>${c.m?`<span class="ro">${esc(c.m.join(' · '))}</span>`:''}<span class="fm">${esc(F[0])}</span></div>`}
+ return `<div class="cc r${c.r}${own?' own':' no'}" style="--fc:${F[1]}" data-n="${esc(c.n)}"${own?` role="button" tabindex="0" aria-label="הפרופיל של ${esc(c.n)}"`:''}><span class="rb">${RN[c.r]}</span>${n>1?`<span class="cnt">×${n}</span>`:''}${faceHTML(c.n,F[1])}<span class="nm">${esc(c.n)}</span><span class="yr">${yrs} · ${c.k.length?c.k.length+' כנסות':'שר/ה'}</span>${c.m?`<span class="ro">${esc(c.m.join(' · '))}</span>`:''}<span class="fm">${esc(F[0])}</span></div>`}
 
 /* ===== שני גלגלים: קודם גלגל הכמות (0 עד 4 סיבובים), ואז גלגל הקלפים, שיש בו גם "אין קלף" ===== */
 const /* גלגל הכמות: כל חלק באותו גודל. כמה פעמים כל מספר מופיע = הסיכוי שלו */
@@ -159,6 +176,29 @@ async function results(n,got){const cards=got.filter(Boolean),best=cards.reduce(
   const g=got[i],m=d.querySelector(`[data-m="${i}"]`);
   m.innerHTML=!g?'הסיבוב הלך לאיבוד':g.isNew?'<b style="color:var(--acc)">חדש באלבום!</b>':`כבר היה לכם · <b style="color:var(--acc)">+${DUP} 🪙</b>`}
  if(best===3){SFX.win();confetti()}else if(best===2)SFX.win();else if(!cards.length)SFX.bad()}
+
+/* ===== פרופיל מלא של חבר/ת כנסת: נפתח בלחיצה על קלף שיש לכם ===== */
+let KN=null;const nk=x=>String(x).replace(/["'׳״`]/g,'').replace(/[-־]/g,' ').replace(/\s+/g,' ').trim();
+fetch('data.json').then(r=>r.json()).then(j=>{KN=new Map();for(const k of j.knessets)for(const p of k.parties){const L=p.mks&&p.mks.length?p.mks:p.l?[p.l]:[];L.forEach(m=>{const key=nk(m);if(!KN.has(key))KN.set(key,[]);KN.get(key).push({n:k.n,y:k.y,p:p.n,c:p.c,ld:nk(p.l||'')===key})})}}).catch(()=>{});
+const ord=n=>n===1?'הראשונה':`ה-${n}`;
+function profile(name){const c=D.cards.find(x=>x.n===name);if(!c)return;const own=WALLET.owned()[WALLET.key(c.n)]|0;
+ if(!own){toast('הקלף עוד לא באלבום. סובבו את הגלגל כדי להשיג אותו ולפתוח את הפרופיל.');return}
+ const F=D.fams[c.f],rc=RHEX[c.r],yrs=c.y[0]===c.y[1]?String(c.y[0]):c.y[0]+'–'+c.y[1];
+ const tl=(KN&&KN.get(nk(c.n))||[]).sort((a,b)=>a.n-b.n);const seen=new Set(),rows=tl.filter(t=>!seen.has(t.n)&&seen.add(t.n));
+ const lead=rows.filter(t=>t.ld).length,parties=[...new Set(rows.map(t=>t.p))];
+ const kn=c.k.length?c.k:rows.map(t=>t.n);
+ const span=c.y[1]-c.y[0]+1;
+ const m=document.createElement('div');m.className='modal prof';m.setAttribute('role','dialog');m.setAttribute('aria-modal','true');m.setAttribute('aria-label','הפרופיל של '+c.n);
+ m.innerHTML=`<div style="--fc:${F[1]};--rc:${rc}"><div class="ph">${faceHTML(c.n,F[1])}<div><h2>${esc(c.n)}</h2><div class="small" style="opacity:.85">${esc(F[0])}</div><span class="rb2">${RN[c.r]}${own>1?` · יש לכם ×${own}`:''}</span></div><button class="x" aria-label="סגירה">✕</button></div>
+ <div class="bd"><div class="facts"><div><b>${kn.length||'–'}</b><small>${kn.length===1?'כנסת':'כנסות'}</small></div><div><b dir="ltr" style="font-size:1.05em;white-space:nowrap">${yrs}</b><small>${span>1?`${span} שנים בפוליטיקה`:'שנה אחת'}</small></div><div><b>${lead||parties.length||'–'}</b><small>${lead?(lead===1?'פעם בראש הרשימה':'פעמים בראש הרשימה'):(parties.length===1?'מפלגה':'מפלגות')}</small></div></div>
+ ${c.m?`<h3>תפקידים בממשלה</h3><div class="roles">${c.m.map(r=>`<span>${r==='ראש ממשלה'?'🏛️ ':''}${esc(r)}</span>`).join('')}</div>`:''}
+ ${rows.length?`<h3>בכל כנסת</h3><ul class="tl">${rows.map(t=>`<li style="--pc:${t.c||F[1]}"><span class="kn">הכנסת ${ord(t.n)}</span> <span class="small mute">(${t.y})</span><br><span class="pt">${esc(t.p)}</span>${t.ld?' <span class="ld">· בראש הרשימה</span>':''}</li>`).join('')}</ul>`:kn.length?`<h3>כנסות</h3><p>${kn.map(ord).join(', ')}</p>`:`<p class="mute">כיהן/ה כשר/ה בלי להיות חבר/ת כנסת.</p>`}
+ <h3>בקלף שלכם</h3><p class="small" style="margin:0;line-height:1.6">נדירות: <b style="color:${rc}">${RN[c.r]}</b> (${ODDS[c.r]}% מהקלפים שיוצאים בגלגל הם ${RN[c.r]}). ${c.m?'בדראפט ממשלה הקלף הזה מופיע בלי 🔒 ובלי ירידה בניסיון, כי הוא באלבום שלכם.':'בכל קלף כפול מקבלים 25 מטבעות.'}</p>
+ <div class="more"><a class="back" href="https://he.wikipedia.org/wiki/${encodeURIComponent(c.n.replace(/ /g,'_'))}" target="_blank" rel="noopener">לקריאה נוספת בוויקיפדיה ↗</a></div></div></div>`;
+ document.body.appendChild(m);SFX.pop();const close=()=>{m.remove();document.removeEventListener('keydown',esc_)};const esc_=e=>{if(e.key==='Escape')close()};
+ document.addEventListener('keydown',esc_);m.querySelector('.x').onclick=close;m.onclick=e=>{if(e.target===m)close()};m.querySelector('.x').focus()}
+document.addEventListener('click',e=>{const el=e.target.closest('.cc[data-n]');if(!el||e.target.closest('.prof'))return;if(el.closest('.res')&&!el.closest('.in.open'))return;profile(el.dataset.n)});
+document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches&&e.target.matches('.cc[data-n]')){e.preventDefault();profile(e.target.dataset.n)}});
 
 /* ===== האלבום ===== */
 const ownedIn=f=>D.cards.filter(c=>c.f===f&&WALLET.has(c.n)).length;
