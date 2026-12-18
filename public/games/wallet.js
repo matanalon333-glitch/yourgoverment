@@ -65,28 +65,25 @@
   };
   window.WALLET = api;
 
-  /* כפתור הגלגל בצד המסך, בכל המשחקים (חוץ מהגלגל עצמו) */
-  function side() {
-    if (/(galgal|hanut)\.html/.test(location.pathname) || document.getElementById('wl-dock')) return;
+  /* סרגל עליון בעמודי המשחקים: מטבעות (רק תצוגה), גלגל המזל, חנות, האלבום שלי */
+  function topbar() {
+    if (!/\/games\//.test(location.pathname) || document.getElementById('wl-bar')) return;
     css();
-    const s = document.createElement('style'); s.textContent = '#wl-dock{position:fixed;left:0;top:50%;transform:translateY(-50%);z-index:35;display:flex;flex-direction:column;align-items:flex-start;gap:8px}#wl-coins{display:flex;flex-direction:column;align-items:center;min-width:56px;padding:6px 4px;border-radius:0 12px 12px 0;background:#14163a;color:#ffd23f;border:2px solid #ffd23f;border-left:0;font:700 12px Heebo,system-ui,sans-serif;line-height:1.15;box-shadow:0 4px 12px rgba(0,0,0,.35);padding-left:max(4px,env(safe-area-inset-left,0px))}#wl-coins span{font-size:18px}#wl-coins b{font-size:13px}#wl-side,#wl-shop{display:flex;flex-direction:column;align-items:center;gap:2px;width:56px;padding:10px 4px 8px;border-radius:0 16px 16px 0;background:linear-gradient(180deg,#ffe680,#ffd23f 55%,#e0a800);color:#14163a;border:2px solid #14163a;border-left:0;box-shadow:0 6px 18px rgba(0,0,0,.4);text-decoration:none;font:700 12px Heebo,system-ui,sans-serif;line-height:1.1;text-align:center;padding-left:max(4px,env(safe-area-inset-left,0px))}#wl-shop{background:linear-gradient(180deg,#8fd3ff,#4aa8ff 55%,#2a7fe0)}#wl-side .w,#wl-shop .w{font-size:26px;line-height:1;display:inline-block;transition:transform .6s}#wl-side:hover .w{transform:rotate(180deg)}#wl-side b{font-size:13px}#wl-side:focus-visible,#wl-shop:focus-visible{outline:3px solid #fff;outline-offset:2px}@media (max-width:560px){#wl-dock{gap:6px}#wl-coins{min-width:40px;padding:4px 2px}#wl-coins span{font-size:15px}#wl-coins b{font-size:10.5px}#wl-side,#wl-shop{width:40px;padding:7px 2px}#wl-side>span:not(.w),#wl-shop>span:not(.w){display:none}#wl-side .w,#wl-shop .w{font-size:21px}#wl-side b{font-size:11.5px}}@media (prefers-reduced-motion:reduce){#wl-side .w{transition:none}}';
+    const s = document.createElement('style'); s.textContent = '#wl-bar{position:sticky;top:0;z-index:30;display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:flex-start;padding:8px max(4vw,12px);padding-top:calc(8px + env(safe-area-inset-top,0px));background:rgba(8,18,51,.92);backdrop-filter:blur(6px);border-bottom:1px solid rgba(255,255,255,.14);font:700 14px Heebo,system-ui,sans-serif}#wl-bar a,#wl-bar .c{display:inline-flex;align-items:center;gap:5px;min-height:38px;padding:4px 13px;border-radius:999px;text-decoration:none;color:#eef3ff;background:rgba(255,255,255,.12);white-space:nowrap}#wl-bar a:hover{background:rgba(255,255,255,.22)}#wl-bar a[aria-current]{background:#ffd23f;color:#14163a}#wl-bar a:focus-visible{outline:3px solid #fff;outline-offset:2px}#wl-bar .c{background:#14163a;color:#ffd23f;border:2px solid #ffd23f;cursor:default}#wl-bar .s{display:none}#wl-bar .home{margin-inline-start:auto;background:none;color:#a9bde8;font-weight:500}@media (max-width:480px){#wl-bar{gap:5px;font-size:13px;flex-wrap:nowrap}#wl-bar .l{display:none}#wl-bar .s{display:inline}#wl-bar a,#wl-bar .c{padding:3px 10px;min-height:36px}#wl-bar .home{display:none}}';
     document.head.appendChild(s);
-    const inGames = /\/games\//.test(location.pathname), onMenu = inGames && /\/games\/(index\.html)?$/.test(location.pathname);
-    const a = document.createElement('a'); a.id = 'wl-side'; a.href = (inGames ? '' : 'games/') + 'galgal.html';
-    if (!onMenu) { a.target = '_blank'; a.rel = 'noopener' }
-    a.setAttribute('aria-label', 'גלגל המזל והאלבום, ' + api.coins + ' מטבעות' + (onMenu ? '' : ' (נפתח בלשונית חדשה)'));
-    a.innerHTML = '<span class="w" aria-hidden="true">🎡</span><span>גלגל<br>המזל</span>';
-    a.setAttribute('aria-label', 'גלגל המזל' + (onMenu ? '' : ' (נפתח בלשונית חדשה)'));
-    /* המטבעות: תג נפרד מעל הגלגל */
-    const c = document.createElement('div'); c.id = 'wl-coins'; c.setAttribute('role', 'status'); c.setAttribute('aria-label', 'מטבעות');
-    const upd = () => { c.innerHTML = '<span aria-hidden="true">🪙</span><b></b>'; c.querySelector('b').textContent = api.coins.toLocaleString('he-IL') };
-    upd(); listeners.push(upd);
-    const h = document.createElement('a'); h.id = 'wl-shop'; h.href = (inGames ? '' : 'games/') + 'hanut.html';
-    if (!onMenu) { h.target = '_blank'; h.rel = 'noopener' }
-    h.setAttribute('aria-label', 'החנות' + (onMenu ? '' : ' (נפתחת בלשונית חדשה)'));
-    h.innerHTML = '<span class="w" aria-hidden="true">🏪</span><span>חנות</span>';
-    const box = document.createElement('div'); box.id = 'wl-dock'; box.append(c, a, h); document.body.appendChild(box);
+    const bar = document.createElement('nav'); bar.id = 'wl-bar'; bar.setAttribute('aria-label', 'מטבעות, גלגל, חנות ואלבום');
+    const c = document.createElement('span'); c.className = 'c'; c.setAttribute('role', 'status'); c.setAttribute('aria-label', 'מטבעות');
+    const upd = () => { c.textContent = '🪙 ' + api.coins.toLocaleString('he-IL') }; upd(); listeners.push(upd);
+    bar.appendChild(c);
+    const here = location.pathname.split('/').pop() + location.hash;
+    [['galgal.html', '🎡 גלגל<span class="l"> המזל</span>'], ['hanut.html', '🏪 חנות'], ['galgal.html#mine', '📒 <span class="l">האלבום שלי</span><span class="s">אלבום</span>'], ['./', 'למשחקים', 'home']].forEach(([h, t, cls]) => {
+      const a = document.createElement('a'); a.href = h; a.innerHTML = t; if (cls) a.className = cls;
+      if (h === here || (h === 'galgal.html' && here === 'galgal.html#album')) a.setAttribute('aria-current', 'page');
+      bar.appendChild(a);
+    });
+    document.body.prepend(bar);
+    addEventListener('hashchange', () => { const h2 = location.pathname.split('/').pop() + location.hash; bar.querySelectorAll('a').forEach(a => { const m = a.getAttribute('href') === h2 || (a.getAttribute('href') === 'galgal.html' && /galgal\.html(#album)?$/.test(h2)); m ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current') }) });
   }
-  document.body ? side() : addEventListener('DOMContentLoaded', side);
+  document.body ? topbar() : addEventListener('DOMContentLoaded', topbar);
   if (fresh) toast(WELCOME, 'מתנת פתיחה: 3 סיבובים בגלגל');
 })();

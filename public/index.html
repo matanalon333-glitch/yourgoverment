@@ -1088,9 +1088,9 @@ const tree=(P,i,j,s)=>{const[x,y]=P(i,j,0);return`<rect x="${x-1.5}" y="${y-s*.5
 const MU={ctx:null,on:false,timer:null,next:0,step:0,si:0};
 /* רקעים נעולים: נפתחים במטבעות (games/wallet.js) */
 const skinOK=s=>!window.WALLET||WALLET.hasSkin(s);
-function skinLabels(){const sel=$('#skinsel');if(!sel||!window.WALLET)return;[...sel.options].forEach(o=>{const k=WALLET.SKINS[o.value];if(!k)return;const ok=WALLET.hasSkin(o.value);o.textContent=(ok?'':'🔒 ')+k[0]+(ok?'':' · '+k[1]+' 🪙')})}
+function skinLabels(){const sel=$('#skinsel');if(!sel||!window.WALLET)return;[...sel.options].forEach(o=>{const k=WALLET.SKINS[o.value];if(!k)return;const ok=WALLET.hasSkin(o.value);o.textContent=(ok?'':'🔒 ')+k[0]+(ok?'':' · נעול')})}
 function skinLocked(id){const k=WALLET.SKINS[id];gModal(`<h2 style="margin:0">🔒 ${esc(k[0])}</h2><p>הרקע הזה נפתח ב-${k[1]} מטבעות, והוא נשאר שלכם. יש לכם ${WALLET.coins.toLocaleString('he-IL')} מטבעות.</p>
- <div class="row" style="justify-content:flex-end;gap:8px;flex-wrap:wrap"><button id="mx">סגירה</button>${WALLET.coins>=k[1]?`<button class="pri" id="skb">לפתוח עכשיו · ${k[1]} 🪙</button>`:`<a href="games/hanut.html" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;padding:10px 16px;border-radius:12px;background:#ffd23f;color:#14163a;font-weight:700;text-decoration:none">לחנות</a>`}</div>`);
+ <div class="row" style="justify-content:flex-end;gap:8px;flex-wrap:wrap"><button id="mx">סגירה</button>${WALLET.coins>=k[1]?`<button class="pri" id="skb">לפתוח עכשיו · ${k[1]} 🪙</button>`:`<a href="games/hanut.html" style="display:inline-flex;align-items:center;padding:10px 16px;border-radius:12px;background:#ffd23f;color:#14163a;font-weight:700;text-decoration:none">לחנות</a>`}</div>`);
  $('#mx').onclick=gClose;const b=$('#skb');if(b)b.onclick=()=>{if(WALLET.buySkin(id)){gClose();setSkin(id)}}}
 function setSkin(s){if(!['cards','classic','poster','note','paper','arcade','tv90','term'].includes(s))s='classic';if(!skinOK(s)){const want=s;if(document.documentElement.dataset.skin!==s&&window.WALLET&&document.body)setTimeout(()=>skinLocked(want),0);s=skinOK(document.documentElement.dataset.skin)?document.documentElement.dataset.skin:'cards'}document.documentElement.dataset.skin=s;const sel=$('#skinsel');if(sel)sel.value=s;ls.set('kn-skin',s);skinLabels()}
 $('#skinsel').onchange=e=>setSkin(e.target.value);
@@ -2070,7 +2070,7 @@ function achOpen(){const W=window.WALLET,c=W?W.coins:0;gModal(`<h2 style="margin
  <h3 style="margin:8px 0 4px">איך מרוויחים מטבעות</h3><ul style="margin:0;padding-inline-start:20px;line-height:1.8">
  <li>${ACH_COIN} מטבעות על כל רגע חשוב בפעם הראשונה: לעבור את אחוז החסימה, להיכנס לממשלה, לקבל תיק, לנאום במליאה, לשרוד משבר ועוד.</li>
  <li>בונוס יומי: 30, ועוד 50 בכל שבוע ברצף.</li><li>דראפט ממשלה: ניצחון 30, תיקו 15, הפסד 10.</li></ul>
- <div class="row" style="justify-content:flex-end;margin-top:14px"><button id="mx">סגירה</button><a class="pri" href="games/galgal.html" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;justify-content:center;padding:10px 16px;border-radius:12px;background:#ffd23f;color:#14163a;font-weight:700;text-decoration:none">🎡 לגלגל המזל</a></div>
+ <div class="row" style="justify-content:flex-end;margin-top:14px"><button id="mx">סגירה</button><a class="pri" href="games/galgal.html" style="display:inline-flex;align-items:center;justify-content:center;padding:10px 16px;border-radius:12px;background:#ffd23f;color:#14163a;font-weight:700;text-decoration:none">🎡 לגלגל המזל</a></div>
  <p class="small mute" style="margin:8px 0 0">הגלגל נפתח בלשונית חדשה, והמשחק כאן נשאר שמור.</p>`);$('#mx').onclick=gClose}
 /* ================= שנים נעולות: מתחילים ב-1949, וכל 30 הישגים פותחים את הבחירות הבאות ================= */
 const LK0=()=>Math.max(0,K.findIndex(k=>k.n===1));
@@ -2126,7 +2126,8 @@ function crdPut(){if($('#crd'))return;const card=$('#game .card');if(!card)retur
 {const _rt=gRetire;gRetire=function(){_rt.apply(this,arguments);try{crdPut()}catch(e){}}}
 {const _os=gOusted;gOusted=function(){_os.apply(this,arguments);try{crdPut()}catch(e){}}}
 /* כפתור הישגים בכותרת */
-try{const mb=$('#mus');if(mb&&!$('#achb')){const b=document.createElement('button');b.id='achb';b.className='tbtn';b.innerHTML='<span></span>';b.onclick=achOpen;mb.before(b);achLab()}}catch(e){}
+try{const mb=$('#mus');if(mb&&!$('#achb')){const b=document.createElement('span');b.id='achb';b.className='tbtn';b.setAttribute('role','status');b.setAttribute('aria-label','מטבעות');b.style.cursor='default';b.innerHTML='<span></span>';mb.before(b);
+ [['games/galgal.html','🎡 גלגל המזל'],['games/hanut.html','🏪 חנות'],['games/galgal.html#mine','📒 האלבום שלי']].forEach(([h,t])=>{const a=document.createElement('a');a.className='tbtn';a.href=h;a.textContent=t;a.style.textDecoration='none';a.style.fontWeight='700';mb.before(a)});achLab()}}catch(e){}
 try{dPaint()}catch(e){}
 
 /* ================= יריבים שמגיבים ================= */

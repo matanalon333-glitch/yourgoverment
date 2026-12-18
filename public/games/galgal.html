@@ -67,8 +67,8 @@
 @media (max-width:700px){.wwrap{grid-template-columns:1fr}.grid{grid-template-columns:repeat(auto-fill,minmax(108px,1fr));gap:8px}.cc{min-height:160px}.cc .face{width:46px;height:46px}.cc .nm{font-size:12.5px}}
 </style></head><body>
 <div id="app">
- <div class="top"><h1>גלגל המזל</h1><span class="coins" aria-live="polite"><span id="coin">0</span> 🪙</span></div>
- <div class="tabs" role="tablist"><button role="tab" id="t1" aria-selected="true">🎡 הגלגל</button><button role="tab" id="t2" aria-selected="false">📒 האלבום <span id="acnt"></span></button></div>
+ <div class="top"><h1 id="ttl">גלגל המזל</h1></div>
+ <div class="tabs" role="tablist"><button role="tab" id="t1" aria-selected="true">🎡 הגלגל</button><button role="tab" id="t3" aria-selected="false">📒 האלבום שלי <span id="mcnt"></span></button><button role="tab" id="t2" aria-selected="false">📚 כל חברי הכנסת</button></div>
  <section id="vw"></section>
  <p style="margin-top:28px"><a class="back" href="./">חזרה למשחקים</a> · <a class="back" href="../">למשחק הראשי</a></p>
 </div>
@@ -79,7 +79,7 @@
 const PRICE=100,DUP=25;
 const RN=['רגיל','נדיר','אפי','אגדי'],ODDS=[60,28,10,2],RC=['var(--r0)','var(--r1)','var(--r2)','var(--r3)'],RHEX=['#9aa3b8','#3b82f6','#a855f7','#f5b301'];
 let D=null,tab='w',fam=null,flt='all',rot=0,busy=false;
-const coinEl=$('#coin');const showCoins=()=>{coinEl.textContent=WALLET.coins.toLocaleString('he-IL')};WALLET.on(showCoins);showCoins();
+
 
 function cardH(c,own,n){const F=D.fams[c.f];const yrs=c.y[0]===c.y[1]?c.y[0]:c.y[0]+'–'+c.y[1];
  return `<div class="cc r${c.r}${own?'':' no'}" style="--fc:${F[1]}"><span class="rb">${RN[c.r]}</span>${n>1?`<span class="cnt">×${n}</span>`:''}${faceHTML(c.n,F[1])}<span class="nm">${esc(c.n)}</span><span class="yr">${yrs} · ${c.k.length?c.k.length+' כנסות':'שר/ה'}</span>${c.m?`<span class="ro">${esc(c.m.join(' · '))}</span>`:''}<span class="fm">${esc(F[0])}</span></div>`}
@@ -109,11 +109,11 @@ async function spin(){if(busy||!WALLET.spend(PRICE))return;busy=true;$('#spin').
 
 async function reveal(c,isNew){const d=document.createElement('div');d.className='res'+(c.r>=2?' glow'+c.r:'');d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');
  d.innerHTML=`<h2>${['קלף רגיל','קלף נדיר!','קלף אפי!','קלף אגדי!!'][c.r]}</h2><div class="big"><span class="in" id="rin"><span class="bk">הממשלה<br>שלך</span><span class="fr">${cardH(c,true)}</span></span></div>
-  <div class="msg" id="rmsg"></div><div class="row"><button class="pri" id="again" ${WALLET.coins<PRICE?'disabled':''}>לסובב שוב · ${PRICE} 🪙</button><button id="toal">לאלבום</button><button id="cls">סגירה</button></div>`;
+  <div class="msg" id="rmsg"></div><div class="row"><button class="pri" id="again" ${WALLET.coins<PRICE?'disabled':''}>לסובב שוב · ${PRICE} 🪙</button><button id="toal">לאלבום שלי</button><button id="cls">סגירה</button></div>`;
  document.body.appendChild(d);d.querySelector('#again').focus();
  /* הכפתורים עובדים מיד, גם לפני שהקלף סיים להתהפך */
  let gone=false;const close=()=>{if(gone)return;gone=true;d.remove();render()};
- d.querySelector('#cls').onclick=close;d.querySelector('#toal').onclick=()=>{fam=c.f;tab='a';close()};
+ d.querySelector('#cls').onclick=close;d.querySelector('#toal').onclick=()=>{close();go('m')};
  /* "לסובב שוב": בלי הגלגל, ישר קלף חדש שמתהפך */
  d.querySelector('#again').onclick=()=>{if(gone||!WALLET.spend(PRICE))return;gone=true;SFX.coin();
   const r=roll(),pool=D.cards.filter(x=>x.r===r),c2=pool[Math.floor(Math.random()*pool.length)];
@@ -137,9 +137,24 @@ function renderAlbum(){const fs=Object.keys(D.fams).filter(f=>D.cards.some(c=>c.
   <p class="small mute" style="margin-top:14px">המשפחות מקבצות מפלגות שהתאחדו או המשיכו זו את זו. כל חבר/ת כנסת שייך/ת למשפחה שבה כיהן/כיהנה הכי הרבה כנסות.</p>`;
  $$('[data-f]').forEach(b=>b.onclick=()=>{fam=b.dataset.f;renderAlbum()});$('#flt').onchange=e=>{flt=e.target.value;renderAlbum()}}
 
-function render(){$('#t1').setAttribute('aria-selected',tab==='w');$('#t2').setAttribute('aria-selected',tab==='a');$('#acnt').textContent=D?`${WALLET.count()}/${D.cards.length}`:'';tab==='w'?renderWheel():renderAlbum()}
-$('#t1').onclick=()=>{tab='w';render()};$('#t2').onclick=()=>{tab='a';render()};
-if(location.hash==='#album')tab='a';
+/* ===== האלבום שלי: רק מי שיש לכם, לפי משפחות ===== */
+let msort='r';
+function renderMine(){const own=WALLET.owned(),mine=D.cards.filter(c=>own[WALLET.key(c.n)]);
+ if(!mine.length){$('#vw').innerHTML=`<div class="card2" style="background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px;text-align:center"><h2 style="margin:0 0 6px">האלבום שלכם עוד ריק</h2><p class="mute">כל סיבוב בגלגל מוסיף חבר/ת כנסת לאלבום.</p><button class="pri" id="gow">🎡 לסובב את הגלגל</button></div>`;$('#gow').onclick=()=>go('w');return}
+ const by=msort==='r'?(a,b)=>b.r-a.r||a.y[0]-b.y[0]:(a,b)=>a.y[0]-b.y[0]||a.n.localeCompare(b.n,'he');
+ const fs=Object.keys(D.fams).filter(f=>mine.some(c=>c.f===f)).sort((a,b)=>mine.filter(c=>c.f===b).length-mine.filter(c=>c.f===a).length);
+ const cnt=[0,0,0,0];mine.forEach(c=>cnt[c.r]++);
+ $('#vw').innerHTML=`<div class="filt"><h2 style="margin:0;flex:1 1 auto">יש לכם ${mine.length} מתוך ${D.cards.length}</h2><label class="small mute" for="ms">סידור</label><select id="ms"><option value="r" ${msort==='r'?'selected':''}>לפי נדירות</option><option value="y" ${msort==='y'?'selected':''}>לפי שנים</option></select></div>
+  <p class="mute small" style="margin:0 0 10px">${RN.map((n,r)=>`${n}: ${cnt[r]}`).reverse().join(' · ')}</p>
+  ${fs.map(f=>{const L=mine.filter(c=>c.f===f).sort(by),n=D.cards.filter(c=>c.f===f).length;return `<h3 style="margin:18px 0 8px;border-inline-start:6px solid ${D.fams[f][1]};padding-inline-start:8px">${esc(D.fams[f][0])} <span class="mute small">${L.length}/${n}</span></h3><div class="grid">${L.map(c=>cardH(c,true,own[WALLET.key(c.n)])).join('')}</div>`}).join('')}`;
+ $('#ms').onchange=e=>{msort=e.target.value;renderMine()}}
+function render(){[['t1','w'],['t3','m'],['t2','a']].forEach(([id,t])=>$('#'+id).setAttribute('aria-selected',tab===t));$('#mcnt').textContent=D?`(${WALLET.count()})`:'';
+ $('#ttl').textContent=tab==='m'?'האלבום שלי':tab==='a'?'כל חברי הכנסת':'גלגל המזל';tab==='w'?renderWheel():tab==='m'?renderMine():renderAlbum()}
+const HASH={w:'',m:'#mine',a:'#album'};
+function go(t){tab=t;if(location.hash!==HASH[t])history.replaceState(null,'',location.pathname+HASH[t]);dispatchEvent(new HashChangeEvent('hashchange'));render()}
+$('#t1').onclick=()=>go('w');$('#t2').onclick=()=>go('a');$('#t3').onclick=()=>go('m');
+const fromHash=()=>location.hash==='#mine'?'m':location.hash==='#album'?'a':'w';tab=fromHash();
+addEventListener('hashchange',()=>{const t=fromHash();if(t!==tab&&D){tab=t;render()}});
 fetch('cards.json').then(r=>r.json()).then(j=>{D=j;WALLET.daily();render()}).catch(()=>{$('#vw').innerHTML='<p class="warn">לא הצלחנו לטעון את הקלפים. נסו לרענן.</p>'});
 }
 </script></body></html>

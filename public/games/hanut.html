@@ -26,13 +26,13 @@ h2{margin:22px 0 4px}
 .links{margin-top:26px}
 </style></head><body>
 <div id="app">
- <div class="top"><h1>🏪 החנות</h1><span class="coins" aria-live="polite"><span id="coin">0</span> 🪙</span></div>
+ <div class="top"><h1>🏪 החנות</h1></div>
  <h2>🎨 רקעים למשחק</h2>
  <p class="sub">קלאסי ומסך פתיחה פתוחים לכולם. את השאר פותחים במטבעות, והם נשארים שלכם. אחרי שבוחרים, הרקע מופיע במשחק הראשי (בטעינה הבאה שלו).</p>
  <div class="grid" id="skins"></div>
  <h2>🚀 שדרוגי קריירה</h2>
  <div class="soon">בקרוב: שדרוגים שמשפרים את תחילת הקריירה בממשלה.</div>
- <p class="links"><a class="back" href="../">חזרה למשחק הראשי</a> · <a class="back" href="./">למשחקים</a> · <a class="back" href="galgal.html">לגלגל המזל</a></p>
+ <p class="links"><a class="back" href="../">חזרה למשחק הראשי</a></p>
 </div>
 <script src="common.js"></script>
 <script src="wallet.js"></script>
@@ -49,7 +49,7 @@ const LOOK={cards:['linear-gradient(180deg,#16306a,#0b1a3a)','#13284d','#eef3ff'
  term:['#010a03','#031208','#4dff7a','#4dff7a','#000','0','0 0 14px #0f5a2655',"'Courier New',monospace"]};
 const curSkin=()=>{try{return JSON.parse(localStorage.getItem('kn-skin'))||'cards'}catch(e){return 'cards'}};
 const setCur=id=>{try{localStorage.setItem('kn-skin',JSON.stringify(id))}catch(e){}};
-const coinEl=$('#coin');const showCoins=()=>{coinEl.textContent=WALLET.coins.toLocaleString('he-IL')};
+const showCoins=()=>{};
 function render(){showCoins();const cur=curSkin();
  $('#skins').innerHTML=Object.entries(WALLET.SKINS).map(([id,[nm,price]])=>{const L=LOOK[id],own=WALLET.hasSkin(id),miss=price-WALLET.coins;
   const btn=own?(id===cur?`<button disabled>✓ בשימוש</button>`:`<button class="pri" data-use="${id}">להשתמש ברקע הזה</button>`)
