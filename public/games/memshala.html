@@ -172,8 +172,8 @@ async function animEv(e,st){
   await wait(380);
  }
  if(e.k==='win'){caption(`🏛️ ${esc(st.players[e.pi].name)} מרכיב/ה ממשלה!`);SFX.win();confetti();banner(e.pi===ME?'ניצחתם! ממשלה!':'ממשלה!');buzz([60,60,120]);
-   /* ניצחון ב"ממשלה!": 50 מטבעות (עד 150 ביום), כמו ניצחון בדראפט */
-   const gid=st.t0+'|'+st.k.n;if(e.pi===ME&&window.WALLET&&window.__mwPaid!==gid){window.__mwPaid=gid;const g=WALLET.earn('memshala',50,'ניצחון בממשלה!',150);toast(g?`+${g} 🪙 על הניצחון`:'הגעתם לתקרת המטבעות מ"ממשלה!" להיום')}
+   /* ניצחון ב"ממשלה!": 20 מטבעות (עד 100 ביום), כמו ניצחון בדראפט */
+   const gid=st.t0+'|'+st.k.n;if(e.pi===ME&&window.WALLET&&window.__mwPaid!==gid){window.__mwPaid=gid;const g=WALLET.earn('memshala',20,'ניצחון בממשלה!',100);toast(g?`+${g} 🪙 על הניצחון`:'הגעתם לתקרת המטבעות מ"ממשלה!" להיום')}
    await wait(900)}
 }
 const show=animQueue(async st=>{
