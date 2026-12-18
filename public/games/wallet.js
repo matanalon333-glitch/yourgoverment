@@ -1,0 +1,63 @@
+/* ארנק משותף לכל המשחקים: מטבעות, קלפים באלבום ובונוס יומי.
+   נשמר בדפדפן (localStorage) תחת yg-wallet, כך שהמשחק הראשי, הדראפט והגלגל רואים אותו דבר. */
+(function () {
+  const K = 'yg-wallet', WELCOME = 300, DAILY = 30, STREAK7 = 50;
+  const ALIAS = { 'אברהם בייגה שוחט': 'אברהם שוחט', 'חיים יוסף צדוק': 'חיים צדוק', 'אהרן ידלין': 'אהרון ידלין', 'יולי יואל אדלשטיין': 'יולי אדלשטיין', 'משה חיים שפירא': 'חיים משה שפירא', 'ישראל ישעיהו שרעבי': 'ישראל ישעיהו' };
+  const norm = n => String(n).replace(/\(.*?\)/g, '').replace(/["'׳״`]/g, '').replace(/[-–]/g, ' ').replace(/\s+/g, ' ').trim();
+  const key = n => { const k = norm(n); return ALIAS[k] || k };
+  const today = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0') };
+  const load = () => { try { const v = JSON.parse(localStorage.getItem(K)); if (v && typeof v === 'object') return v } catch (e) { } return null };
+  let W = load();
+  const save = () => { try { localStorage.setItem(K, JSON.stringify(W)) } catch (e) { } listeners.forEach(f => { try { f(W) } catch (e) { } }) };
+  const listeners = [];
+  let fresh = false;
+  if (!W) { W = { c: WELCOME, own: {}, pity: 0, spins: 0, last: null, streak: 0, day: { d: null, draft: 0 }, once: {} }; fresh = true; try { localStorage.setItem(K, JSON.stringify(W)) } catch (e) { } }
+  W.own = W.own || {}; W.once = W.once || {}; W.day = W.day || { d: null, draft: 0 };
+
+  /* הודעה קטנה למטה: "+30 🪙 בונוס יומי" */
+  function css() {
+    if (document.getElementById('wl-css')) return;
+    const s = document.createElement('style'); s.id = 'wl-css';
+    s.textContent = '.wl-t{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:9999;display:flex;align-items:center;gap:8px;background:#14163a;color:#fff;border:2px solid #ffd23f;border-radius:999px;padding:8px 16px;font:700 15px Heebo,system-ui,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.4);animation:wlin .35s ease-out}.wl-t b{color:#ffd23f;font-size:17px}@keyframes wlin{from{opacity:0;transform:translate(-50%,16px)}to{opacity:1;transform:translate(-50%,0)}}@media (prefers-reduced-motion:reduce){.wl-t{animation:none}}';
+    (document.head || document.documentElement).appendChild(s);
+  }
+  let tq = Promise.resolve();
+  function toast(n, why) {
+    tq = tq.then(() => new Promise(r => {
+      const go = () => { css(); const t = document.createElement('div'); t.className = 'wl-t'; t.setAttribute('role', 'status'); t.innerHTML = '<b>' + (n > 0 ? '+' : '') + n + ' 🪙</b><span></span>'; t.querySelector('span').textContent = why || ''; document.body.appendChild(t); setTimeout(() => { t.remove(); r() }, 2300) };
+      document.body ? go() : addEventListener('DOMContentLoaded', go);
+    }));
+  }
+
+  const api = {
+    get coins() { return W.c | 0 },
+    get spins() { return W.spins | 0 },
+    get pity() { return W.pity | 0 },
+    set pity(v) { W.pity = v; save() },
+    key,
+    add(n, why, quiet) { n = Math.round(n); if (!n) return 0; W.c = Math.max(0, (W.c | 0) + n); save(); if (!quiet) toast(n, why); return n },
+    spend(n) { if ((W.c | 0) < n) return false; W.c -= n; W.spins = (W.spins | 0) + 1; save(); return true },
+    has(name) { return !!W.own[key(name)] },
+    give(name) { const k = key(name); const isNew = !W.own[k]; W.own[k] = (W.own[k] || 0) + 1; save(); return isNew },
+    count() { return Object.keys(W.own).length },
+    owned() { return Object.assign({}, W.own) },
+    /* פרס חד-פעמי (למשל על הישגים שהושגו לפני שהיו מטבעות) */
+    once(id, n, why) { if (W.once[id]) return 0; W.once[id] = today(); save(); return n > 0 ? api.add(n, why) : 0 },
+    /* מטבעות מהדראפט: עד 150 ביום */
+    earnDraft(n, why) { const d = today(); if (W.day.d !== d) W.day = { d, draft: 0 }; const left = Math.max(0, 150 - W.day.draft), g = Math.min(n, left); W.day.draft += g; save(); if (g) api.add(g, why); return g },
+    /* בונוס יומי: 30, ועוד 50 בכל יום שביעי ברצף */
+    daily() {
+      const d = today(); if (W.last === d) return 0;
+      const y = new Date(); y.setDate(y.getDate() - 1); const yd = y.getFullYear() + '-' + String(y.getMonth() + 1).padStart(2, '0') + '-' + String(y.getDate()).padStart(2, '0');
+      W.streak = W.last === yd ? (W.streak | 0) + 1 : 1; W.last = d; save();
+      let g = api.add(DAILY, 'בונוס יומי · יום ' + W.streak + ' ברצף');
+      if (W.streak % 7 === 0) g += api.add(STREAK7, 'שבוע שלם ברצף!');
+      return g;
+    },
+    get streak() { return W.streak | 0 },
+    on(f) { listeners.push(f) },
+    fresh
+  };
+  window.WALLET = api;
+  if (fresh) toast(WELCOME, 'מתנת פתיחה: 3 סיבובים בגלגל');
+})();

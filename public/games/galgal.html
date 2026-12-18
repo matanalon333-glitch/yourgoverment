@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>גלגל המזל · הממשלה שלך</title>
+<meta name="description" content="אוספים את כל חברי הכנסת מכל הזמנים: מסובבים גלגל מזל ב-100 מטבעות, ומשלימים אלבום לפי משפחות מפלגות.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700&family=Secular+One&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="games.css">
+<style>
+:root{--r0:#9aa3b8;--r1:#3b82f6;--r2:#a855f7;--r3:#f5b301}
+#app{max-width:1000px;margin:0 auto;padding:12px max(4vw,16px) 40px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.top h1{margin:0;font-size:clamp(1.6em,5vw,2.2em)}
+.coins{display:inline-flex;align-items:center;gap:6px;background:#14163a;border:2px solid var(--acc);border-radius:999px;padding:6px 14px;font-family:'Secular One';font-size:1.25em;color:var(--acc)}
+.tabs{display:flex;gap:8px;margin:14px 0}
+.tabs button{flex:1;font-weight:700}.tabs button[aria-selected="true"]{background:var(--acc);color:#14163a;border-color:#c99a00}
+/* ===== הגלגל ===== */
+.wwrap{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:20px;align-items:center}
+.wheel{position:relative;width:min(100%,460px);aspect-ratio:1;margin:0 auto}
+.disc{position:absolute;inset:0;border-radius:50%;border:8px solid #ffd23f;box-shadow:0 0 0 6px #14163a,0 18px 50px rgba(0,0,0,.55),inset 0 0 40px rgba(0,0,0,.35);
+ background:conic-gradient(from 0deg,var(--seg));transition:transform 4.6s cubic-bezier(.12,.62,.08,1)}
+.disc::after{content:'';position:absolute;inset:0;border-radius:50%;background:repeating-conic-gradient(from 0deg,rgba(255,255,255,.0) 0 8.5deg,rgba(0,0,0,.18) 8.5deg 9deg)}
+.ptr{position:absolute;top:-14px;left:50%;transform:translateX(-50%);width:0;height:0;border-left:20px solid transparent;border-right:20px solid transparent;border-top:38px solid #fff;filter:drop-shadow(0 4px 4px rgba(0,0,0,.5));z-index:3}
+.hub{position:absolute;inset:31%;border-radius:50%;z-index:2;display:grid;place-items:center;text-align:center;background:radial-gradient(circle at 40% 35%,#ffe680,#ffd23f 45%,#c99a00);color:#14163a;border:5px solid #14163a;box-shadow:0 8px 20px rgba(0,0,0,.45);font-family:'Secular One';font-size:clamp(15px,3.6vw,22px);line-height:1.15;padding:0;align-content:center;gap:4px;min-height:0}
+.hub small{display:block;font-family:Heebo;font-weight:700;font-size:.62em}
+.hub:disabled{filter:grayscale(.6);opacity:.85}
+.side h2{margin:0 0 6px}
+.odds{display:grid;gap:6px;margin:10px 0}
+.odds div{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:7px 10px}
+.odds i{width:14px;height:14px;border-radius:4px;flex:none}.odds b{margin-inline-start:auto;font-family:'Secular One'}
+.pity{margin:10px 0;font-size:.92em;color:var(--mute)}.pity .bar{height:8px;border-radius:4px;background:#0e1b4a;overflow:hidden;margin-top:5px}.pity .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--r1),var(--r2));transition:width .4s}
+.earn{font-size:.9em;color:var(--mute);line-height:1.7;margin-top:12px}.earn b{color:var(--ink)}
+/* ===== קלף ===== */
+.cc{--rc:var(--r0);position:relative;border-radius:14px;background:linear-gradient(165deg,#fff,#e8edfb);color:#14163a;border:3px solid var(--rc);padding:10px 8px 8px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:3px;box-shadow:0 5px 14px rgba(0,0,0,.35);min-height:178px}
+.cc.r1{--rc:var(--r1)}.cc.r2{--rc:var(--r2)}.cc.r3{--rc:var(--r3);background:linear-gradient(165deg,#fffbe8,#ffe9a8)}
+.cc .rb{position:absolute;top:6px;right:6px;font-size:10px;font-weight:700;color:#fff;background:var(--rc);border-radius:999px;padding:1px 7px}
+.cc .face{width:56px;height:56px;margin-top:14px}
+.cc .nm{font-weight:700;font-size:14px;line-height:1.2;margin-top:4px}
+.cc .yr{font-size:11px;color:#556}
+.cc .ro{font-size:10.5px;color:#556;font-weight:700}
+.cc .fm{margin-top:auto;font-size:10.5px;color:#fff;background:var(--fc);border-radius:6px;padding:1px 6px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cc.no{background:#1a2a66;color:var(--mute);border-style:dashed;box-shadow:none;opacity:.8}
+.cc.no .face{filter:grayscale(1) brightness(.6)}.cc.no .yr,.cc.no .ro{color:var(--mute)}.cc.no .fm{background:#2a3a78}
+.cc.no .nm::before{content:'🔒 ';font-size:.85em}
+.cc .cnt{position:absolute;top:6px;left:6px;font-size:10px;font-weight:700;background:#14163a;color:#fff;border-radius:999px;padding:1px 6px}
+/* ===== תוצאה ===== */
+.res{position:fixed;inset:0;z-index:40;background:radial-gradient(80% 60% at 50% 45%,#2456c8,#081233);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:16px}
+.res h2{margin:0;font-size:clamp(1.5em,6vw,2.4em);text-align:center}
+.res .big{width:min(62vw,250px);perspective:1000px}
+.res .in{position:relative;display:block;aspect-ratio:5/7;transition:transform .8s cubic-bezier(.3,1.3,.5,1);transform-style:preserve-3d}
+.res .in.open{transform:rotateY(180deg)}
+.res .bk,.res .fr{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:16px}
+.res .bk{background:repeating-linear-gradient(45deg,#24398a 0 10px,#1b2d72 10px 20px);border:4px solid #ffd23f;display:grid;place-items:center;font-family:'Secular One';color:#ffd23f;font-size:24px;text-align:center}
+.res .fr{transform:rotateY(180deg)}
+.res .fr .cc{height:100%;min-height:0;border-width:5px}
+.res .fr .cc .face{width:52%;height:auto;aspect-ratio:1;margin-top:22%}.res .fr .cc .face .ini{font-size:34px}
+.res .fr .cc .nm{font-size:20px}.res .fr .cc .yr{font-size:13px}.res .fr .cc .ro{font-size:12px}.res .fr .cc .fm{font-size:12px}.res .fr .cc .rb{font-size:12px}
+.glow3 .fr .cc{box-shadow:0 0 0 4px #fff3,0 0 60px 14px rgba(245,179,1,.7)}.glow2 .fr .cc{box-shadow:0 0 50px 10px rgba(168,85,247,.6)}
+.res .msg{font-size:1.1em;text-align:center;min-height:1.6em}
+.res .row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+/* ===== אלבום ===== */
+.fams{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 10px;scroll-snap-type:x proximity}
+.fams button{flex:none;scroll-snap-align:start;display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-width:150px;text-align:start;border-inline-start:6px solid var(--fc)}
+.fams button[aria-pressed="true"]{border-color:var(--acc);border-inline-start-color:var(--fc);box-shadow:0 0 0 2px var(--acc)}
+.fams small{color:var(--mute)}.fams .bar{width:100%;height:5px;border-radius:3px;background:#0e1b4a;overflow:hidden}.fams .bar i{display:block;height:100%;background:var(--fc)}
+.filt{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:6px 0 12px}
+.filt select{font:inherit;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:#0e1b4a;color:var(--ink);min-height:44px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
+.empty{color:var(--mute);padding:20px 0}
+@media (max-width:700px){.wwrap{grid-template-columns:1fr}.grid{grid-template-columns:repeat(auto-fill,minmax(108px,1fr));gap:8px}.cc{min-height:160px}.cc .face{width:46px;height:46px}.cc .nm{font-size:12.5px}}
+</style></head><body>
+<div id="app">
+ <div class="top"><h1>גלגל המזל</h1><span class="coins" aria-live="polite"><span id="coin">0</span> 🪙</span></div>
+ <div class="tabs" role="tablist"><button role="tab" id="t1" aria-selected="true">🎡 הגלגל</button><button role="tab" id="t2" aria-selected="false">📒 האלבום <span id="acnt"></span></button></div>
+ <section id="vw"></section>
+ <p style="margin-top:28px"><a class="back" href="./">חזרה למשחקים</a> · <a class="back" href="../">למשחק הראשי</a></p>
+</div>
+<script src="common.js"></script>
+<script src="wallet.js"></script>
+<script>
+{
+const PRICE=100,DUP=25,PITY=10;
+const RN=['רגיל','נדיר','אפי','אגדי'],ODDS=[60,28,10,2],RC=['var(--r0)','var(--r1)','var(--r2)','var(--r3)'],RHEX=['#9aa3b8','#3b82f6','#a855f7','#f5b301'];
+let D=null,tab='w',fam=null,flt='all',rot=0,busy=false;
+const coinEl=$('#coin');const showCoins=()=>{coinEl.textContent=WALLET.coins.toLocaleString('he-IL')};WALLET.on(showCoins);showCoins();
+
+function cardH(c,own,n){const F=D.fams[c.f];const yrs=c.y[0]===c.y[1]?c.y[0]:c.y[0]+'–'+c.y[1];
+ return `<div class="cc r${c.r}${own?'':' no'}" style="--fc:${F[1]}"><span class="rb">${RN[c.r]}</span>${n>1?`<span class="cnt">×${n}</span>`:''}${faceHTML(c.n,F[1])}<span class="nm">${esc(c.n)}</span><span class="yr">${yrs} · ${c.k.length?c.k.length+' כנסות':'שר/ה'}</span>${c.m?`<span class="ro">${esc(c.m.join(' · '))}</span>`:''}<span class="fm">${esc(F[0])}</span></div>`}
+
+/* ===== הגלגל: 4 חזרות של [רגיל 15%, נדיר 7%, אפי 2.5%, אגדי 0.5%] = בדיוק הסיכויים האמיתיים ===== */
+const REP=4,SEG=ODDS.map(o=>o/REP);
+function segCSS(){let a=0,s=[];for(let i=0;i<REP;i++)SEG.forEach((p,r)=>{s.push(`${RHEX[r]} ${a}% ${a+p}%`);a+=p});return s.join(',')}
+function angleFor(r){const i=Math.floor(Math.random()*REP);let st=i*25;for(let k=0;k<r;k++)st+=SEG[k];const w=SEG[r],m=w*.2;return (st+m+Math.random()*(w-2*m))*3.6}
+function roll(){if(WALLET.pity>=PITY-1)return Math.random()<ODDS[2]/(ODDS[2]+ODDS[3])?2:3;const x=Math.random()*100;return x<60?0:x<88?1:x<98?2:3}
+
+function renderWheel(){const left=PITY-WALLET.pity;
+ $('#vw').innerHTML=`<div class="wwrap"><div class="wheel"><span class="ptr" aria-hidden="true"></span><div class="disc" id="disc" style="--seg:${segCSS()};transform:rotate(${rot}deg)"></div>
+  <button class="hub" id="spin" ${WALLET.coins<PRICE?'disabled':''}>לסובב<small>${PRICE} 🪙</small></button></div>
+  <div class="side"><h2>מה יוצא בגלגל?</h2><div class="mute small">כל סיבוב נותן חבר/ת כנסת אחד/ת מכל הזמנים. הנדירות נקבעת לפי עובדות: כמה כנסות כיהנו, ומי היו שרים, ראשי מפלגות, ראשי ממשלה, נשיאים או יושבי ראש הכנסת.</div>
+  <div class="odds">${RN.map((n,r)=>`<div><i style="background:${RC[r]}"></i>${n}<span class="small mute">${['כנסת אחת או שתיים','3 כנסות ומעלה','שר/ה או ראש/ת מפלגה','ראש/ת ממשלה, נשיא/ה או יו"ר הכנסת'][r]}</span><b>${ODDS[r]}%</b></div>`).join('')}</div>
+  <div class="pity">${left<=1?'<b style="color:var(--ink)">הסיבוב הבא מבטיח קלף אפי או אגדי!</b>':`עוד ${left} סיבובים לכל היותר עד קלף אפי או אגדי מובטח`}<div class="bar"><i style="width:${WALLET.pity/(PITY-1)*100}%"></i></div></div>
+  ${WALLET.coins<PRICE?`<p class="warn">חסרים לכם ${PRICE-WALLET.coins} מטבעות לסיבוב.</p>`:''}
+  <div class="earn"><b>איך מרוויחים מטבעות:</b><br>הישג חדש במשחק הראשי: 30 · ניצחון בדראפט: 30, תיקו 15, הפסד 10 (עד 150 ביום) · בונוס יומי: 30, ועוד 50 בכל שבוע ברצף · קלף כפול בגלגל: 25.<br><span class="small">המטבעות והאלבום נשמרים בדפדפן הזה.</span></div></div></div>`;
+ $('#spin').onclick=spin}
+
+async function spin(){if(busy||!WALLET.spend(PRICE))return;busy=true;$('#spin').disabled=true;SFX.coin();
+ const r=roll();WALLET.pity=r>=2?0:WALLET.pity+1;
+ const pool=D.cards.filter(c=>c.r===r),c=pool[Math.floor(Math.random()*pool.length)];
+ const a=angleFor(r),base=rot-(rot%360);rot=base+360*6+(360-a);
+ const disc=$('#disc');if(REDUCED)disc.style.transition='transform .3s';disc.style.transform=`rotate(${rot}deg)`;
+ const T=REDUCED?300:4600;if(!REDUCED){let t=0,g=45;while(t<T-500){setTimeout(()=>SFX.step(),t);t+=g;g*=1.09}}
+ await wait(T+150);const isNew=WALLET.give(c.n);if(!isNew)WALLET.add(DUP,'קלף כפול',true);reveal(c,isNew);busy=false}
+
+async function reveal(c,isNew){const d=document.createElement('div');d.className='res'+(c.r>=2?' glow'+c.r:'');d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');
+ d.innerHTML=`<h2>${['קלף רגיל','קלף נדיר!','קלף אפי!','קלף אגדי!!'][c.r]}</h2><div class="big"><span class="in" id="rin"><span class="bk">הממשלה<br>שלך</span><span class="fr">${cardH(c,true)}</span></span></div>
+  <div class="msg" id="rmsg"></div><div class="row"><button class="pri" id="again" ${WALLET.coins<PRICE?'disabled':''}>לסובב שוב · ${PRICE} 🪙</button><button id="toal">לאלבום</button><button id="cls">סגירה</button></div>`;
+ document.body.appendChild(d);d.querySelector('#again').focus();
+ await wait(REDUCED?0:350);d.querySelector('#rin').classList.add('open');SFX.swish();
+ await wait(REDUCED?0:700);
+ const F=D.fams[c.f];d.querySelector('#rmsg').innerHTML=isNew?`<b style="color:var(--acc)">חדש באלבום!</b> ${esc(F[0])}: ${ownedIn(c.f)}/${D.cards.filter(x=>x.f===c.f).length}`:`כבר יש לכם את ${esc(c.n)}. קיבלתם <b style="color:var(--acc)">${DUP} 🪙</b> במקום.`;
+ if(c.r===3){SFX.win();confetti()}else if(c.r===2)SFX.win();else SFX.pop();
+ const close=()=>{d.remove();render()};
+ d.querySelector('#cls').onclick=close;d.querySelector('#toal').onclick=()=>{fam=c.f;tab='a';close()};
+ d.querySelector('#again').onclick=()=>{d.remove();render();spin()};
+ d.addEventListener('keydown',e=>{if(e.key==='Escape')close()})}
+
+/* ===== האלבום ===== */
+const ownedIn=f=>D.cards.filter(c=>c.f===f&&WALLET.has(c.n)).length;
+function renderAlbum(){const fs=Object.keys(D.fams).filter(f=>D.cards.some(c=>c.f===f)).sort((a,b)=>D.cards.filter(c=>c.f===b).length-D.cards.filter(c=>c.f===a).length);
+ if(!fam)fam=fs[0];const own=WALLET.owned();
+ let list=D.cards.filter(c=>c.f===fam);const tot=list.length,got=list.filter(c=>own[WALLET.key(c.n)]).length;
+ if(flt==='miss')list=list.filter(c=>!own[WALLET.key(c.n)]);else if(flt==='own')list=list.filter(c=>own[WALLET.key(c.n)]);else if(flt[0]==='r')list=list.filter(c=>c.r===+flt[1]);
+ $('#vw').innerHTML=`<div class="fams" role="group" aria-label="משפחות מפלגות">${fs.map(f=>{const n=D.cards.filter(c=>c.f===f).length,g=ownedIn(f);return `<button data-f="${f}" aria-pressed="${f===fam}" style="--fc:${D.fams[f][1]}"><b>${esc(D.fams[f][0])}</b><small>${g} מתוך ${n}</small><span class="bar"><i style="width:${g/n*100}%"></i></span></button>`}).join('')}</div>
+  <div class="filt"><h2 style="margin:0;flex:1 1 auto">${esc(D.fams[fam][0])} · ${got}/${tot}</h2><label class="small mute" for="flt">הצגה</label><select id="flt">${[['all','הכל'],['own','מה שיש לי'],['miss','מה שחסר'],['r3','אגדי'],['r2','אפי'],['r1','נדיר'],['r0','רגיל']].map(([v,t])=>`<option value="${v}" ${flt===v?'selected':''}>${t}</option>`).join('')}</select></div>
+  ${list.length?`<div class="grid">${list.map(c=>cardH(c,!!own[WALLET.key(c.n)],own[WALLET.key(c.n)])).join('')}</div>`:`<p class="empty">${flt==='own'?'עוד אין לכם קלפים מהמשפחה הזאת. סובבו את הגלגל!':'אין קלפים להצגה.'}</p>`}
+  <p class="small mute" style="margin-top:14px">המשפחות מקבצות מפלגות שהתאחדו או המשיכו זו את זו. כל חבר/ת כנסת שייך/ת למשפחה שבה כיהן/כיהנה הכי הרבה כנסות.</p>`;
+ $$('[data-f]').forEach(b=>b.onclick=()=>{fam=b.dataset.f;renderAlbum()});$('#flt').onchange=e=>{flt=e.target.value;renderAlbum()}}
+
+function render(){$('#t1').setAttribute('aria-selected',tab==='w');$('#t2').setAttribute('aria-selected',tab==='a');$('#acnt').textContent=D?`${WALLET.count()}/${D.cards.length}`:'';tab==='w'?renderWheel():renderAlbum()}
+$('#t1').onclick=()=>{tab='w';render()};$('#t2').onclick=()=>{tab='a';render()};
+if(location.hash==='#album')tab='a';
+fetch('cards.json').then(r=>r.json()).then(j=>{D=j;WALLET.daily();render()}).catch(()=>{$('#vw').innerHTML='<p class="warn">לא הצלחנו לטעון את הקלפים. נסו לרענן.</p>'});
+}
+</script></body></html>

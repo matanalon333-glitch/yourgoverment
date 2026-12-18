@@ -127,4 +127,7 @@ function animQueue(play) { let q = Promise.resolve(), n = 0; const f = (...a) =>
    אם אין תמונה, מוצגים ראשי התיבות בצבע המפלגה. */
 const photoFile = n => 'photos/' + encodeURIComponent(String(n).replace(/["'׳״`]/g, '').replace(/\s+/g, ' ').trim()) + '.jpg';
 const initials = n => { const w = String(n).replace(/\(.*?\)/g, '').replace(/["'׳״]/g, '').trim().split(/[\s-]+/).filter(Boolean); return (w[0] ? w[0][0] : '') + (w.length > 1 ? w[w.length - 1][0] : '') };
-function faceHTML(n, col, cls = '') { return `<span class="face ${cls}" style="--fc:${col || '#7a84a8'}" aria-hidden="true"><span class="ini">${esc(initials(n))}</span><img src="${photoFile(n)}" alt="" loading="lazy" onerror="this.remove()"></span>` }
+/* photos/list.json: רשימת שמות הקבצים שיש (בלי .jpg). רק להם נטענת תמונה, כדי לא לבקש מאות קבצים שאינם */
+let PHOTOS = new Set(); try { fetch('photos/list.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : []).then(a => { PHOTOS = new Set((a || []).map(x => String(x).replace(/\.jpg$/i, ''))) }).catch(() => { }) } catch (e) { }
+const photoKey = n => String(n).replace(/["'׳״`]/g, '').replace(/\s+/g, ' ').trim();
+function faceHTML(n, col, cls = '') { return `<span class="face ${cls}" style="--fc:${col || '#7a84a8'}" aria-hidden="true"><span class="ini">${esc(initials(n))}</span>${PHOTOS.has(photoKey(n)) ? `<img src="${photoFile(n)}" alt="" loading="lazy" onerror="this.remove()">` : ''}</span>` }
