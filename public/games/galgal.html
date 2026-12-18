@@ -97,12 +97,15 @@ function cardH(c,own,n){const F=D.fams[c.f];const yrs=c.y[0]===c.y[1]?c.y[0]:c.y
  return `<div class="cc r${c.r}${own?'':' no'}" style="--fc:${F[1]}"><span class="rb">${RN[c.r]}</span>${n>1?`<span class="cnt">×${n}</span>`:''}${faceHTML(c.n,F[1])}<span class="nm">${esc(c.n)}</span><span class="yr">${yrs} · ${c.k.length?c.k.length+' כנסות':'שר/ה'}</span>${c.m?`<span class="ro">${esc(c.m.join(' · '))}</span>`:''}<span class="fm">${esc(F[0])}</span></div>`}
 
 /* ===== שני גלגלים: קודם גלגל הכמות (0 עד 4 סיבובים), ואז גלגל הקלפים, שיש בו גם "אין קלף" ===== */
-const NODDS=[15,35,28,15,7],NCOL=['#4a5275','#2f9b55','#1f9cc0','#7a4fd0','#d6453d'];
+const /* גלגל הכמות: כל חלק באותו גודל. כמה פעמים כל מספר מופיע = הסיכוי שלו */
+NCNT=[4,9,7,4,2],NTOT=NCNT.reduce((a,b)=>a+b,0),NODDS=NCNT,NCOL=['#4a5275','#2f9b55','#1f9cc0','#7a4fd0','#d6453d'];
 const LOSE=25,CO=[LOSE,...ODDS.map(o=>o*(100-LOSE)/100)],CCOL=['#262b45',...RHEX],REP=4;
 const CNAME=['אין קלף',...RN];
 let mode='c';
 function cardSegs(){const out=[];let a=0;for(let i=0;i<REP;i++)CO.forEach((p,k)=>{out.push([k,a,a+p/REP]);a+=p/REP});return out}
-function numSegs(){let a=0;return [1,0,2,3,4,1,0,2,3,4].map(n=>{const w=NODDS[n]/2,sg=[n,a,a+w];a+=w;return sg})}
+/* מפזרים את המופעים של כל מספר באופן שווה סביב הגלגל */
+const NORDER=(()=>{const L=[];NCNT.forEach((c,n)=>{for(let i=0;i<c;i++)L.push([(i+.5+n*.13)/c,n])});return L.sort((a,b)=>a[0]-b[0]).map(x=>x[1])})();
+function numSegs(){const w=100/NTOT;return NORDER.map((n,i)=>[n,i*w,(i+1)*w])}
 const segs=()=>mode==='n'?numSegs():cardSegs();
 const segCSS=()=>segs().map(([k,a,b])=>`${(mode==='n'?NCOL:CCOL)[k]} ${a}% ${b}%`).join(',');
 function labelsHTML(){return segs().filter(([k,a,b])=>mode==='n'||k===0).map(([k,a,b])=>`<span class="lab" style="transform:rotate(${(a+b)/2*3.6}deg)"><b class="${mode==='n'?'num':'x'}">${mode==='n'?k:'✕'}</b></span>`).join('')}
@@ -121,7 +124,7 @@ function renderWheel(){
  $('#vw').innerHTML=`<div class="wwrap"><div><div class="wheel"><span class="ptr" aria-hidden="true"></span><div class="disc" id="disc" style="--seg:${segCSS()};transform:rotate(${rot}deg)"><div id="labs">${labelsHTML()}</div></div>
   <button class="hub" id="spin" ${WALLET.coins<PRICE?'disabled':''}>לסובב<small>${PRICE} 🪙</small></button></div><div class="stat" id="stat" aria-live="polite"></div></div>
   <div class="side"><h2>איך זה עובד?</h2><div class="mute small">כל סיבוב עולה ${PRICE} מטבעות. קודם <b>גלגל הכמות</b> קובע כמה סיבובים תקבלו, מ-0 עד 4. אחר כך <b>גלגל הקלפים</b> מסתובב פעם אחת על כל סיבוב, ובכל פעם יוצא חבר/ת כנסת או "אין קלף". הנדירות נקבעת לפי עובדות: כמה כנסות כיהנו, ומי היו שרים, ראשי מפלגות, ראשי ממשלה, נשיאים או יושבי ראש הכנסת.</div>
-  <h3 style="margin:12px 0 4px">גלגל הכמות</h3><div class="odds n">${NODDS.map((o,k)=>`<div><i style="background:${NCOL[k]}"></i>${k} ${k===1?'סיבוב':'סיבובים'}<b>${o}%</b></div>`).join('')}</div>
+  <h3 style="margin:12px 0 4px">גלגל הכמות</h3><div class="odds n">${NODDS.map((o,k)=>`<div><i style="background:${NCOL[k]}"></i>${k} ${k===1?'סיבוב':'סיבובים'}<span class="small mute">${o} מתוך ${NTOT} חלקים</span><b>${Math.round(o/NTOT*1000)/10}%</b></div>`).join('')}</div>
   <h3 style="margin:12px 0 4px">גלגל הקלפים</h3><div class="odds">${CO.map((o,k)=>`<div><i style="background:${CCOL[k]};${k?'':'outline:1px solid #888'}"></i>${CNAME[k]}<span class="small mute">${['הסיבוב הזה הולך לאיבוד','כנסת אחת או שתיים','3 כנסות ומעלה','שר/ה או ראש/ת מפלגה','ראש/ת ממשלה, נשיא/ה או יו"ר הכנסת'][k]}</span><b>${o}%</b></div>`).join('')}</div>
   ${WALLET.coins<PRICE?`<p class="warn">חסרים לכם ${PRICE-WALLET.coins} מטבעות לסיבוב.</p>`:''}
   <div class="earn"><b>איך מרוויחים מטבעות:</b><br>רגע חשוב במשחק הראשי בפעם הראשונה (למשל לעבור את אחוז החסימה או לקבל תיק): 30 · בקריירה, בכל פעם: עוברים פריימריז 20 · בממשלה 50, סגן/ית שר או יו"ר ועדה 75, שר/ה 125, שר/ה בכיר/ה 200, ראש/ת הממשלה 300 · ניצחון בדראפט: 30, תיקו 15, הפסד 10 (עד 150 ביום) · ניצחון ב"ממשלה!": 20 · ניצחון בממשלה! (משחק הקלפים): 20 (עד 100 ביום) · בונוס יומי: 30, ועוד 50 בכל שבוע ברצף · קלף כפול בגלגל: 25.<br><span class="small">המטבעות והאלבום נשמרים בדפדפן הזה.</span></div></div></div>`;
