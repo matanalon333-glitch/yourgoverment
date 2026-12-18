@@ -120,7 +120,7 @@ function oppHTML(p,i){return `<div class="opp ${i===V.turn&&V.winner==null?'turn
 function pileHTML(t,ci){const col=V.parties[ci];return cardHTML(t)+`<div class="small pcol" style="text-align:center;margin-top:6px">צבע עכשיו: <b style="color:${col.c}">${esc(col.n)}</b></div>`}
 function render(){
  if(!V)return;$('#app').hidden=false;$('#era').textContent=`מפלגות הכנסת ה-${V.k.n} (${V.k.y})`;
- const me=V.players[ME],my=V.turn===ME&&V.winner==null;
+ const me=V.players[ME],my=V.turn===ME&&V.winner==null;if(V.winner==null)window.__mwPaid=false;
  $('#opps').innerHTML=V.players.map((p,i)=>i===ME?'':oppHTML(p,i)).join('');
  $('#pile').innerHTML=pileHTML(V.pile[V.pile.length-1],V.color);
  $('#dcount').textContent=V.deck.length;
@@ -171,7 +171,10 @@ async function animEv(e,st){
   for(let k=0;k<Math.min(e.n,6);k++){SFX.draw();fly('<div class="deck"></div>',src,t,420).then(f=>f&&f.remove());await wait(170)}
   await wait(380);
  }
- if(e.k==='win'){caption(`🏛️ ${esc(st.players[e.pi].name)} מרכיב/ה ממשלה!`);SFX.win();confetti();banner(e.pi===ME?'ניצחתם! ממשלה!':'ממשלה!');buzz([60,60,120]);await wait(900)}
+ if(e.k==='win'){caption(`🏛️ ${esc(st.players[e.pi].name)} מרכיב/ה ממשלה!`);SFX.win();confetti();banner(e.pi===ME?'ניצחתם! ממשלה!':'ממשלה!');if(e.pi===ME&&window.WALLET&&Date.now()-(window.__mw||0)>15000){window.__mw=Date.now();WALLET.add(20,'ניצחון ב"ממשלה!"')}buzz([60,60,120]);
+   /* ניצחון ב"ממשלה!": 20 מטבעות (עד 100 ביום) */
+   if(e.pi===ME&&!window.__mwPaid&&window.WALLET){window.__mwPaid=true;WALLET.earn('memshala',20,'ניצחון בממשלה!',100)}
+   await wait(900)}
 }
 const show=animQueue(async st=>{
  const snap=JSON.parse(JSON.stringify(st));

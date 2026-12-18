@@ -43,8 +43,9 @@
     owned() { return Object.assign({}, W.own) },
     /* פרס חד-פעמי (למשל על הישגים שהושגו לפני שהיו מטבעות) */
     once(id, n, why) { if (W.once[id]) return 0; W.once[id] = today(); save(); return n > 0 ? api.add(n, why) : 0 },
-    /* מטבעות מהדראפט: עד 150 ביום */
-    earnDraft(n, why) { const d = today(); if (W.day.d !== d) W.day = { d, draft: 0 }; const left = Math.max(0, 150 - W.day.draft), g = Math.min(n, left); W.day.draft += g; save(); if (g) api.add(g, why); return g },
+    /* מטבעות ממשחקים, עם תקרה יומית לכל משחק (דראפט 150, ממשלה! 100) */
+    earn(game, n, why, cap) { const d = today(); if (W.day.d !== d) W.day = { d }; const left = Math.max(0, cap - (W.day[game] | 0)), g = Math.min(n, left); W.day[game] = (W.day[game] | 0) + g; save(); if (g) api.add(g, why); return g },
+    earnDraft(n, why) { return api.earn('draft', n, why, 150) },
     /* בונוס יומי: 30, ועוד 50 בכל יום שביעי ברצף */
     daily() {
       const d = today(); if (W.last === d) return 0;
