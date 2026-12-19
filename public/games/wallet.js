@@ -74,7 +74,7 @@
 
   /* סרגל עליון בעמודי המשחקים: מטבעות (רק תצוגה), גלגל המזל, חנות, האלבום שלי */
   function topbar() {
-    if (!/\/games\//.test(location.pathname) || document.getElementById('wl-bar')) return;
+    if (!/\/games\//.test(location.pathname) || /yoman\.html/.test(location.pathname) || document.getElementById('wl-bar')) return;
     css();
     const s = document.createElement('style'); s.textContent = '#wl-bar{position:sticky;top:0;z-index:30;display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:flex-start;padding:8px max(4vw,12px);padding-top:calc(8px + env(safe-area-inset-top,0px));background:rgba(8,18,51,.92);backdrop-filter:blur(6px);border-bottom:1px solid rgba(255,255,255,.14);font:700 14px Heebo,system-ui,sans-serif}#wl-bar a,#wl-bar .c{display:inline-flex;align-items:center;gap:5px;min-height:38px;padding:4px 13px;border-radius:999px;text-decoration:none;color:#eef3ff;background:rgba(255,255,255,.12);white-space:nowrap}#wl-bar a:hover{background:rgba(255,255,255,.22)}#wl-bar a[aria-current]{background:#ffd23f;color:#14163a}#wl-bar a:focus-visible{outline:3px solid #fff;outline-offset:2px}#wl-bar .c{background:#14163a;color:#ffd23f;border:2px solid #ffd23f;cursor:default}#wl-bar .s{display:none}#wl-bar .home{margin-inline-start:auto;background:none;color:#a9bde8;font-weight:500}@media (max-width:480px){#wl-bar{gap:5px;font-size:13px;flex-wrap:nowrap}#wl-bar .l{display:none}#wl-bar .s{display:inline}#wl-bar a,#wl-bar .c{padding:3px 10px;min-height:36px}#wl-bar .home{display:none}}';
     document.head.appendChild(s);

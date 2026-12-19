@@ -144,7 +144,7 @@ function renderWheel(){
   <h3 style="margin:12px 0 4px">גלגל הכמות</h3><div class="odds n">${NODDS.map((o,k)=>`<div><i style="background:${NCOL[k]}"></i>${k} ${k===1?'סיבוב':'סיבובים'}<span class="small mute">${o} מתוך ${NTOT} חלקים</span><b>${Math.round(o/NTOT*1000)/10}%</b></div>`).join('')}</div>
   <h3 style="margin:12px 0 4px">גלגל הקלפים</h3><div class="odds">${CO.map((o,k)=>`<div><i style="background:${CCOL[k]};${k?'':'outline:1px solid #888'}"></i>${CNAME[k]}<span class="small mute">${['הסיבוב הזה הולך לאיבוד','כנסת אחת או שתיים','3 כנסות ומעלה','שר/ה או ראש/ת מפלגה','ראש/ת ממשלה, נשיא/ה או יו"ר הכנסת'][k]}</span><b>${o}%</b></div>`).join('')}</div>
   ${WALLET.coins<PRICE?`<p class="warn">חסרים לכם ${PRICE-WALLET.coins} מטבעות לסיבוב.</p>`:''}
-  <div class="earn"><b>איך מרוויחים מטבעות:</b><br>רגע חשוב במשחק הראשי בפעם הראשונה (למשל לעבור את אחוז החסימה או לקבל תיק): 30 · בקריירה, בכל פעם: עוברים פריימריז 20 · בממשלה 50, סגן/ית שר או יו"ר ועדה 75, שר/ה 125, שר/ה בכיר/ה 200, ראש/ת הממשלה 300 עם מפלגה שהקמתם, 200 עם מפלגה קיימת · ניצחון ב"ממשלה!" (משחק הקלפים): 20 · ניצחון בדראפט: 20, תיקו 15, הפסד 10 · בונוס יומי: 30, ועוד 50 בכל שבוע ברצף · קלף כפול בגלגל: 25.<br><span class="small">המטבעות והאלבום נשמרים בדפדפן הזה.</span></div></div></div>`;
+  <div class="earn"><b>איך מרוויחים מטבעות:</b><br>רגע חשוב במשחק הראשי בפעם הראשונה (למשל לעבור את אחוז החסימה או לקבל תיק): 30 · בקריירה, בכל פעם: עוברים פריימריז 20 · בממשלה 50, סגן/ית שר או יו"ר ועדה 75, שר/ה 125, שר/ה בכיר/ה 200, ראש/ת הממשלה 300 עם מפלגה שהקמתם, 200 עם מפלגה קיימת · ניצחון ב"ממשלה!" (משחק הקלפים): 20 · ניצחון בדראפט: 20, תיקו 15, הפסד 10 · בונוס יומי: 30, ועוד 50 בכל שבוע ברצף · בבחירות: 10 על כל מנדט · החלטה בקדנציה: 10 · משבר שעוברים: 15 · האתגר היומי: 50 · חידון: 5 לתשובה ו-50 על 10/10 (עד 100 ביום) · סיור בארץ: 10 לכל מקום חדש · היומן הפוליטי: 10 ביום · אלבום: 100 על כל 50 קלפים, 200 עד 500 על משפחה שלמה · קלף כפול בגלגל: 25.<br><span class="small">המטבעות והאלבום נשמרים בדפדפן הזה.</span></div></div></div>`;
  $('#spin').onclick=spin}
 
 async function spin(){if(busy||!WALLET.spend(PRICE))return;busy=true;$('#spin').disabled=true;SFX.coin();
@@ -157,7 +157,7 @@ async function spin(){if(busy||!WALLET.spend(PRICE))return;busy=true;$('#spin').
   for(let i=0;i<n;i++){status(`<b>סיבוב ${i+1} מתוך ${n}</b>${got.length?' · '+got.map(g=>g?esc(g.c.n):'אין קלף').join(' · '):''}`);
    const k=draw(CO);await spinTo(k,i===0?3800:2800);
    if(!k){got.push(null);SFX.bad()}
-   else{const r=k-1,pool=D.cards.filter(c=>c.r===r),c=pool[Math.floor(Math.random()*pool.length)],isNew=WALLET.give(c.n);if(!isNew)WALLET.add(DUP,'קלף כפול',true);got.push({c,isNew});r>=2?SFX.win():SFX.pop()}
+   else{const r=k-1,pool=D.cards.filter(c=>c.r===r),c=pool[Math.floor(Math.random()*pool.length)],isNew=WALLET.give(c.n);if(!isNew)WALLET.add(DUP,'קלף כפול',true);else albumBonus(c);got.push({c,isNew});r>=2?SFX.win():SFX.pop()}
    status(`<b>סיבוב ${i+1} מתוך ${n}</b> · ${got.map(g=>g?esc(g.c.n):'אין קלף').join(' · ')}`);await wait(REDUCED?100:700)}}
  busy=false;results(n,got)}
 
@@ -201,6 +201,9 @@ function profile(name){const c=D.cards.find(x=>x.n===name);if(!c)return;const ow
 document.addEventListener('click',e=>{const el=e.target.closest('.cc[data-n]');if(!el||e.target.closest('.prof'))return;if(el.closest('.res')&&!el.closest('.in.open'))return;profile(el.dataset.n)});
 document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches&&e.target.matches('.cc[data-n]')){e.preventDefault();profile(e.target.dataset.n)}});
 
+/* בונוסים של האלבום: 100 על כל 50 קלפים, ועל השלמת משפחה 200 עד 500 לפי הגודל */
+function albumBonus(c){try{const n=WALLET.count();if(n%50===0)WALLET.once('alb'+n,100,n+' קלפים באלבום!');
+ const tot=D.cards.filter(x=>x.f===c.f).length;if(ownedIn(c.f)===tot)WALLET.once('fam-'+c.f,tot>=200?500:tot>=60?300:200,'השלמתם את '+D.fams[c.f][0]+'!')}catch(e){}}
 /* ===== האלבום ===== */
 const ownedIn=f=>D.cards.filter(c=>c.f===f&&WALLET.has(c.n)).length;
 function renderAlbum(){const fs=Object.keys(D.fams).filter(f=>D.cards.some(c=>c.f===f)).sort((a,b)=>D.cards.filter(c=>c.f===b).length-D.cards.filter(c=>c.f===a).length);

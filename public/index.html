@@ -948,7 +948,7 @@ function evDefect(log){const R0=G.result;if(!R0)return;const mk=myKey(),src=Obje
 const ST_NAMES={sec:'ביטחון',econ:'כלכלה',soc:'לכידות חברתית',intl:'מעמד בינלאומי',rel:'אופי דתי'};
 function applyLaw(t,o,ax){const v=o[1],st=G.st||(G.st={sec:50,econ:50,soc:50,intl:50,rel:50}),n=()=>R(-2,2);
  if(ax===0){st.sec+=v*3+n();st.intl+=-v*4+n()}if(ax===2){st.econ+=v*4+n();st.soc+=-v*3+n()}if(ax===1){st.rel+=v*6+n();st.soc+=-Math.abs(v)*1.5+n()}
- issTrack(t,v,ax);for(const k in st)st[k]=Math.max(0,Math.min(100,Math.round(st[k])));(G.laws=G.laws||[]).push({k:G.n,y:G.y,t,o:o[0],ax,v});(G.dir=G.dir||[0,0,0])[ax]+=v}
+ issTrack(t,v,ax);for(const k in st)st[k]=Math.max(0,Math.min(100,Math.round(st[k])));(G.laws=G.laws||[]).push({k:G.n,y:G.y,t,o:o[0],ax,v});try{window.WALLET&&WALLET.add(10,'החלטה עברה: '+t)}catch(e){}(G.dir=G.dir||[0,0,0])[ax]+=v}
 function stateStory(){const d=G.dir||[0,0,0],out=[];if(d[0]>1)out.push('המדינה אימצה קו ביטחוני נוקשה');else if(d[0]<-1)out.push('המדינה התקדמה בתהליכים מדיניים');
  if(d[2]>1)out.push('המשק עבר הפרטה ופתיחה לשוק החופשי, והפערים גדלו');else if(d[2]<-1)out.push('מדינת הרווחה התרחבה');
  if(d[1]>1)out.push('האופי הדתי של המדינה התחזק');else if(d[1]<-1)out.push('הפרדת הדת מהמדינה התקדמה');return out.length?out.join('. ')+'.':'המדינה המשיכה בדרך האמצע, בלי שינויי כיוון גדולים.'}
@@ -1542,7 +1542,7 @@ const QERAS=[['all','כל השנים',0,3000],['a','1949–1965',0,1966],['b','1
 function quizOpen(){const best=ls.get('kn-quiz-best',null);gModal(`<h2 style="margin-top:0">🎓 חידון הבחירות</h2><p>10 שאלות על מה שקרה סביב הבחירות בישראל. בחרו תקופה:</p>
  <div class="qopts">${QERAS.map(e=>`<button data-e="${e[0]}">${e[1]} <span class="small mute">(${TRIV.filter(q=>q[0]>=e[2]&&q[0]<e[3]).length} שאלות)</span></button>`).join('')}</div>${best!=null?`<p class="small mute">השיא שלכם: ${best}/10</p>`:''}<div class="row" style="justify-content:flex-end"><button id="qx">סגירה</button></div>`);
  $('#qx').onclick=gClose;$('#ownm').querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>{const e=QERAS.find(x=>x[0]===b.dataset.e),L=TRIV.filter(q=>q[0]>=e[2]&&q[0]<e[3]);for(let i=L.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[L[i],L[j]]=[L[j],L[i]]}quizQ(L.slice(0,10),0,0,e[1])})}
-function quizQ(L,i,sc,lab){if(i>=L.length){const best=ls.get('kn-quiz-best',null);if(L.length===10&&(best==null||sc>best))ls.set('kn-quiz-best',sc);
+function quizQ(L,i,sc,lab){if(i>=L.length){try{if(window.WALLET){const c=sc*5+(L.length===10&&sc===10?50:0);if(c)WALLET.earn('quiz',c,`חידון: ${sc}/${L.length}`+(sc===10&&L.length===10?' בלי טעויות!':''),100)}}catch(e){}const best=ls.get('kn-quiz-best',null);if(L.length===10&&(best==null||sc>best))ls.set('kn-quiz-best',sc);
   gModal(`<h2 style="margin-top:0">סוף החידון</h2><p style="font-size:42px;margin:6px 0;font-weight:800">${sc}/${L.length}</p><p>${sc>=9?'מומחים לפוליטיקה הישראלית!':sc>=6?'יפה מאוד, אתם מכירים את ההיסטוריה.':sc>=3?'לא רע, יש עוד מה ללמוד.':'הזדמנות טובה לקרוא עוד על ההיסטוריה.'}</p><div class="row" style="justify-content:flex-end"><button id="qx">סגירה</button><button class="pri" id="qagain">חידון חדש</button></div>`);
   $('#qx').onclick=gClose;$('#qagain').onclick=quizOpen;if(sc>=7&&typeof confetti==='function')confetti();return}
  const q=L[i],o=qShuf(q);gModal(`<div class="row" style="justify-content:space-between;align-items:center"><span class="step">${lab} · שאלה ${i+1} מתוך ${L.length}</span><span class="small">ניקוד: <b>${sc}</b></span></div>
@@ -1649,7 +1649,7 @@ function tourOpen(){if(!G)return;G.snaps=G.snaps||[tSnap()];const T=G.tourAt||{x
  const show=()=>{const pl=near();if(pl===cur0)return;cur0=pl;const I0=$('#tinfo');
   if(tab==='press'){I0.innerHTML=tPress();return}
   if(tab==='world'){I0.innerHTML=tWorld();I0.querySelectorAll('.tco').forEach(b=>b.onclick=()=>tCoop(b.dataset.c,rr));return}
-  cur0=pl;el.querySelectorAll('.tpl').forEach(g=>g.classList.toggle('on',pl&&g.dataset.t===pl.id));const I=$('#tinfo');
+  cur0=pl;el.querySelectorAll('.tpl').forEach(g=>g.classList.toggle('on',pl&&g.dataset.t===pl.id));try{if(pl&&window.WALLET)WALLET.once('tour-'+pl.id,10,'סיור: ביקור ראשון ב'+String(pl.n).replace(/<[^>]*>/g,''))}catch(e){}const I=$('#tinfo');
   if(!pl){I.innerHTML=`<h3>בדרכים...</h3><p class="mute">לכו לאחד המקומות המסומנים במפה כדי לראות מה קורה שם ולשוחח עם התושבים.</p>`;return}
   const S=G.snaps[+$('#tcmp').value]||G.snaps[0],st=G.st||S.st,ist=issSnapshot(),era=eraKey(G.y),iss=pl.iss.map(k=>ISS.find(i=>i.k===k)).filter(i=>i&&i.e.includes(era));
   const mv=st[pl.m],m0=S.st[pl.m],d=mv-m0;
@@ -2100,7 +2100,7 @@ function dSpec(day){let h=2166136261;for(const c of 'daily'+day){h^=c.charCodeAt
 const dSt=()=>ls.get('kn-daily',{best:{},streak:0,last:null})||{best:{},streak:0,last:null};
 let D_PEND=null;
 function dScore(){if(!G||!G.daily)return;const s=(G.result||{})[myKey()]||0,sc=s*3+(G.inGov?20:0)+(G.role==='pm'?40:0)+(G.won?60:0);const st=dSt();if(sc>(st.best[G.daily]||0)){st.best[G.daily]=sc;
- if(st.last!==G.daily){st.streak=st.last===dPrev(G.daily)?st.streak+1:1;st.last=G.daily}ls.set('kn-daily',st);achGive('daily');if(st.streak>=3)achGive('streak3');if(st.streak>=7)achGive('streak7');dPaint()}}
+ if(st.last!==G.daily){st.streak=st.last===dPrev(G.daily)?st.streak+1:1;st.last=G.daily}ls.set('kn-daily',st);try{window.WALLET&&WALLET.once('daily-'+G.daily,50,'השלמתם את האתגר היומי')}catch(e){}achGive('daily');if(st.streak>=3)achGive('streak3');if(st.streak>=7)achGive('streak7');dPaint()}}
 function dPaint(){let c=$('#daily');const sp=dSpec(dToday()),st=dSt(),best=st.best[sp.day],str=st.last===dToday()||st.last===dPrev(dToday())?st.streak:0;
  if(!c){c=document.createElement('section');c.id='daily';c.className='card dailyc';const yr=$('.yrow');if(yr)yr.before(c);else return}
  c.innerHTML=`<div><span class="step">האתגר היומי · ${sp.day.split('-').reverse().join('.')}</span><h3 style="margin:6px 0 2px">הכנסת ה-${sp.n} (${sp.y}) · ${esc((GOALS[sp.goal]||'').split('(')[0])}</h3><p class="small mute" style="margin:0">תנאי היום: <b>${sp.tw[0]}</b>. ${sp.tw[1]}. מקימים מפלגה חדשה, ולכולם אותו מצב פתיחה.</p></div>
@@ -2194,7 +2194,7 @@ function crFire(){if(!G||G.phase!=='term')return;const key=G.n+':'+G.tr;if(G.crK
  const m=$('#ownm');m.onclick=null;
  m.querySelectorAll('[data-cr]').forEach(b=>b.onclick=()=>{const o=c[5][+b.dataset.cr],e=o[1];let extra='';if(e.stab&&G.inGov)G.stab=Math.min(100,G.stab+e.stab);if(e.cred)G.cred=Math.max(.2,Math.min(1,G.cred+e.cred));if(e.score)G.score=Math.max(0,(G.score||0)+e.score);
   if(e.ax){const[ax,v]=e.ax;G.pos[ax]=clampv(G.pos[ax]+(v-G.pos[ax])*.1)}if(e.risk&&G.inGov&&Math.random()<.4&&P){G.stab-=15;extra=` ${P} יוצאת מהקואליציה בטריקת דלת.`;G.coal=G.coal.filter(k=>k!==P)}
-  G.crT=(G.crT&&G.crTn===G.n?G.crT:0)+1;G.crTn=G.n;HI().cr++;achGive('crisis1');if(G.crT>=3)achGive('crisis3');G.tlog.unshift(`<b>משבר: ${esc(c[3])}.</b> ${esc(o[0])}.${esc(extra)}`);gClose();ls.set('kn-game',G);gTerm()})}
+  G.crT=(G.crT&&G.crTn===G.n?G.crT:0)+1;G.crTn=G.n;HI().cr++;achGive('crisis1');try{if(window.WALLET&&!(G.inGov&&G.stab<=0))WALLET.add(15,'עברתם משבר')}catch(e){}if(G.crT>=3)achGive('crisis3');G.tlog.unshift(`<b>משבר: ${esc(c[3])}.</b> ${esc(o[0])}.${esc(extra)}`);gClose();ls.set('kn-game',G);gTerm()})}
 {const _gtm=gTerm;gTerm=function(){_gtm.apply(this,arguments);try{if(G&&G.phase==='term'&&!G.tdone)setTimeout(crFire,350)}catch(e){}}}
 /* הצגת כרטיס היריבים וסימון עייפות על הפעולות */
 {const _gr=gRender;gRender=function(){_gr.apply(this,arguments);try{if(!G||G.phase!=='camp'||$('#game').hidden)return;const col=$('#game .gcol');if(G.threat&&col&&!$('#game .rvc')){col.insertAdjacentHTML('afterbegin',rvCard());$('#game').querySelectorAll('[data-rv]').forEach(b=>b.onclick=()=>rvAns(b.dataset.rv))}
@@ -2908,7 +2908,7 @@ function goalProg(){const g=G&&G.goal,st=G.st||{};if(!NGOAL[g])return'';const s=
 {const _gel=gElection;gElection=function(){_gel.apply(this,arguments);try{clElect()}catch(e){}}}
 /* ================= מעקב אחרי 30 ההישגים ================= */
 {const _sgA=startGame;startGame=function(m,p){_sgA(m,p);try{if(G){G.k0=G.n;achGive('start');achGive(m==='own'?'own':'join');ls.set('kn-game',G);achLab()}}catch(e){}}}
-{const _geA=gElection;gElection=function(){_geA.apply(this,arguments);try{const s=(G.result||{})[myKey()]||0;if(s>=5)achGive('s5');if(s>=15)achGive('s15');if(s>0&&G.rec.filter((r,i)=>segPop(G.y)[i]&&r>=.25).length>=5)achGive('broad');if((G.cycle||1)>=2)achGive('cyc2')}catch(e){}}}
+{const _geA=gElection;gElection=function(){_geA.apply(this,arguments);try{const s=(G.result||{})[myKey()]||0;if(s>0&&window.WALLET&&G.seatPaid!==G.n){G.seatPaid=G.n;ls.set('kn-game',G);WALLET.add(s*10,s+' מנדטים · 10 על כל מנדט')}if(s>=5)achGive('s5');if(s>=15)achGive('s15');if(s>0&&G.rec.filter((r,i)=>segPop(G.y)[i]&&r>=.25).length>=5)achGive('broad');if((G.cycle||1)>=2)achGive('cyc2')}catch(e){}}}
 {const _rgA=roleGo;roleGo=function(){try{if(G.inGov){if(!G.flip)achGive('noflip');if(!G.negc)achGive('clean')}if(G.cred>=.8)achGive('trust80')}catch(e){}return _rgA.apply(this,arguments)}}
 {const _enA=gEnd;gEnd=function(){try{if(G.phase!=='end'&&G.inGov&&(G.laws||[]).filter(l=>l.k===G.n&&Math.abs(l.v)>=.5&&Math.sign(l.v)===Math.sign(G.pos[l.ax]||0)).length>=3)achGive('laws3');if(G.cred>=.8)achGive('trust80')}catch(e){}return _enA.apply(this,arguments)}}
 let ACH_A=null;{const _gaA=gAction;gAction=function(a){ACH_A=a;return _gaA(a)}}
