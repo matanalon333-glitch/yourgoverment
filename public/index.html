@@ -540,7 +540,7 @@ function gRender(){if(!cur||cur.n!==G.n)cur=getK(G.n);if(!G.qs)G.qs=buildQs();ls
   <div class="axes">${['מדיני-ביטחוני','דת ומדינה','כלכלה'].map((a,i)=>`<div class="seg"><span class="small">${a}</span><div class="meter" style="height:8px"><i style="width:${(G.pos[i]+2)*25}%;background:${mi.c}"></i></div><span class="small mute">${G.pos[i]<-.4?['יוני','חילוני','סוציאל-דמוקרטי'][i]:G.pos[i]>.4?['ניצי','דתי','שוק חופשי'][i]:'מרכז'}</span></div>`).join('')}</div></div>
  <div class="card"><span class="step">חודש ${G.round-(G.r0||1)+1} מתוך ${RN-(G.r0||1)+1} · ${md[0]}</span><p class="raiser"><span class="sw" style="background:${(gInfo(q[3])||{}).c||'#999'}"></span>${esc(q[3]||'')} מעלה לדיון</p><h3 style="margin-top:6px">${esc(q[0])}</h3>
   ${G.qDone?`<p class="good">${G.qRes}</p>`:`<p class="small mute" style="margin-top:0">כך עונות הסיעות הגדולות. תשובה שרוב הסיעות מסכימות איתה בטוחה יותר, אבל כל קהל בוחרים מגיב אחרת.</p>
-  <div class="opts">${opts.map((o,j)=>`<button class="copt" data-q="${j}"><span><b>${esc(o[0])}</b>${j===safe?' <span class="step" style="margin:0">הבטוחה ביותר</span>':''}${j===line?' <span class="step" style="margin:0">קו הסיעה</span>':''}<br><span class="small">${fac.filter((p,k)=>ans[k]===j).map(p=>`<span class="sw" style="background:${p.c}"></span>${esc(p.n)}`).join(' ')||'<span class="mute">אף סיעה</span>'}</span></span><span class="small mute" style="white-space:nowrap">${Math.round(sup[j]/tot*100)}%</span></button>`).join('')}</div>`}</div>
+  <div class="opts">${opts.map((o,j)=>`<button class="copt" data-q="${j}"><span><b>${esc(o[0])}</b>${j===safe?' <span class="step" style="margin:0">הבטוחה ביותר</span>':''}${j===line?' <span class="step" style="margin:0">קו הסיעה</span>':''}<br><span class="small">${fac.filter((p,k)=>ans[k]===j).map(p=>`<span class="sw" style="background:${p.c}"></span>${esc(p.n)}`).join(' ')||'<span class="mute">אף סיעה</span>'}</span></span><span class="small mute" style="white-space:nowrap">${Math.round(sup[j]/tot*100)}%</span></button>`).join('')}</div>`}${supPanel()}</div>
  <div class="card"><div class="row" style="justify-content:space-between"><h3 style="margin:0">פעולות להעלאת הפופולריות</h3><span class="small mute">${G.ap} פעולות בסבב</span></div>
   <div class="acts">${acts.map(a=>`<button class="act" data-a="${a[0]}" ${G.ap<1?'disabled':''}>${a[1]}<span>${a[2]}</span></button>`).join('')}</div>
   <div class="row" style="justify-content:space-between;margin-top:14px"><span class="small mute">${G.qDone?'':'ענו על שאלת השלב כדי להתקדם'}</span><div class="row"><button id="gquit">משחק חדש</button><button class="pri" id="gnext" ${G.qDone?'':'disabled'}>${G.round<RN?'לחודש הבא':'ליום הבחירות'}</button></div></div></div>
@@ -626,6 +626,10 @@ const DIL={def:[['תקציב הביטחון','הצבא מבקש תוספת תק�
  gen:[['הצבעה על התקציב','התקציב עולה להצבעה ודורש את הקול שלכם.',2,[['לדרוש תוספות לקהל שלכם',-1],['להצביע עם הקואליציה',0],['לדרוש קיצוצים',1]]],['הצעת חוק פרטית','אתם מגישים הצעת חוק בנושא שבוער לכם.',1,[['חוק ברוח חילונית-ליברלית',-1.5],['חוק בהסכמה רחבה',0],['חוק לחיזוק המסורת',1.5]]]]};
 DIL.pm=[DIL.def[1],DIL.fin[0]];DIL.dep=DIL.gen;DIL.com=DIL.gen;DIL.mk=DIL.gen;DIL.oppl=[DIL.fin[0],DIL.for[0]];DIL.ocom=DIL.gen;DIL.omk=DIL.gen;
 /* מי מוכן לשבת עם מי: לפי האמירות שלכם בקמפיין */
+/* בקמפיין: מי ישב איתכם בקואליציה, לפי מה שאמרתם עד עכשיו (אותו חישוב של שלב הקואליציה) */
+function supPanel(){try{if(!(G.said||[]).length)return '';const mk=myKey(),ps=G.parties.filter(p=>p.n!==mk&&p.pos&&(p.s||0)>0).sort((a,b)=>b.s-a.s).slice(0,12),g=[[],[],[]];ps.forEach(p=>g[willing(p).v].push(p));
+ const row=(L,t,c)=>L.length?`<div class="small" style="margin-top:5px"><b style="color:${c}">${t}:</b> ${L.map(p=>`<span class="sw" style="background:${p.c}"></span>${esc(p.n)}`).join(' · ')}</div>`:'';
+ return `<div style="margin-top:12px;padding-top:10px;border-top:1px solid var(--line)"><b>מי ישב איתכם בקואליציה?</b> <span class="small mute">לפי מה שאמרתם עד עכשיו</span>${row(g[2],'יתמכו','var(--ok)')}${row(g[1],'מתלבטות','#e0a800')}${row(g[0],'לא יתמכו','var(--red)')}</div>`}catch(e){return ''}}
 function willing(p){const S=G.said||[];let worst=null,sum=0;S.forEach(s=>{const d=Math.abs(p.pos[s[0]]-s[1]);sum+=d;if(!worst||d>worst[0])worst=[d,s]});
  const avg=S.length?sum/S.length:0,score=avg*.7+dist(p.pos,G.pos)*.35;
  return{v:score<1.25?2:score<1.9?1:0,why:worst&&worst[0]>=2.5?`בגלל האמירה שלכם על ${worst[1][2]}: "${worst[1][3]}"`:''}}
@@ -822,7 +826,13 @@ const MONTHS=['ינואר','פברואר','מרץ','אפריל','מאי','יונ
 const RN=12;
 function getK(n){const k=K.find(x=>x.n===n);if(k)return k;const b=K[0],y=b.y+4*(n-b.n);return{n,y,d:'בחירות '+y,p:b.p,real:null,txt:'בחירות עתידיות: אין עדיין מציאות להשוות אליה.',future:true}}
 function monthLabel(r){const k=getK(G.n),m=/(\d+)\.(\d+)\.(\d+)/.exec(G.ed||k.d);let mo=m?+m[2]-1:9,yr=m?+m[3]:G.y;let t=mo-(RN-r+1);while(t<0){t+=12;yr--}return MONTHS[t]+' '+yr}
-function buildQs(){const k=getK(G.n),prev=getK(G.n-1),pri=(G.hist?shuffle(issQs()).slice(0,8).concat(lawQs()):[...(EVT[G.n-1]||[]),...(EVT[G.n]||[]).slice(0,1)]).map(e=>[e[0],e[1],e[2],e[3]]),pool=pri.concat(eraQ().map(q=>[q[0],q[1],q[2],q[3]]));
+/* שאלות הקמפיין לפי השנה שלפני כל מערכת בחירות (cq.json): 15 לכל מערכת, ו-6 לבחירות ספטמבר 2019 */
+let CQ=null;try{fetch('cq.json').then(r=>r.ok?r.json():null).then(j=>{CQ=j}).catch(()=>{})}catch(e){}
+function buildQsYear(){const L=CQ&&CQ[G.n];if(G.hist||!L||!L.length)return null;
+ if(G.n===22&&(G.r0||1)<7){G.round=7;G.r0=7} /* ספטמבר 2019: חצי שנה אחרי הבחירות הקודמות, 6 שאלות */
+ const fac=G.parties.filter(p=>p.n!==myKey()).slice().sort((a,b)=>b.s-a.s).slice(0,10),Q=shuffle(L.slice()),start=(G.r0||1)-1,out=[];
+ for(let r=0;r<RN;r++){const q=Q[((r-start)%Q.length+Q.length)%Q.length];out.push([q[0]+': '+q[1],q[2],q[3],fac.length?fac[r%fac.length].n:''])}return out}
+function buildQs(){const yq=buildQsYear();if(yq)return yq;const k=getK(G.n),prev=getK(G.n-1),pri=(G.hist?shuffle(issQs()).slice(0,8).concat(lawQs()):[...(EVT[G.n-1]||[]),...(EVT[G.n]||[]).slice(0,1)]).map(e=>[e[0],e[1],e[2],e[3]]),pool=pri.concat(eraQ().map(q=>[q[0],q[1],q[2],q[3]]));
  const fac=G.parties.filter(p=>p.n!==myKey()).slice().sort((a,b)=>b.s-a.s).slice(0,10),used=new Set(),out=[];
  for(let r=0;r<RN;r++){const f=fac[r%fac.length],axes=[0,1,2].sort((a,b)=>Math.abs(f.pos[b])-Math.abs(f.pos[a]));let pick=null;
   for(const ax of axes){let c=pool.filter((q,i)=>i<pri.length&&!used.has(i)&&q[2]===ax);if(!c.length&&r%3)c=pool.filter((q,i)=>!used.has(i)&&q[2]===ax);if(c.length){pick=c[Math.floor(Math.random()*c.length)];break}}
@@ -1358,16 +1368,23 @@ const VW_Q=[
 ];
 const VW_REQ=()=>4;
 function vwSt(){const C=G.car;if(!C.st||C.st.n!==G.n)C.st={n:G.n,said:[],r:-1};return C.st}
-function vwPool(){const st=vwSt(),y=G.y;return VW_Q.filter(e=>y>=e[4]&&y<=e[5]&&!st.said.some(s=>s.t===e[0])).sort((a,b)=>((a[0].charCodeAt(1)*7+G.n)%11)-((b[0].charCodeAt(1)*7+G.n)%11))}
-function vwCan(){const st=vwSt(),short=st.said.length<VW_REQ();return vwPool().length>0&&st.r!==G.round&&short}
+/* השאלות של התקופה: מהשנה שלפני הבחירות (cq.json). אפשר לענות על כמה שרוצים, וכל תשובה משפיעה על מי ישב איתכם */
+const vwBank=()=>!G.hist&&typeof CQ!=='undefined'&&CQ&&CQ[G.n]&&CQ[G.n].length?CQ[G.n]:null;
+function vwPool(){const st=vwSt(),y=G.y,B=vwBank();if(B)return B.filter(e=>!st.said.some(s=>s.t===e[0]));return VW_Q.filter(e=>y>=e[4]&&y<=e[5]&&!st.said.some(s=>s.t===e[0])).sort((a,b)=>((a[0].charCodeAt(1)*7+G.n)%11)-((b[0].charCodeAt(1)*7+G.n)%11))}
+function vwCan(){return vwPool().length>0}
+/* חובה להביע לפחות עמדה אחת בכל חודש, עד שמגיעים למספר העמדות הנדרש */
+function vwMust(){const st=vwSt();return vwPool().length>0&&st.r!==G.round&&st.said.length<VW_REQ()}
 function vwOk(){const st=vwSt();return st.said.length>=VW_REQ()||(!vwPool().length&&st.said.length>0)}
 function vwHTML(){const st=vwSt(),q=vwCan()?vwPool()[0]:null,n=st.said.length,need=VW_REQ(),own=G.mode==='own';
- return`<div class="card vw"><span class="step">📢 להביע עמדה · ${Math.min(n,need)} מתוך ${need} עמדות נדרשות</span>
+ const B=vwBank(),tot=B?B.length:0,last=st.said[n-1];
+ return`<div class="card vw"><span class="step">📢 להביע עמדה · ${Math.min(n,need)} מתוך ${need} עמדות נדרשות${B?` · עניתם על ${n} מתוך ${tot} השאלות של ${G.y-1}–${G.y}`:''}</span>
  <p class="small mute" style="margin:4px 0 8px">${own?'כדי לרשום מפלגה לבחירות הציבור צריך לשמוע מה אתם חושבים על מה שקורה עכשיו. עמדה שתואמת את המצע מביאה חברים ואמינות, וסתירה למצע פוגעת בכם.':`המתפקדים של ${esc(G.pid)} לא יבחרו במי שלא אומר מה הוא חושב. עמדה קרובה לקו של המפלגה מחזקת אתכם, עמדה רחוקה ממנו מסוכנת, ושינוי עמדה יזכירו לכם.`}</p>
  ${q?`<h3 style="margin:4px 0">${esc(q[0])}</h3><p class="mute" style="margin:0 0 8px">${esc(q[1])}</p><div class="qopts">${q[3].map((o,j)=>`<button data-vw="${j}">${esc(o[0])}</button>`).join('')}</div>`
- :`<p style="margin:6px 0">${vwPool().length?'כבר התבטאתם החודש. הסוגיה הבוערת הבאה תעלה בחודש הבא.':'הבעתם עמדה על כל הסוגיות הבוערות של התקופה.'}</p>`}
+ :`<p style="margin:6px 0">הבעתם עמדה על כל הסוגיות הבוערות של התקופה.</p>`}
+ ${last&&last.ag?`<p class="small" style="margin:8px 0 0"><b>על "${esc(last.t)}":</b> ${last.ag.length?`<span class="good">מסכימות איתכם:</span> ${last.ag.map(esc).join(', ')}`:'<span class="mute">אף מפלגה גדולה לא מסכימה</span>'}${last.dg&&last.dg.length?` · <span class="warn">מתנגדות:</span> ${last.dg.map(esc).join(', ')}`:''}</p>`:''}
+ ${typeof supPanel==='function'?supPanel():''}
  ${n?`<details style="margin-top:8px"><summary class="small">העמדות שהבעתם (${n})</summary>${st.said.map(s=>`<p class="small" style="margin:4px 0"><b>${esc(s.t)}:</b> ${esc(s.a)} <span class="${s.f>0?'good':s.f<0?'warn':'mute'}">${s.f>0?'▲':s.f<0?'▼':'•'}</span></p>`).join('')}</details>`:''}</div>`}
-function vwSay(j){const q=vwPool()[0];if(!q||!vwCan())return;const st=vwSt(),o=q[3][j],v=o[1],ax=q[2],own=G.mode==='own',P=own?G.pos:(gInfo(G.pid)||{pos:[0,0,0]}).pos,diff=Math.abs(v-P[ax]);let f=0,m='';
+function vwSay(j){const q=vwPool()[0];if(!q)return;const st=vwSt(),o=q[3][j],v=o[1],ax=q[2],own=G.mode==='own',P=own?G.pos:(gInfo(G.pid)||{pos:[0,0,0]}).pos,diff=Math.abs(v-P[ax]);let f=0,m='';
  const flip=st.said.some(s=>s.ax===ax&&Math.abs(s.v-v)>=2.5);
  if(own){const F=G.fd;if(diff<.8){const k=Math.round(R(60,140));F.mem+=k;G.cred=Math.min(1,G.cred+.01);G.rec=G.rec.map((r,i)=>Math.abs(SEG3[i][2][ax]-v)<1?clampv01(r+.012):r);f=1;m=`העמדה שלכם על "${esc(q[0])}" תואמת את המצע: ${k} חברים חדשים הצטרפו.`}
   else if(diff<1.8){const k=Math.round(R(20,60));F.mem+=k;m=`עמדה זהירה על "${esc(q[0])}". ${k} חברים הצטרפו.`}
@@ -1378,14 +1395,17 @@ function vwSay(j){const q=vwPool()[0];if(!q||!vwCan())return;const st=vwSt(),o=q
   else if(Math.random()<.3){d=.03;f=1;m=`הקול המרדני שלכם על "${esc(q[0])}" תפס כותרות.`}
   else{d=-R(.02,.05);f=-1;m=`<span class="warn">העמדה שלכם על "${esc(q[0])}" רחוקה מהקו של ${esc(G.pid)}, וחברי המרכז לא אהבו.</span>`}
   if(flip){d-=.03;f=-1;m+=' <span class="warn">יריבים מזכירים שאמרתם בעבר את ההפך.</span>'}C.standing=Math.max(0,Math.min(.95,C.standing+d))}
- st.said.push({t:q[0],a:o[0],v,ax,f});st.r=G.round;gLog('📢 '+m);gRender()}
+ /* מי מסכים ומי מתנגד, ושמירה לחישוב הקואליציה */
+ const ps=(G.parties||[]).filter(p=>p.pos&&(p.s||0)>0&&p.n!==myKey()).sort((a,b)=>b.s-a.s).slice(0,12);
+ const ag=ps.filter(p=>Math.abs(p.pos[ax]-v)<.8).map(p=>p.n),dg=ps.filter(p=>Math.abs(p.pos[ax]-v)>1.6).map(p=>p.n);
+ st.said.push({t:q[0],a:o[0],v,ax,f,ag,dg});(G.said=G.said||[]).push([ax,v,q[0],o[0]]);st.r=G.round;gLog('📢 '+m);gRender()}
 function vwWire(){$('#game').querySelectorAll('[data-vw]').forEach(b=>b.onclick=()=>vwSay(+b.dataset.vw))}
 const _gpV=gPrim;gPrim=function(){_gpV();const c=$('#game .gcol .card');if(!c)return;c.insertAdjacentHTML('afterend',vwHTML());vwWire();
- const b=$('#pnext');if(b&&vwCan()){b.disabled=true;b.textContent='קודם להביע עמדה החודש'}};
+ const b=$('#pnext');if(b&&vwMust()){b.disabled=true;b.textContent='קודם להביע עמדה החודש'}};
 const _giV=gIdeo;gIdeo=function(){_giV();if(G.fd.step!==1)return;const c=$('#game .gcol .card');if(!c)return;
  const st=vwSt(),need=VW_REQ(),bars=c.querySelectorAll('.seg'),last=bars[bars.length-1];
  if(last)last.insertAdjacentHTML('afterend',`<div class="seg"><span>עמדות פומביות</span><div class="meter"><i style="width:${Math.min(100,Math.round(st.said.length/need*100))}%"></i></div><b>${Math.min(st.said.length,need)} / ${need}</b></div>`);
- c.insertAdjacentHTML('afterend',vwHTML());vwWire();const r=$('#freg');if(r&&!vwOk())r.disabled=true;const nx=$('#fnext');if(nx){if(vwCan()&&G.round<4){nx.disabled=true;nx.textContent='קודם להביע עמדה החודש'}else if(G.round>=4&&!G.fd.done)nx.textContent='לוותר (הדחה)'}};
+ c.insertAdjacentHTML('afterend',vwHTML());vwWire();const r=$('#freg');if(r&&!vwOk())r.disabled=true;const nx=$('#fnext');if(nx){if(vwMust()&&G.round<4){nx.disabled=true;nx.textContent='קודם להביע עמדה החודש'}else if(G.round>=4&&!G.fd.done)nx.textContent='לוותר (הדחה)'}};
 
 /* ---------- קושי, בחירות וקדנציות בקריירה ---------- */
 const _gtC=gTurn;gTurn=function(){_gtC();const p=G.perks||{};if(G.hard)G.ap=apBase();else if(p.adv)G.ap=4;
