@@ -827,25 +827,18 @@ const MONTHS=['ינואר','פברואר','מרץ','אפריל','מאי','יונ
 const RN=12;
 function getK(n){const k=K.find(x=>x.n===n);if(k)return k;const b=K[0],y=b.y+4*(n-b.n);return{n,y,d:'בחירות '+y,p:b.p,real:null,txt:'בחירות עתידיות: אין עדיין מציאות להשוות אליה.',future:true}}
 function monthLabel(r){const k=getK(G.n),m=/(\d+)\.(\d+)\.(\d+)/.exec(G.ed||k.d);let mo=m?+m[2]-1:9,yr=m?+m[3]:G.y;let t=mo-(RN-r+1);while(t<0){t+=12;yr--}return MONTHS[t]+' '+yr}
-/* שאלות הקמפיין לפי השנה שלפני כל מערכת בחירות (cq.json): עד 30 לכל מערכת, כל אחת עם החודש שלה. 12 נשאלות בכל קמפיין (6 בספטמבר 2019) */
+/* שאלות הקמפיין לפי השנה שלפני כל מערכת בחירות (cq.json): מאגר גדול לכל מערכת. 12 נשאלות בכל קמפיין (6 בספטמבר 2019), קודם אלה שעוד לא נשאלו */
 let CQ=null;try{fetch('cq.json').then(r=>r.ok?r.json():null).then(j=>{CQ=j}).catch(()=>{})}catch(e){}
-/* כל שאלה ב-cq.json יכולה לשאת חודש ("YYYY-MM") של האירוע. שאלה לא נשאלת לפני החודש שלה,
-   ומעדיפים אירועים מהחודש הנוכחי או מהחודש שלפניו. שאלה בלי חודש מתאימה לכל השנה שלפני הבחירות */
-function qMonth(r){const k=getK(G.n),m=/(\d+)\.(\d+)\.(\d+)/.exec(G.ed||k.d);let mo=m?+m[2]-1:9,yr=m?+m[3]:G.y;let t=mo-(RN-r+1);while(t<0){t+=12;yr--}return yr*12+t}
-const qDM=q=>q&&q[4]?(+q[4].slice(0,4))*12+(+q[4].slice(5,7))-1:null;
+/* שאלות שכבר נשאלו נשמרות בדפדפן (לכל כנסת), כדי שבכל משחק יופיעו קודם שאלות שעוד לא ראיתם */
+const cqSeen=n=>{const a=ls.get('kn-cq-seen',{})||{};return new Set(a[n]||[])};
+function cqMark(n,titles){try{const a=ls.get('kn-cq-seen',{})||{},S=new Set(a[n]||[]);titles.forEach(t=>S.add(t));const L=(CQ&&CQ[n])||[];if(L.length&&L.every(q=>S.has(q[0])))S.clear();a[n]=[...S];ls.set('kn-cq-seen',a)}catch(e){}}
+/* סדר מתחלף: קודם מה שלא נראה, ובתוך כל קבוצה סדר אקראי */
+function cqOrder(L,n){const S=cqSeen(n),a=shuffle(L.filter(q=>!S.has(q[0]))),b=shuffle(L.filter(q=>S.has(q[0])));return a.concat(b)}
 function buildQsYear(){const L=CQ&&CQ[G.n];if(G.hist||!L||!L.length)return null;
  if(G.n===22&&(G.r0||1)<7){G.round=7;G.r0=7} /* ספטמבר 2019: חצי שנה אחרי הבחירות הקודמות, 6 שאלות */
- const fac=G.parties.filter(p=>p.n!==myKey()).slice().sort((a,b)=>b.s-a.s).slice(0,10),start=G.r0||1,used=new Set(),out=[],era=eraQ();
- const pickR=a=>a[Math.floor(Math.random()*a.length)];
- for(let r=1;r<=RN;r++){const M=qMonth(r);
-  let c=L.filter(q=>!used.has(q)&&(qDM(q)==null||qDM(q)<=M));
-  const fresh=c.filter(q=>qDM(q)!=null&&qDM(q)>=M-1);
-  let q=fresh.length&&Math.random()<.7?pickR(fresh):c.length?pickR(c):null;
-  if(!q){const any=L.filter(x=>qDM(x)==null||qDM(x)<=M);q=any.length?pickR(any):null}
-  if(q)used.add(q);
-  const f=fac.length?fac[(r-1)%fac.length].n:'';
-  out.push(q?[q[0]+': '+q[1],q[2],q[3],f]:(()=>{const e=era.length?pickR(era):pickR(L);return[e[0]+(e[1]?': '+e[1]:''),e[2],e[3],f]})())}
- return out}
+ const fac=G.parties.filter(p=>p.n!==myKey()).slice().sort((a,b)=>b.s-a.s).slice(0,10),Q=cqOrder(L,G.n),start=(G.r0||1)-1,out=[];
+ for(let r=0;r<RN;r++){const q=Q[((r-start)%Q.length+Q.length)%Q.length];out.push([q[0]+': '+q[1],q[2],q[3],fac.length?fac[r%fac.length].n:''])}
+ cqMark(G.n,Q.slice(0,RN-start).map(q=>q[0]));return out}
 function buildQs(){const yq=buildQsYear();if(yq)return yq;const k=getK(G.n),prev=getK(G.n-1),pri=(G.hist?shuffle(issQs()).slice(0,8).concat(lawQs()):[...(EVT[G.n-1]||[]),...(EVT[G.n]||[]).slice(0,1)]).map(e=>[e[0],e[1],e[2],e[3]]),pool=pri.concat(eraQ().map(q=>[q[0],q[1],q[2],q[3]]));
  const fac=G.parties.filter(p=>p.n!==myKey()).slice().sort((a,b)=>b.s-a.s).slice(0,10),used=new Set(),out=[];
  for(let r=0;r<RN;r++){const f=fac[r%fac.length],axes=[0,1,2].sort((a,b)=>Math.abs(f.pos[b])-Math.abs(f.pos[a]));let pick=null;
@@ -1384,7 +1377,7 @@ const VW_REQ=()=>4;
 function vwSt(){const C=G.car;if(!C.st||C.st.n!==G.n)C.st={n:G.n,said:[],r:-1};return C.st}
 /* השאלות של התקופה: מהשנה שלפני הבחירות (cq.json). אפשר לענות על כמה שרוצים, וכל תשובה משפיעה על מי ישב איתכם */
 const vwBank=()=>!G.hist&&typeof CQ!=='undefined'&&CQ&&CQ[G.n]&&CQ[G.n].length?CQ[G.n]:null;
-function vwPool(){const st=vwSt(),y=G.y,B=vwBank();if(B){const M=qMonth(G.round||1);return B.filter(e=>!st.said.some(s=>s.t===e[0])&&(qDM(e)==null||qDM(e)<=M))}return VW_Q.filter(e=>y>=e[4]&&y<=e[5]&&!st.said.some(s=>s.t===e[0])).sort((a,b)=>((a[0].charCodeAt(1)*7+G.n)%11)-((b[0].charCodeAt(1)*7+G.n)%11))}
+function vwPool(){const st=vwSt(),y=G.y,B=vwBank();if(B){if(!G.vwOrd||G.vwOrd.n!==G.n)G.vwOrd={n:G.n,t:cqOrder(B,G.n).map(q=>q[0])};const o=G.vwOrd.t;return B.filter(e=>!st.said.some(s=>s.t===e[0])).sort((a,b)=>o.indexOf(a[0])-o.indexOf(b[0]))}return VW_Q.filter(e=>y>=e[4]&&y<=e[5]&&!st.said.some(s=>s.t===e[0])).sort((a,b)=>((a[0].charCodeAt(1)*7+G.n)%11)-((b[0].charCodeAt(1)*7+G.n)%11))}
 function vwCan(){return vwPool().length>0}
 /* חובה להביע לפחות עמדה אחת בכל חודש, עד שמגיעים למספר העמדות הנדרש */
 function vwMust(){const st=vwSt();return vwPool().length>0&&st.r!==G.round&&st.said.length<VW_REQ()}
@@ -1412,7 +1405,7 @@ function vwSay(j){const q=vwPool()[0];if(!q)return;const st=vwSt(),o=q[3][j],v=o
  /* מי מסכים ומי מתנגד, ושמירה לחישוב הקואליציה */
  const ps=(G.parties||[]).filter(p=>p.pos&&(p.s||0)>0&&p.n!==myKey()).sort((a,b)=>b.s-a.s).slice(0,12);
  const ag=ps.filter(p=>Math.abs(p.pos[ax]-v)<.8).map(p=>p.n),dg=ps.filter(p=>Math.abs(p.pos[ax]-v)>1.6).map(p=>p.n);
- st.said.push({t:q[0],a:o[0],v,ax,f,ag,dg});(G.said=G.said||[]).push([ax,v,q[0],o[0]]);st.r=G.round;gLog('📢 '+m);gRender()}
+ st.said.push({t:q[0],a:o[0],v,ax,f,ag,dg});try{vwBank()&&cqMark(G.n,[q[0]])}catch(e){}(G.said=G.said||[]).push([ax,v,q[0],o[0]]);st.r=G.round;gLog('📢 '+m);gRender()}
 function vwWire(){$('#game').querySelectorAll('[data-vw]').forEach(b=>b.onclick=()=>vwSay(+b.dataset.vw))}
 const _gpV=gPrim;gPrim=function(){_gpV();const c=$('#game .gcol .card');if(!c)return;c.insertAdjacentHTML('afterend',vwHTML());vwWire();
  const b=$('#pnext');if(b&&vwMust()){b.disabled=true;b.textContent='קודם להביע עמדה החודש'}};
