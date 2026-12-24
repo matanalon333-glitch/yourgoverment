@@ -60,9 +60,34 @@ const savePop=()=>{try{localStorage.setItem('yg-olam-pop',pop)}catch(e){}};
 /* ===== העיר: מבנים סביב כיכר, כבישים ביניהם. [x,y,w,h,שם,סוג,צבע גג,צבע חזית] ===== */
 const IL_B=[[260,260,520,300,'הבית','home','#c0603a','#f2d6a2'],[1000,200,620,320,'שוק מחנה יהודה','market','#e8a25a','#f4d39a'],[1900,220,560,330,'בית הספר','school','#d7b24a','#f5e08a'],
  [2600,260,420,380,'בית החולים','hospital','#c94a4a','#eef4f8'],[260,1000,520,360,'משרד האוצר','finance','#8a7652','#d9c9a3'],[1250,900,760,460,'הכנסת','knesset','#a8946a','#e4d8bd'],
- [2350,1000,600,380,'משרד ראש הממשלה','pmo','#6f7d93','#cdd5e2'],[300,1750,620,380,'בסיס צה"ל','army','#5e6b3a','#9aa86b'],[1300,1800,620,360,'אולפן החדשות','studio','#2f3a66','#5b6aa8'],[2340,1790,420,320,'פארק הירקון','park','#3f8f4a','#7cc46e'],[2800,1780,370,300,'נמל התעופה','airport','#8fa3b8','#e8eef4']];
+ [2350,1000,600,380,'משרד ראש הממשלה','pmo','#6f7d93','#cdd5e2'],[300,1750,620,380,'בסיס צה"ל','army','#5e6b3a','#9aa86b'],[1300,1800,620,360,'אולפן החדשות','studio','#2f3a66','#5b6aa8'],[2340,1790,420,320,'גן סאקר','park','#3f8f4a','#7cc46e'],[2800,1780,370,300,'בית המשפט העליון','court','#9a8f80','#ece6da']];
 let B=IL_B;
-const IL_ROADS=[[0,620,3200,170],[0,1500,3200,170],[880,0,150,2400],[2130,0,150,2400]];let ROADS=IL_ROADS;
+/* ===== אזורים: כשמגיעים לקצה הכביש עוברים לאזור הבא ===== */
+const LOOK={market:['#e8a25a','#f4d39a'],beach:['#e9d29a','#f3e2b0'],park:['#3f8f4a','#7cc46e'],school:['#d7b24a','#f5e08a'],hospital:['#c94a4a','#eef4f8'],army:['#5e6b3a','#9aa86b'],studio:['#2f3a66','#5b6aa8'],home:['#c0603a','#f2d6a2'],finance:['#8a7652','#d9c9a3'],port:['#2e6f9e','#bcd6ea'],plain:['#7d8796','#e3e7ee'],airport:['#8fa3b8','#e8eef4'],landmark:['#b89a6a','#e6d3ad']};
+/* [שם, מראה, אייקון, פעולה, 't'=שאלה (ציר, מי שואל, פתיח) | 'a'=פעולה (מי, טקסט, תוצאה)] ; שם יכול להיות פונקציה של השנה */
+const REG={
+ jer:{n:'ירושלים',g:'#86c06c',nb:{w:'ta',e:'dea',n:'hai',s:'neg'}},
+ ta:{n:'תל אביב והמרכז',g:'#86c06c',nb:{e:'jer'},P:[['שוק הכרמל','market','🍅','לשוחח עם המוכרים','t',2,'מוכר בשוק הכרמל','המוכרים שואלים'],['חוף הים','beach','🏖️','לטייל בחוף','a','מצילה','החוף מלא, והמצילה מבקשת עוד תקנים לקיץ.','הבטחתם לבדוק'],['הבורסה','finance','📈','ביקור בבורסה','t',2,'סוחרת בבורסה','בבורסה שואלים'],
+  [y=>y>=1999?'מגדלי עזריאלי':y>=1965?'מגדל שלום':'רחוב אלנבי','plain','🏙️','פגישה עם יזמים','t',2,'יזמת','היזמים שואלים'],['אוניברסיטת תל אביב','school','🎓','לדבר עם סטודנטים','t',null,'סטודנטים','הסטודנטים שואלים'],['תיאטרון הבימה','studio','🎭','לראות הצגה','a','שחקנית','אחרי ההצגה השחקנים מספרים על המצב של התיאטרון.','הקשבתם לשחקנים'],
+  [y=>y>=1996?'כיכר רבין':'כיכר מלכי ישראל','landmark','📣','לנאום בכיכר','t',null,'קהל בכיכר','הקהל בכיכר שואל'],[y=>y>=1995?'חברת הייטק':'מפעל טקסטיל','plain','💻','ביקור במפעל','t',2,'מנכ״לית','בביקור עולה'],['פארק הירקון','park','🌳','לעצור בפארק','a','משפחה בפיקניק','אנשים עושים פיקניק ומזהים אתכם.','עצרתם לשיחה'],
+  [y=>y>=1973?'נמל התעופה בן-גוריון':'נמל התעופה לוד','airport','✈️','לטוס לחו״ל','air']]},
+ hai:{n:'חיפה והקריות',g:'#7fb86a',nb:{s:'jer',n:'gal'},P:[['נמל חיפה','port','⚓','לבקר בנמל','t',2,'פועלי הנמל','פועלי הנמל שואלים'],['הטכניון','school','🔬','לדבר עם סטודנטים','t',null,'סטודנטים בטכניון','הסטודנטים שואלים'],['הגנים הבהאיים','park','🌺','טיול בגנים','a','מדריכה','המדריכה מספרת על התיירים שמגיעים לעיר.','שמעתם על התיירות'],
+  ['בתי הזיקוק','plain','🏭','סיור במפעל','t',2,'מנהלת המפעל','בסיור עולה'],['ואדי ניסנאס','home','🏘️','לבקר בשכונה','a','תושבי השכונה','התושבים מספרים על החיים המשותפים בעיר.','הקשבתם לתושבים'],['בית החולים רמב״ם','hospital','🏥','לבקר במחלקה','a','רופא','הצוות מספר על העומס במחלקות.','הקשבתם לצוות'],
+  ['חוף בת גלים','beach','🏖️','לטייל בחוף','a','דייגים','הדייגים מספרים על המצב בים.','שמעתם את הדייגים'],['בסיס חיל הים','army','⚓','לבקר חיילים','a','מפקד הבסיס','החיילים שמחים לביקור.','ביקרתם בבסיס'],['תיאטרון חיפה','studio','🎭','לראות הצגה','a','במאי','הבמאי מספר על תקציבי התרבות בצפון.','שמעתם את הבמאי'],['אוניברסיטת חיפה','school','🎓','הרצאה לסטודנטים','t',null,'סטודנטית','בהרצאה שואלים']]},
+ gal:{n:'הגליל והצפון',g:'#78b55e',nb:{s:'hai'},P:[['קיבוץ בגליל','home','🌾','לבקר בקיבוץ','t',2,'חברי הקיבוץ','חברי הקיבוץ שואלים'],[y=>y>=1969?'רמת הגולן':'עמק החולה','park','⛰️','לנסוע לתצפית','t',0,'מדריך','בתצפית עולה'],['הכנרת','beach','🌊','לבקר בכנרת','a','מוכר בחוף','מספרים לכם על גובה המים בכנרת.','שמעתם על הכנרת'],
+  ['צפת העתיקה','landmark','🕍','סיור בעיר העתיקה','t',1,'תושב צפת','בסיור עולה'],['השוק בנצרת','market','🫒','לבקר בשוק','t',2,'סוחר בשוק','הסוחרים שואלים'],['גבול הצפון','army','🪖','לבקר במוצב','t',0,'מפקדת המוצב','במוצב שואלים'],
+  ['בית ספר בקריית שמונה','school','📚','לבקר בכיתה','t',null,'תלמידים','התלמידים שואלים'],['מושב חקלאי','home','🚜','לשוחח עם חקלאים','t',2,'חקלאים','החקלאים שואלים'],['מרכז רפואי בצפון','hospital','🏥','לבקר במחלקה','a','מנהלת המחלקה','מספרים לכם על המחסור ברופאים בפריפריה.','הקשבתם לצוות'],['המועצה האזורית','plain','🏛️','פגישה במועצה','t',2,'ראש המועצה','בפגישה עולה']]},
+ neg:{n:'באר שבע והנגב',g:'#dcc58e',nb:{n:'jer',s:'eil'},P:[[y=>y>=1969?'אוניברסיטת בן-גוריון':'מכללה בבאר שבע','school','🎓','לדבר עם סטודנטים','t',null,'סטודנטים','הסטודנטים שואלים'],['השוק הבדואי','market','🐪','לבקר בשוק','t',2,'סוחר בשוק','הסוחרים שואלים'],['קיבוץ ליד גבול עזה','home','🏡','לבקר בקיבוץ','t',0,'חברת קיבוץ','חברי הקיבוץ שואלים'],
+  ['עיר פיתוח','home','🏘️','לבקר בעיר','t',2,'ראש העירייה','ראש העירייה שואל'],['בסיס חיל האוויר','army','✈️','לבקר בבסיס','a','מפקד הטייסת','הטייסים מספרים על האימונים.','ביקרתם בבסיס'],['מכתש רמון','park','🏜️','לנסוע לתצפית','a','מדריכה','המדריכה מספרת על התיירות בנגב.','שמעתם על התיירות'],
+  [y=>y>=1960?'בית החולים סורוקה':'מרפאה בבאר שבע','hospital','🏥','לבקר במחלקה','a','רופאה','מספרים לכם על העומס בבית החולים.','הקשבתם לצוות'],['כפר בדואי','home','⛺','לבקר בכפר','t',2,'ראש הכפר','ראש הכפר שואל'],[y=>y>=2010?'שדה סולארי':'שדות חקלאיים','park','☀️','סיור בשדות','t',2,'חקלאי','בסיור עולה'],['תחנת הרכבת','plain','🚆','לנסוע ברכבת','a','נוסעים','הנוסעים מספרים על התחבורה לנגב.','שמעתם את הנוסעים']]},
+ dea:{n:'ים המלח והערבה',g:'#d7c79a',nb:{w:'jer'},P:[['מצדה','landmark','🏰','לעלות למצדה','a','מדריך','המדריך מספר על הסיפור של המקום.','ביקרתם במצדה'],['חוף ים המלח','beach','🌊','לצוף בים','a','מציל','המציל מספר על הבולענים ועל ירידת המים.','שמעתם על ים המלח'],['מפעלי ים המלח','plain','🏭','סיור במפעל','t',2,'מנהל המפעל','בסיור עולה'],
+  ['מלונות ים המלח','plain','🏨','פגישה עם בעלי מלונות','t',2,'בעלת מלון','בעלי המלונות שואלים'],['שמורת עין גדי','park','🌴','טיול בשמורה','a','פקח','הפקח מספר על שמירת הטבע.','שמעתם על השמורה'],['קיבוץ עין גדי','home','🌾','לבקר בקיבוץ','t',2,'חברי הקיבוץ','חברי הקיבוץ שואלים'],
+  ['חקלאות בערבה','park','🍅','לבקר בחממות','t',2,'חקלאית','החקלאים שואלים'],['תחנת משטרה','plain','🚓','לבקר בתחנה','a','שוטרת','השוטרים מספרים על העבודה באזור.','הקשבתם לשוטרים'],['מעיין','park','💧','לעצור במעיין','a','מטיילים','מטיילים עוצרים לדבר איתכם.','עצרתם לשיחה'],['בית ספר שדה','school','📚','לבקר בבית הספר','t',null,'תלמידים','התלמידים שואלים']]},
+ eil:{n:'אילת',g:'#e2cc95',nb:{n:'neg'},P:[['נמל אילת','port','⚓','לבקר בנמל','t',2,'מנהל הנמל','בנמל שואלים'],['חוף האלמוגים','beach','🐠','לצלול','a','מדריך צלילה','המדריך מספר על שמירת השונית.','שמעתם על השונית'],['מלונות אילת','plain','🏨','פגישה עם בעלי מלונות','t',2,'בעל מלון','בעלי המלונות שואלים'],
+  [y=>y>=1995?'מעבר הגבול לירדן':'קו הגבול','army','🛂','לבקר במעבר','t',0,'מפקח במעבר','במעבר שואלים'],['קניון אילת','market','🛍️','לבקר בקניון','t',2,'מוכרת','המוכרים שואלים'],['בית ספר באילת','school','📚','לבקר בכיתה','t',null,'תלמידים','התלמידים שואלים'],
+  ['שמורת האלמוגים','park','🪸','טיול בשמורה','a','פקחית','הפקחית מספרת על שמירת הים.','שמעתם על השמורה'],['שדה התעופה של אילת','airport','🛬','לדבר עם נוסעים','a','נוסעים','הנוסעים מספרים על הטיסות לאילת.','שמעתם את הנוסעים'],['מצפה תת-ימי','landmark','🐟','לבקר במצפה','a','מדריכה','המדריכה מספרת על התיירות.','שמעתם על התיירות'],['מרכז רפואי','hospital','🏥','לבקר במחלקה','a','רופא','מספרים לכם על השירותים הרפואיים בעיר.','הקשבתם לצוות']]}};
+let RG='jer';
+const IL_ROADS=[[0,620,3200,170],[0,1500,3200,170],[880,0,150,2400],[2130,0,150,2400]];const H_ROADS=[[620,790],[1500,1670]],V_ROADS=[[880,1030],[2130,2280]];let ROADS=IL_ROADS;
 let TREES=[];function makeTrees(n){TREES=[];for(let i=0;i<n;i++){const x=Math.random()*MW,y=Math.random()*MH;if(!B.some(b=>x>b[0]-60&&x<b[0]+b[2]+60&&y>b[1]-40&&y<b[1]+b[3]+90)&&!ROADS.some(r=>x>r[0]-30&&x<r[0]+r[2]+30&&y>r[1]-30&&y<r[1]+r[3]+30))TREES.push({x,y,r:26+Math.random()*16})}}makeTrees(70);const IL_TREES=TREES;
 const door=b=>({x:b[0]+b[2]/2,y:b[1]+b[3]+40});
 const solid=(x,y)=>x<20||y<20||x>MW-20||y>MH-20||B.some(b=>b[5]!=='park'&&x>b[0]&&x<b[0]+b[2]&&y>b[1]+b[3]*.35&&y<b[1]+b[3]+8)||TREES.some(t=>(x-t.x)**2+((y-t.y)*1.6)**2<(t.r*.55)**2);
@@ -99,15 +124,15 @@ function dests(){const y=YR(),o={};for(const [k,v] of Object.entries(ABROAD)){if
  if(k==='ber'&&y<1990){o[k]=['בון','מערב גרמניה',v[2],v[3].map((b,i)=>i===0?['הקנצלריה','leader',b[2],b[3],'קנצלר מערב גרמניה']:i===1?['בית הנשיא בבון','landmark',b[2],b[3]]:b),v[4]]}else o[k]=v}return o}
 const CQN=()=>(CQ&&(CQ[KN]||CQ[String(KN)]))||[];
 const CIT=['מוכרת בשוק','מוכר ירקות','מורה','תלמידה','רופאה','אח במחלקה','פקידה באוצר','מאבטח','חיילת','מפיק בטלוויזיה','סטודנט','פנסיונרית','רצה בפארק','נהג מונית'];
-function buildWorld(){if(SC!=='il')return buildAbroad();IL_B.find(b=>b[5]==='studio')[4]=YR()<1968?'אולפן קול ישראל':'אולפן החדשות';const Q=CQN();const qAx=a=>Q.filter(q=>q[2]===a);
+function buildWorld(){if(SC!=='il')return buildAbroad();if(RG!=='jer')return buildRegion();IL_B.find(b=>b[5]==='studio')[4]=YR()<1968?'אולפן קול ישראל':'אולפן החדשות';const Q=CQN();const qAx=a=>Q.filter(q=>q[2]===a);
  const topic=(t,ax,who)=>()=>{const q=rnd(ax==null?Q:qAx(ax).length?qAx(ax):Q);return {who,txt:`${t}: ${q[0]}. ${q[1]}`,ops:q[3].map(o=>[o[0],()=>{done(3,`הבעתם עמדה: ${o[0]}`)}])}};
  const act=(who,txt,res,gain)=>()=>({who,txt,ops:[[res,()=>done(gain,res)],['לא עכשיו',()=>{}]]});
  const F={home:act('בבית','יום ארוך מחכה לכם. לנוח רגע ולתכנן את היום?','נחתם ותכננתם את היום',1),market:topic('המוכרים שואלים על יוקר המחיה',2,'מוכר בשוק'),school:topic('התלמידים שואלים',null,'כיתה ח׳'),
   hospital:act('מנהלת המחלקה','המחלקה עמוסה, והצוות רוצה שתשמעו על המצב.','הקשבתם לצוות',3),finance:topic('הדיון בתקציב',2,'אגף התקציבים'),knesset:topic('נאום במליאה',null,'יו"ר הכנסת'),
   pmo:topic('בפגישה עולה הנושא',0,'ראש הסגל'),army:act('מפקדת הבסיס','החיילים שמחים לביקור ורוצים לספר על השירות.','ביקרתם את החיילים',3),studio:topic('המראיינת שואלת',null,'מראיינת'),park:act('בפארק','אנשים עושים פיקניק ומזהים אתכם.','עצרתם לשיחה ולתמונה',2)};
- F.airport=()=>({who:'נמל התעופה',txt:'לאן טסים?',ops:Object.entries(dests()).map(([k,v])=>[`✈️ ${v[0]} (${v[1]})`,()=>{fly(k)}])});
- const IC={airport:'✈️',home:'🛋️',market:'🍅',school:'📚',hospital:'🏥',finance:'💰',knesset:'🎤',pmo:'🏛️',army:'🪖',studio:'📺',park:'🌳'};
- const T={airport:'לטוס לחו"ל',home:'לנוח בבית',market:'לשוחח עם המוכרים',school:'לבקר בכיתה',hospital:'לבקר במחלקה',finance:'דיון על התקציב',knesset:'לנאום במליאה',pmo:'פגישה בלשכה',army:'לבקר חיילים',studio:'ראיון באולפן',park:'לעצור בפארק'};
+ F.court=topic('דיון בבית המשפט',null,'שופטת');
+ const IC={court:'⚖️',home:'🛋️',market:'🍅',school:'📚',hospital:'🏥',finance:'💰',knesset:'🎤',pmo:'🏛️',army:'🪖',studio:'📺',park:'🌳'};
+ const T={court:'לבקר בבית המשפט',home:'לנוח בבית',market:'לשוחח עם המוכרים',school:'לבקר בכיתה',hospital:'לבקר במחלקה',finance:'דיון על התקציב',knesset:'לנאום במליאה',pmo:'פגישה בלשכה',army:'לבקר חיילים',studio:'ראיון באולפן',park:'לעצור בפארק'};
  spots=B.map(b=>({...door(b),t:IC[b[5]]+' '+T[b[5]],f:F[b[5]],cool:0}));
  const K=B[5],mks=shuffle(D.cards.filter(c=>c.k.includes(KN)&&PH.has(pk(c.n))&&c.n!==(me.card&&me.card.n))).slice(0,14);
  const bodyMks=D.cards.filter(c=>BODY.has(pk(c.n))&&c.k.includes(KN)&&c.n!==(me.card&&me.card.n)&&!mks.includes(c));
@@ -116,6 +141,18 @@ function buildWorld(){if(SC!=='il')return buildAbroad();IL_B.find(b=>b[5]==='stu
  famRoles().forEach((f,i)=>{const b=B[(i*3+1)%B.length],d=door(b),hx=d.x+(i%2?-1:1)*180,hy=d.y+90;npcs.push({name:f[0],topic:f[1],famous:true,col:rnd(['#111','#7a1f5c','#1f4e7a','#b8860b']),x:hx,y:hy,hx,hy,vx:0,vy:0,dir:1,z:0,skin:rnd(['#f1c9a5','#d9a47a','#e8b996']),walk:0})});
  B.filter(b=>b[5]!=='knesset').forEach((b,i)=>{for(let j=0;j<2;j++){const d=door(b),hx=d.x+(j?-1:1)*(100+Math.random()*80),hy=d.y+30+Math.random()*60;
   npcs.push({name:cityRoles()[(i*2+j)%cityRoles().length],col:rnd(['#c0392b','#16a085','#8e44ad','#d35400','#2c3e50','#27ae60']),x:hx,y:hy,hx,hy,vx:0,vy:0,dir:1,z:0,mk:false,skin:rnd(['#f1c9a5','#d9a47a','#a8734f','#e8b996']),walk:0})}})}
+function buildRegion(){const R=REG[RG],Q=CQN(),qAx=a=>Q.filter(q=>q[2]===a),y=YR();spots=[];npcs=[];
+ B.forEach((b,i)=>{const P=b[8],d=door(b);if(!P)return;let f;
+  if(P[4]==='air')f=()=>({who:b[4],txt:'לאן טסים?',ops:Object.entries(dests()).map(([k,v])=>[`✈️ ${v[0]} (${v[1]})`,()=>{fly(k)}])});
+  else if(P[4]==='t')f=()=>{const q=rnd(P[5]==null?Q:qAx(P[5]).length?qAx(P[5]):Q);return {who:P[6],txt:`${P[7]}: ${q[0]}. ${q[1]}`,ops:q[3].map(o=>[o[0],()=>{done(3,`הבעתם עמדה: ${o[0]}`)}])}};
+  else f=()=>({who:P[5],txt:P[6],ops:[[P[7],()=>done(2,P[7])],['לא עכשיו',()=>{}]]});
+  spots.push({...d,t:P[2]+' '+P[3],f,cool:0});
+  for(let j=0;j<2;j++){const hx=d.x+(j?-1:1)*(100+Math.random()*80),hy=d.y+30+Math.random()*60;npcs.push({name:cityRoles()[(i*2+j+3)%cityRoles().length],col:rnd(['#c0392b','#16a085','#8e44ad','#d35400','#2c3e50','#27ae60']),x:hx,y:hy,hx,hy,vx:0,vy:0,dir:1,z:0,skin:rnd(['#f1c9a5','#d9a47a','#a8734f','#e8b996']),walk:0})}});
+ famRoles().slice(0,3).forEach((f,i)=>{const b=B[(i*4+2)%B.length],d=door(b),hx=d.x+160,hy=d.y+90;npcs.push({name:f[0],topic:f[1],famous:true,col:rnd(['#111','#7a1f5c','#1f4e7a','#b8860b']),x:hx,y:hy,hx,hy,vx:0,vy:0,dir:1,z:0,skin:rnd(['#f1c9a5','#d9a47a','#e8b996']),walk:0})});
+ shuffle(D.cards.filter(c=>c.k.includes(KN)&&PH.has(pk(c.n))&&c.n!==(me.card&&me.card.n))).slice(0,3).forEach((c,i)=>{const b=B[(i*3+5)%B.length],d=door(b);npcs.push({card:c,name:c.n,col:D.fams[c.f][1],x:d.x-150,y:d.y+80,hx:d.x-150,hy:d.y+80,vx:0,vy:0,dir:1,z:0,mk:true,said:0,walk:0})})}
+function regionB(r){if(r==='jer')return IL_B;const y=YR();return REG[r].P.map((P,i)=>{const s=IL_B[i],L=LOOK[P[1]]||LOOK.plain,nm=typeof P[0]==='function'?P[0](y):P[0];return [s[0],s[1],s[2],s[3],nm,P[1]==='beach'||P[1]==='park'?'park':P[1]==='airport'?'airport':P[1]==='market'?'market':P[1]==='studio'?'studio':'plain',L[0],L[1],P]})}
+function goRegion(r,side){RG=r;B=regionB(r);GROUND=REG[r].g;makeTrees(60);buildWorld();zoneName='';toast('🚗 '+REG[r].n);SFX.swish();
+ const p=me;if(side==='w')p.x=MW-70;if(side==='e')p.x=70;if(side==='n')p.y=MH-70;if(side==='s')p.y=70;cam.x=Math.max(0,Math.min(MW-W,p.x-W/2));cam.y=Math.max(0,Math.min(MH-H,p.y-H/2))}
 function buildAbroad(){const A=dests()[SC],Q=LEADER_TOPICS;spots=[];npcs=[];
  B.forEach((b,i)=>{const d=door(b);if(b[5]==='airport')spots.push({...d,t:'✈️ לטוס הביתה',f:()=>({who:'נמל התעופה',txt:'לחזור לישראל?',ops:[['✈️ לטוס הביתה',()=>{fly('il')}]]}),cool:0});
   else if(b[8]){const L={name:b[8],leader:true,col:'#1d2238',x:d.x,y:d.y+20,hx:d.x,hy:d.y+20,vx:0,vy:0,dir:1,z:0,skin:rnd(['#f1c9a5','#d9a47a','#e8b996']),walk:0,still:true};npcs.push(L);
@@ -123,7 +160,7 @@ function buildAbroad(){const A=dests()[SC],Q=LEADER_TOPICS;spots=[];npcs=[];
   else if(b[5]==='landmark')spots.push({...d,t:'📸 לצלם ליד '+b[4],f:()=>({who:b[4],txt:'מקום מפורסם, והמון תיירים מסביב.',ops:[['להצטלם ולפרסם ברשתות',()=>done(2,'צילום ב'+b[4])]]}),cool:0});
   else if(b[5]==='hotel')spots.push({...d,t:'🏨 מסיבת עיתונאים',f:()=>({who:'עיתונאים זרים',txt:`העיתונאים שואלים מה המטרה של הביקור ב${A[0]}.`,ops:[['לדבר על שיתוף פעולה',()=>done(2,'מסיבת עיתונאים')],['לדבר על הביטחון של ישראל',()=>done(2,'מסיבת עיתונאים')]]}),cool:0})});
  for(let i=0,t=0;i<10&&t<200;t++){const x=200+Math.random()*(MW-400),y=200+Math.random()*(MH-400);if(solid(x,y))continue;i++;npcs.push({name:LOCALS[i%LOCALS.length],col:rnd(['#c0392b','#16a085','#8e44ad','#d35400','#2c3e50','#27ae60']),x,y,hx:x,hy:y,vx:0,vy:0,dir:1,z:0,skin:rnd(['#f1c9a5','#d9a47a','#a8734f','#e8b996']),walk:0})}}
-function sceneIL(){SC='il';B=IL_B;ROADS=IL_ROADS;TREES=IL_TREES;MW=3200;MH=2400;GROUND='#86c06c'}
+function sceneIL(){SC='il';RG='ta';B=regionB('ta');ROADS=IL_ROADS;makeTrees(60);MW=3200;MH=2400;GROUND=REG.ta.g}
 function sceneAbroad(k){const A=dests()[k];SC=k;MW=2400;MH=1700;GROUND=A[2];ROADS=[[0,700,MW,160],[1100,0,150,MH]];
  const bl=A[3];B=[[220,180,640,380,bl[0][0],bl[0][1],bl[0][2],bl[0][3],bl[0][4]],[1450,160,600,380,bl[1][0],bl[1][1],bl[1][2],bl[1][3],bl[1][4]],[260,1000,520,330,bl[2][0],bl[2][1],bl[2][2],bl[2][3]],[1500,1050,520,280,'נמל התעופה','airport','#8fa3b8','#e8eef4']];
  makeTrees(28)}
@@ -151,6 +188,8 @@ function step(dt){const p=me;let ix=(K.right?1:0)-(K.left?1:0)+joy.x,iy=(K.down?
  if(L>.1){p.vx+=ix*P.acc*dt*air;p.vy+=iy*P.acc*dt*air;const s=Math.hypot(p.vx,p.vy),mx=P.max*Math.min(1,L);if(s>mx){p.vx*=mx/s;p.vy*=mx/s}if(Math.abs(ix)>.2)p.dir=ix>0?1:-1}
  else{const s=Math.hypot(p.vx,p.vy),f=P.fric*dt;if(s<=f){p.vx=0;p.vy=0}else{p.vx-=p.vx/s*f;p.vy-=p.vy/s*f}}
  const nx=p.x+p.vx*dt,ny=p.y+p.vy*dt;if(!solid(nx,p.y))p.x=nx;else p.vx=0;if(!solid(p.x,ny))p.y=ny;else p.vy=0;
+ if(SC==='il'){const nb=REG[RG].nb,inH=H_ROADS.some(r=>p.y>r[0]&&p.y<r[1]),inV=V_ROADS.some(r=>p.x>r[0]&&p.x<r[1]);
+  if(p.x<36&&inH&&nb.w)goRegion(nb.w,'w');else if(p.x>MW-36&&inH&&nb.e)goRegion(nb.e,'e');else if(p.y<36&&inV&&nb.n)goRegion(nb.n,'n');else if(p.y>MH-36&&inV&&nb.s)goRegion(nb.s,'s')}
  jumpBuf=Math.max(0,jumpBuf-dt);if(jumpBuf>0&&p.z<=0){p.vz=P.jv;jumpBuf=0;SFX.pop()}
  if(p.z>0||p.vz>0){p.vz-=P.grav*dt;if(!K.jump&&p.vz>260)p.vz=260;p.z+=p.vz*dt;if(p.z<=0){p.z=0;p.vz=0;p.squash=.18}}
  p.walk+=Math.hypot(p.vx,p.vy)*dt*.03;p.squash=Math.max(0,(p.squash||0)-dt);
@@ -158,7 +197,7 @@ function step(dt){const p=me;let ix=(K.right?1:0)-(K.left?1:0)+joy.x,iy=(K.down?
   if(Math.hypot(n.x-n.hx,n.y-n.hy)>120){const a=Math.atan2(n.hy-n.y,n.hx-n.x);n.vx=Math.cos(a)*70;n.vy=Math.sin(a)*70}
   const ax=n.x+n.vx*dt,ay=n.y+n.vy*dt;if(!solid(ax,ay)){n.x=ax;n.y=ay}else n.t=0;if(Math.abs(n.vx)>5)n.dir=n.vx>0?1:-1;n.walk+=Math.hypot(n.vx,n.vy)*dt*.03}
  const tx=Math.max(0,Math.min(MW-W,p.x-W/2+p.vx*.25)),ty=Math.max(0,Math.min(MH-H,p.y-H/2-40+p.vy*.25));cam.x+=(tx-cam.x)*Math.min(1,dt*7);cam.y+=(ty-cam.y)*Math.min(1,dt*7);
- let zb=null,zd=1e9;for(const b of B){const d=Math.hypot(p.x-(b[0]+b[2]/2),p.y-(b[1]+b[3]));if(d<zd){zd=d;zb=b}}const zn=(zd<520?zb[4]:SC==='il'?'רחובות העיר':'רחובות '+dests()[SC][0])+(SC==='il'?'':' · '+dests()[SC][1]);if(zn!==zoneName){zoneName=zn;$('#zone').textContent='📍 '+zn}
+ let zb=null,zd=1e9;for(const b of B){const d=Math.hypot(p.x-(b[0]+b[2]/2),p.y-(b[1]+b[3]));if(d<zd){zd=d;zb=b}}const zn=SC==='il'?(zd<520?zb[4]+' · ':'')+REG[RG].n:(zd<520?zb[4]:'רחובות '+dests()[SC][0])+(SC==='il'?'':' · '+dests()[SC][1]);if(zn!==zoneName){zoneName=zn;$('#zone').textContent='📍 '+zn}
  let near=null,nd=80;for(const n of npcs){const d=Math.hypot(n.x-p.x,(n.y-p.y)*1.4)-(n.leader?45:0);if(d<nd){nd=d;near={n}}}
  for(const s of spots){const d=Math.hypot(s.x-p.x,(s.y-p.y)*1.4);if(d<nd+10){nd=d;near={s}}}
  const tip=$('#tip');if(near){tip.hidden=false;tip.textContent=(near.n?`💬 לדבר עם ${near.n.name}`:near.s.cool>0?`${near.s.t} (בעוד ${Math.ceil(near.s.cool)} שניות)`:near.s.t)+'  ·  E'}else tip.hidden=true;
@@ -212,7 +251,7 @@ function person(p,X,Y,name){const z=p.z||0,s=p.squash>0?1-p.squash*.7:1,mv=Math.
  if(name){cx.font='700 13px Heebo';cx.textAlign='center';const w=cx.measureText(name).width+12;cx.fillStyle='rgba(8,18,51,.75)';rr(X-w/2,headY-26,w,19,9);cx.fill();cx.fillStyle='#fff';cx.fillText(name,X,headY-12)}
  return headY}
 function building(b){const [bx,by,bw,bh,name,type,roof,wall]=b,x=bx-cam.x,y=by-cam.y;if(x>W||y>H||x+bw<0||y+bh+60<0)return;
- if(type==='park'){cx.fillStyle='#6fbf63';rr(x,y,bw,bh,30);cx.fill();cx.fillStyle='#5aa9e6';cx.beginPath();cx.ellipse(x+bw/2,y+bh/2,bw*.25,bh*.18,0,0,7);cx.fill();
+ if(type==='park'){const sea=b[8]&&b[8][1]==='beach';cx.fillStyle=sea?'#ecd9a0':'#6fbf63';rr(x,y,bw,bh,30);cx.fill();cx.fillStyle='#5aa9e6';if(sea){rr(x,y,bw,bh*.45,30);cx.fill();cx.fillStyle='#5aa9e6'}cx.beginPath();cx.ellipse(x+bw/2,y+bh/2,bw*.25,bh*.18,0,0,7);cx.fill();
   cx.fillStyle='#e4c98f';rr(x+bw*.1,y+bh*.75,bw*.8,18,9);cx.fill()}
  else{const fh=bh*.65,ry=y,rh=bh*.35;cx.fillStyle=roof;rr(x,ry,bw,rh+8,8);cx.fill();cx.fillStyle='rgba(255,255,255,.12)';cx.fillRect(x+10,ry+8,bw-20,8);
   cx.fillStyle=wall;cx.fillRect(x,ry+rh,bw,fh);cx.fillStyle='rgba(0,0,0,.12)';cx.fillRect(x,ry+rh,bw,10);
@@ -224,11 +263,14 @@ function building(b){const [bx,by,bw,bh,name,type,roof,wall]=b,x=bx-cam.x,y=by-c
   if(type==='knesset'||type==='pmo'||type==='army'){const fx=x+bw-50,fy=ry-60;cx.fillStyle='#ddd';cx.fillRect(fx,fy,3,70);cx.fillStyle='#fff';cx.fillRect(fx+3,fy,46,30);cx.fillStyle='#0038b8';cx.fillRect(fx+3,fy+4,46,4);cx.fillRect(fx+3,fy+22,46,4)}}
  cx.font='800 19px Heebo';cx.textAlign='center';const tw=cx.measureText(name).width+24;cx.fillStyle='#fff';rr(x+bw/2-tw/2,y-34,tw,28,8);cx.fill();cx.fillStyle='#14163a';cx.fillText(name,x+bw/2,y-14)}
 function tree(t,X,Y){cx.fillStyle='rgba(0,0,0,.22)';cx.beginPath();cx.ellipse(X,Y,t.r*.8,t.r*.3,0,0,7);cx.fill();cx.fillStyle='#7a4e2a';cx.fillRect(X-5,Y-30,10,30);cx.fillStyle='#3f8f3a';cx.beginPath();cx.arc(X,Y-38-t.r*.4,t.r,0,7);cx.fill();cx.fillStyle='#57a84c';cx.beginPath();cx.arc(X-t.r*.3,Y-44-t.r*.5,t.r*.55,0,7);cx.fill()}
+function signs(){if(SC!=='il')return;const nb=REG[RG].nb,S=(x,y,t)=>{const X=x-cam.x,Y=y-cam.y;if(X<-200||X>W+200||Y<-80||Y>H+80)return;cx.font='800 16px Heebo';cx.textAlign='center';const w=cx.measureText(t).width+24;cx.fillStyle='#1f6f3f';rr(X-w/2,Y-18,w,30,6);cx.fill();cx.strokeStyle='#fff';cx.lineWidth=2;rr(X-w/2+3,Y-15,w-6,24,4);cx.stroke();cx.fillStyle='#fff';cx.fillText(t,X,Y+3)};
+ for(const [d,r] of Object.entries(nb)){const n=REG[r].n;if(d==='w')H_ROADS.forEach(h=>S(130,h[0]-26,'← '+n));if(d==='e')H_ROADS.forEach(h=>S(MW-130,h[0]-26,n+' →'));if(d==='n')V_ROADS.forEach(v=>S((v[0]+v[1])/2,60,'↑ '+n));if(d==='s')V_ROADS.forEach(v=>S((v[0]+v[1])/2,MH-40,'↓ '+n))}
+ for(const d of ['w','e','n','s'])if(!nb[d]){cx.fillStyle='#c0392b';if(d==='w')H_ROADS.forEach(h=>cx.fillRect(0-cam.x+4,h[0]-cam.y,14,h[1]-h[0]));if(d==='e')H_ROADS.forEach(h=>cx.fillRect(MW-18-cam.x,h[0]-cam.y,14,h[1]-h[0]));if(d==='n')V_ROADS.forEach(v=>cx.fillRect(v[0]-cam.x,4-cam.y,v[1]-v[0],14));if(d==='s')V_ROADS.forEach(v=>cx.fillRect(v[0]-cam.x,MH-18-cam.y,v[1]-v[0],14))}}
 function draw(){cx.fillStyle=GROUND;cx.fillRect(0,0,W,H);
  cx.fillStyle='rgba(0,0,0,.05)';for(let gx=-(cam.x%80);gx<W;gx+=80)for(let gy=-(cam.y%80);gy<H;gy+=80)if(((gx+cam.x)/80+(gy+cam.y)/80)%2<1)cx.fillRect(gx,gy,80,80);
  for(const [rx,ry,rw,rh] of ROADS){cx.fillStyle='#6d6d72';cx.fillRect(rx-cam.x,ry-cam.y,rw,rh);cx.fillStyle='#bdbdc2';if(rw>rh){cx.fillRect(rx-cam.x,ry-cam.y,rw,8);cx.fillRect(rx-cam.x,ry+rh-8-cam.y,rw,8);cx.fillStyle='#f4f4f4';for(let x=rx+(-(cam.x%120));x<rx+rw;x+=120)cx.fillRect(x-rx+rx,ry+rh/2-3-cam.y,60,6)}
   else{cx.fillRect(rx-cam.x,ry-cam.y,8,rh);cx.fillRect(rx+rw-8-cam.x,ry-cam.y,8,rh);cx.fillStyle='#f4f4f4';for(let y=-(cam.y%120);y<H;y+=120)cx.fillRect(rx+rw/2-3-cam.x,y,6,60)}}
- if(SC==='il'){cx.fillStyle='#e7dcc0';cx.beginPath();cx.arc(1580-cam.x,1520-cam.y,140,0,7);cx.fill();cx.fillStyle='#5aa9e6';cx.beginPath();cx.arc(1580-cam.x,1520-cam.y,60,0,7);cx.fill()}
+ signs();if(SC==='il'&&RG==='jer'){cx.fillStyle='#e7dcc0';cx.beginPath();cx.arc(1580-cam.x,1520-cam.y,140,0,7);cx.fill();cx.fillStyle='#5aa9e6';cx.beginPath();cx.arc(1580-cam.x,1520-cam.y,60,0,7);cx.fill()}
  for(const s of spots){const X=s.x-cam.x,Y=s.y-cam.y;if(X<-60||X>W+60||Y<-60||Y>H+60)continue;cx.globalAlpha=s.cool>0?.35:1;cx.fillStyle='rgba(255,210,63,.35)';cx.beginPath();cx.ellipse(X,Y,34,12,0,0,7);cx.fill();cx.font='26px sans-serif';cx.textAlign='center';cx.fillText(s.t.split(' ')[0],X,Y-10+Math.sin(performance.now()/300+s.x)*4);cx.globalAlpha=1}
  /* מיון לפי עומק: מבנים, עצים ודמויות */
  const L=[];B.forEach(b=>L.push({y:b[1]+b[3],f:()=>building(b)}));TREES.forEach(t=>L.push({y:t.y,f:()=>tree(t,t.x-cam.x,t.y-cam.y)}));
@@ -245,9 +287,9 @@ function pickList(){KN=+$('#era').value||26;const L=D.cards.filter(c=>PH.has(pk(
  const r=(q?L.filter(c=>c.n.includes(q)):[...L.filter(c=>BODY.has(pk(c.n))&&c.k.includes(KN)),...L.filter(c=>!BODY.has(pk(c.n))&&c.k.includes(KN))]).slice(0,120);
  $('#mks').innerHTML=r.map(c=>`<button data-n="${esc(c.n)}">${BODY.has(pk(c.n))?'<span class="fb">גוף מלא</span>':''}<img src="photos/${encodeURIComponent(pk(c.n))}.jpg" alt="" loading="lazy">${esc(c.n)}</button>`).join('')||'<p class="mute">לא נמצא.</p>';
  $$('#mks [data-n]').forEach(b=>b.onclick=()=>{const c=D.cards.find(x=>x.n===b.dataset.n);begin({card:c,name:c.n,col:D.fams[c.f][1]})})}
-function begin(o){const d=door(B[5]);me=Object.assign({x:d.x,y:d.y+120,vx:0,vy:0,z:0,vz:0,dir:1,walk:0,squash:0},o);$('#pick').hidden=true;$('#wrap').hidden=false;$('#pad').hidden=false;buildWorld();
+function begin(o){RG='jer';B=IL_B;GROUND=REG.jer.g;const d=door(B[5]);me=Object.assign({x:d.x,y:d.y+120,vx:0,vy:0,z:0,vz:0,dir:1,walk:0,squash:0},o);$('#pick').hidden=true;$('#wrap').hidden=false;$('#pad').hidden=false;buildWorld();
  cam.x=Math.max(0,Math.min(MW-W,me.x-W/2));cam.y=Math.max(0,Math.min(MH-H,me.y-H/2));toast('חצים כדי ללכת לכל הכיוונים, רווח כדי לקפוץ, E כדי לדבר');requestAnimationFrame(loop)}
-window.__olam={fly:k=>fly(k),get me(){return me},get npcs(){return npcs}};
+window.__olam={fly:k=>fly(k),go:(r,s)=>goRegion(r,s),get me(){return me},get npcs(){return npcs}};
 $('#q').oninput=pickList;
 $('#era').innerHTML=Object.entries(KY).reverse().map(([n,y])=>`<option value="${n}">הכנסת ה-${n} · ${y}${n==='21'?' (אפריל)':n==='22'?' (ספטמבר)':''}</option>`).join('');$('#era').onchange=pickList;
 $('#goMe').onclick=()=>begin({card:null,name:$('#myname').value.trim()||'אני',col:$('#mycol').value});
