@@ -1,17 +1,19 @@
 <!DOCTYPE html>
 <html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>עולם פתוח · הממשלה שלך</title>
-<meta name="description" content="עולם פתוח לכל הכיוונים: מסתובבים בעיר עם חבר/ת הכנסת שבחרתם, קופצים, משוחחים עם חברי כנסת ואזרחים ועושים דברים למען המדינה.">
+<meta name="description" content="עולם פתוח בתלת-ממד: מסתובבים בירושלים, בתל אביב ובחו״ל עם חבר/ת הכנסת שבחרתם, נכנסים לכנסת, לבית הספר ולשוק, ופוגשים את האנשים של אותה תקופה.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800&family=Secular+One&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="games.css">
 <style>
 html,body{overscroll-behavior:none}
-#wrap{position:relative;max-width:1200px;margin:8px auto 0;padding:0 8px}
-#cv{display:block;width:100%;height:auto;border-radius:14px;background:#7cb562;touch-action:none;box-shadow:0 10px 30px rgba(0,0,0,.45)}
-#hud{position:absolute;top:10px;right:18px;left:18px;display:flex;justify-content:space-between;gap:8px;pointer-events:none;font-weight:800}
+#wrap{position:relative;max-width:1280px;margin:8px auto 0;padding:0 8px}
+#stage{position:relative;width:100%;aspect-ratio:16/9;max-height:calc(100vh - 90px);border-radius:14px;overflow:hidden;background:#9cc9ea;box-shadow:0 10px 30px rgba(0,0,0,.45);touch-action:none}
+#stage canvas{display:block;width:100%!important;height:100%!important}
+#hud{position:absolute;top:10px;right:12px;left:12px;display:flex;justify-content:space-between;gap:8px;pointer-events:none;font-weight:800;z-index:3}
 #hud span{background:rgba(8,18,51,.78);border-radius:999px;padding:5px 12px;font-size:14px}
-#tip{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);background:rgba(8,18,51,.85);border:2px solid var(--acc);border-radius:999px;padding:6px 14px;font-weight:700;font-size:14px;pointer-events:none;white-space:nowrap}
-#dlg{position:absolute;inset:auto 8px 8px;margin:0 8px;background:rgba(10,20,60,.96);border:2px solid var(--acc);border-radius:16px;padding:14px 16px;display:flex;gap:12px;align-items:flex-start}
+#tip{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);background:rgba(8,18,51,.85);border:2px solid var(--acc);border-radius:999px;padding:6px 14px;font-weight:700;font-size:14px;pointer-events:none;white-space:nowrap;z-index:3}
+#fade{position:absolute;inset:0;background:#081233;opacity:0;pointer-events:none;transition:opacity .25s;z-index:4;display:grid;place-items:center;font-family:'Secular One';font-size:28px;color:#fff}
+#dlg{position:absolute;inset:auto 8px 8px;background:rgba(10,20,60,.96);border:2px solid var(--acc);border-radius:16px;padding:14px 16px;display:flex;gap:12px;align-items:flex-start;z-index:5}
 #dlg img{width:64px;height:64px;border-radius:12px;object-fit:cover;object-position:50% 20%;flex:none;background:#24398a}
 #dlg .who{font-weight:800;color:var(--acc)}
 #dlg .txt{margin:4px 0 8px;line-height:1.5}
@@ -19,12 +21,13 @@ html,body{overscroll-behavior:none}
 #dlg .ops button{flex:1 1 180px;font-weight:700;min-height:44px;white-space:normal}
 #pick{max-width:760px;margin:0 auto;padding:12px 16px 30px}
 #pick h1{text-align:center;margin:6px 0 4px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px;max-height:52vh;overflow:auto;padding:4px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px;max-height:50vh;overflow:auto;padding:4px}
 .grid button{padding:4px;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px;min-height:0;position:relative}
 .grid img{width:100%;aspect-ratio:1;object-fit:cover;object-position:50% 20%;border-radius:8px}
 .grid .fb{position:absolute;top:6px;left:6px;background:#3ee0a1;color:#0b1640;border-radius:999px;font-size:10px;font-weight:800;padding:1px 6px}
 .me{display:flex;gap:8px;align-items:end;flex-wrap:wrap;margin:10px 0}
 .me input[type=text]{flex:1 1 160px}
+.terms{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:12px 0}
 #pad{display:none;position:fixed;inset:auto 0 0 0;padding:10px 14px calc(10px + env(safe-area-inset-bottom,0px));justify-content:space-between;align-items:end;pointer-events:none;z-index:20}
 #joy{pointer-events:auto;width:130px;height:130px;border-radius:50%;background:rgba(20,30,80,.55);border:2px solid rgba(255,255,255,.3);position:relative;touch-action:none}
 #joy i{position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px 0 0 -27px;border-radius:50%;background:rgba(255,255,255,.55)}
@@ -33,66 +36,19 @@ html,body{overscroll-behavior:none}
 @media (hover:none),(pointer:coarse){#pad{display:flex}#wrap{padding-bottom:150px}}
 .help{color:var(--mute);text-align:center;font-size:.9em;margin:8px 0}
 </style></head><body>
-<div id="pick"><h1>עולם פתוח</h1><p class="help">בחרו עם מי לשחק: חבר/ת כנסת אמיתי/ת, או אתם בעצמכם.</p>
- <label style="display:block;margin:6px 0">באיזו תקופה?<select id="era" style="width:100%;margin-top:4px"></select></label>
- <div class="me"><label style="flex:1 1 160px">לשחק בתור עצמי<input type="text" id="myname" maxlength="18" placeholder="השם שלכם"></label><label>צבע חליפה <input type="color" id="mycol" value="#2554a8" style="width:56px;height:44px;padding:2px"></label><button class="pri" id="goMe">לשחק בתור עצמי</button></div>
+<div id="pick"><h1>עולם פתוח</h1><p class="help">בחרו חבר/ת כנסת: תפגשו רק אנשים מהתקופה שלו/ה. או שחקו בתור עצמכם ובחרו תקופה.</p>
+ <div class="me"><label style="flex:1 1 140px">לשחק בתור עצמי<input type="text" id="myname" maxlength="18" placeholder="השם שלכם"></label><label>צבע חליפה <input type="color" id="mycol" value="#2554a8" style="width:56px;height:44px;padding:2px"></label>
+  <label>תקופה<select id="era"></select></label><button class="pri" id="goMe">לשחק בתור עצמי</button></div>
  <input type="search" id="q" placeholder="חיפוש חבר/ת כנסת" style="margin:6px 0 8px">
- <div class="grid" id="mks"></div>
- <p class="help">חצים: הליכה לכל הכיוונים · רווח: קפיצה · E: לדבר ולהשתמש · Esc: סגירה<br>"גוף מלא" = יש דמות מתמונה של כל הגוף</p></div>
-<div id="wrap" hidden><canvas id="cv" width="1200" height="640"></canvas><div id="hud"><span id="zone"></span><span id="pop"></span></div><div id="tip" hidden></div><div id="dlg" hidden></div></div>
-<div id="pad" hidden><div id="joy" aria-label="הליכה"><i></i></div><div class="g"><button data-k="act" aria-label="לדבר">💬</button><button data-k="jump" aria-label="קפיצה">⤒</button></div></div>
+ <div class="grid" id="mks"></div><div id="termsBox"></div>
+ <p class="help">↑ ↓ הליכה · ← → סיבוב · A/D הליכה הצידה · רווח: קפיצה · E: לדבר או להיכנס · גרירה בעכבר: להסתכל</p></div>
+<div id="wrap" hidden><div id="stage"><div id="hud"><span id="zone"></span><span id="pop"></span></div><div id="tip" hidden></div><div id="fade"></div><div id="dlg" hidden></div></div></div>
+<div id="pad" hidden><div id="joy" aria-label="הליכה"><i></i></div><div class="g"><button data-k="act" aria-label="לדבר או להיכנס">💬</button><button data-k="jump" aria-label="קפיצה">⤒</button></div></div>
 <script src="common.js"></script>
 <script src="wallet.js"></script>
+<script src="vendor/three-0.128.0.min.js"></script>
 <script>
 {
-const W=1200,H=640,SPR=118;let MW=3200,MH=2400,SC='il',GROUND='#86c06c'; /* גובה דמות על המסך */
-const cv=$('#cv'),cx=cv.getContext('2d');
-let D=null,PH=null,BODY=new Set(),BUST={},CQ=null,me=null,npcs=[],spots=[],cam={x:0,y:0},dlgOpen=false,pop=0,lastT=0,zoneName='';
-const pk=n=>String(n).replace(/["'׳״`]/g,'').replace(/\s+/g,' ').trim();
-const IMG={};const load=u=>{if(!IMG[u]){const i=new Image();i.src=u;IMG[u]=i}return IMG[u]};
-const face=n=>n&&PH.has(pk(n))?load('photos/'+encodeURIComponent(pk(n))+'.jpg'):null;
-const body=n=>n&&BODY.has(pk(n))?load('photos/body/'+encodeURIComponent(pk(n))+'.png'):null;
-const bust=n=>n&&BUST[pk(n)]?load('photos/bust/'+encodeURIComponent(pk(n))+'.webp'):null;
-const rnd=a=>a[Math.floor(Math.random()*a.length)];
-try{pop=+(localStorage.getItem('yg-olam-pop')||0)}catch(e){}
-const savePop=()=>{try{localStorage.setItem('yg-olam-pop',pop)}catch(e){}};
-
-/* ===== העיר: מבנים סביב כיכר, כבישים ביניהם. [x,y,w,h,שם,סוג,צבע גג,צבע חזית] ===== */
-const IL_B=[[260,260,520,300,'הבית','home','#c0603a','#f2d6a2'],[1000,200,620,320,'שוק מחנה יהודה','market','#e8a25a','#f4d39a'],[1900,220,560,330,'בית הספר','school','#d7b24a','#f5e08a'],
- [2600,260,420,380,'בית החולים','hospital','#c94a4a','#eef4f8'],[260,1000,520,360,'משרד האוצר','finance','#8a7652','#d9c9a3'],[1250,900,760,460,'הכנסת','knesset','#a8946a','#e4d8bd'],
- [2350,1000,600,380,'משרד ראש הממשלה','pmo','#6f7d93','#cdd5e2'],[300,1750,620,380,'בסיס צה"ל','army','#5e6b3a','#9aa86b'],[1300,1800,620,360,'אולפן החדשות','studio','#2f3a66','#5b6aa8'],[2340,1790,420,320,'גן סאקר','park','#3f8f4a','#7cc46e'],[2800,1780,370,300,'בית המשפט העליון','court','#9a8f80','#ece6da']];
-let B=IL_B;
-/* ===== אזורים: כשמגיעים לקצה הכביש עוברים לאזור הבא ===== */
-const LOOK={market:['#e8a25a','#f4d39a'],beach:['#e9d29a','#f3e2b0'],park:['#3f8f4a','#7cc46e'],school:['#d7b24a','#f5e08a'],hospital:['#c94a4a','#eef4f8'],army:['#5e6b3a','#9aa86b'],studio:['#2f3a66','#5b6aa8'],home:['#c0603a','#f2d6a2'],finance:['#8a7652','#d9c9a3'],port:['#2e6f9e','#bcd6ea'],plain:['#7d8796','#e3e7ee'],airport:['#8fa3b8','#e8eef4'],landmark:['#b89a6a','#e6d3ad']};
-/* [שם, מראה, אייקון, פעולה, 't'=שאלה (ציר, מי שואל, פתיח) | 'a'=פעולה (מי, טקסט, תוצאה)] ; שם יכול להיות פונקציה של השנה */
-const REG={
- jer:{n:'ירושלים',g:'#86c06c',nb:{w:'ta',e:'dea',n:'hai',s:'neg'}},
- ta:{n:'תל אביב והמרכז',g:'#86c06c',nb:{e:'jer'},P:[['שוק הכרמל','market','🍅','לשוחח עם המוכרים','t',2,'מוכר בשוק הכרמל','המוכרים שואלים'],['חוף הים','beach','🏖️','לטייל בחוף','a','מצילה','החוף מלא, והמצילה מבקשת עוד תקנים לקיץ.','הבטחתם לבדוק'],['הבורסה','finance','📈','ביקור בבורסה','t',2,'סוחרת בבורסה','בבורסה שואלים'],
-  [y=>y>=1999?'מגדלי עזריאלי':y>=1965?'מגדל שלום':'רחוב אלנבי','plain','🏙️','פגישה עם יזמים','t',2,'יזמת','היזמים שואלים'],['אוניברסיטת תל אביב','school','🎓','לדבר עם סטודנטים','t',null,'סטודנטים','הסטודנטים שואלים'],['תיאטרון הבימה','studio','🎭','לראות הצגה','a','שחקנית','אחרי ההצגה השחקנים מספרים על המצב של התיאטרון.','הקשבתם לשחקנים'],
-  [y=>y>=1996?'כיכר רבין':'כיכר מלכי ישראל','landmark','📣','לנאום בכיכר','t',null,'קהל בכיכר','הקהל בכיכר שואל'],[y=>y>=1995?'חברת הייטק':'מפעל טקסטיל','plain','💻','ביקור במפעל','t',2,'מנכ״לית','בביקור עולה'],['פארק הירקון','park','🌳','לעצור בפארק','a','משפחה בפיקניק','אנשים עושים פיקניק ומזהים אתכם.','עצרתם לשיחה'],
-  [y=>y>=1973?'נמל התעופה בן-גוריון':'נמל התעופה לוד','airport','✈️','לטוס לחו״ל','air']]},
- hai:{n:'חיפה והקריות',g:'#7fb86a',nb:{s:'jer',n:'gal'},P:[['נמל חיפה','port','⚓','לבקר בנמל','t',2,'פועלי הנמל','פועלי הנמל שואלים'],['הטכניון','school','🔬','לדבר עם סטודנטים','t',null,'סטודנטים בטכניון','הסטודנטים שואלים'],['הגנים הבהאיים','park','🌺','טיול בגנים','a','מדריכה','המדריכה מספרת על התיירים שמגיעים לעיר.','שמעתם על התיירות'],
-  ['בתי הזיקוק','plain','🏭','סיור במפעל','t',2,'מנהלת המפעל','בסיור עולה'],['ואדי ניסנאס','home','🏘️','לבקר בשכונה','a','תושבי השכונה','התושבים מספרים על החיים המשותפים בעיר.','הקשבתם לתושבים'],['בית החולים רמב״ם','hospital','🏥','לבקר במחלקה','a','רופא','הצוות מספר על העומס במחלקות.','הקשבתם לצוות'],
-  ['חוף בת גלים','beach','🏖️','לטייל בחוף','a','דייגים','הדייגים מספרים על המצב בים.','שמעתם את הדייגים'],['בסיס חיל הים','army','⚓','לבקר חיילים','a','מפקד הבסיס','החיילים שמחים לביקור.','ביקרתם בבסיס'],['תיאטרון חיפה','studio','🎭','לראות הצגה','a','במאי','הבמאי מספר על תקציבי התרבות בצפון.','שמעתם את הבמאי'],['אוניברסיטת חיפה','school','🎓','הרצאה לסטודנטים','t',null,'סטודנטית','בהרצאה שואלים']]},
- gal:{n:'הגליל והצפון',g:'#78b55e',nb:{s:'hai'},P:[['קיבוץ בגליל','home','🌾','לבקר בקיבוץ','t',2,'חברי הקיבוץ','חברי הקיבוץ שואלים'],[y=>y>=1969?'רמת הגולן':'עמק החולה','park','⛰️','לנסוע לתצפית','t',0,'מדריך','בתצפית עולה'],['הכנרת','beach','🌊','לבקר בכנרת','a','מוכר בחוף','מספרים לכם על גובה המים בכנרת.','שמעתם על הכנרת'],
-  ['צפת העתיקה','landmark','🕍','סיור בעיר העתיקה','t',1,'תושב צפת','בסיור עולה'],['השוק בנצרת','market','🫒','לבקר בשוק','t',2,'סוחר בשוק','הסוחרים שואלים'],['גבול הצפון','army','🪖','לבקר במוצב','t',0,'מפקדת המוצב','במוצב שואלים'],
-  ['בית ספר בקריית שמונה','school','📚','לבקר בכיתה','t',null,'תלמידים','התלמידים שואלים'],['מושב חקלאי','home','🚜','לשוחח עם חקלאים','t',2,'חקלאים','החקלאים שואלים'],['מרכז רפואי בצפון','hospital','🏥','לבקר במחלקה','a','מנהלת המחלקה','מספרים לכם על המחסור ברופאים בפריפריה.','הקשבתם לצוות'],['המועצה האזורית','plain','🏛️','פגישה במועצה','t',2,'ראש המועצה','בפגישה עולה']]},
- neg:{n:'באר שבע והנגב',g:'#dcc58e',nb:{n:'jer',s:'eil'},P:[[y=>y>=1969?'אוניברסיטת בן-גוריון':'מכללה בבאר שבע','school','🎓','לדבר עם סטודנטים','t',null,'סטודנטים','הסטודנטים שואלים'],['השוק הבדואי','market','🐪','לבקר בשוק','t',2,'סוחר בשוק','הסוחרים שואלים'],['קיבוץ ליד גבול עזה','home','🏡','לבקר בקיבוץ','t',0,'חברת קיבוץ','חברי הקיבוץ שואלים'],
-  ['עיר פיתוח','home','🏘️','לבקר בעיר','t',2,'ראש העירייה','ראש העירייה שואל'],['בסיס חיל האוויר','army','✈️','לבקר בבסיס','a','מפקד הטייסת','הטייסים מספרים על האימונים.','ביקרתם בבסיס'],['מכתש רמון','park','🏜️','לנסוע לתצפית','a','מדריכה','המדריכה מספרת על התיירות בנגב.','שמעתם על התיירות'],
-  [y=>y>=1960?'בית החולים סורוקה':'מרפאה בבאר שבע','hospital','🏥','לבקר במחלקה','a','רופאה','מספרים לכם על העומס בבית החולים.','הקשבתם לצוות'],['כפר בדואי','home','⛺','לבקר בכפר','t',2,'ראש הכפר','ראש הכפר שואל'],[y=>y>=2010?'שדה סולארי':'שדות חקלאיים','park','☀️','סיור בשדות','t',2,'חקלאי','בסיור עולה'],['תחנת הרכבת','plain','🚆','לנסוע ברכבת','a','נוסעים','הנוסעים מספרים על התחבורה לנגב.','שמעתם את הנוסעים']]},
- dea:{n:'ים המלח והערבה',g:'#d7c79a',nb:{w:'jer'},P:[['מצדה','landmark','🏰','לעלות למצדה','a','מדריך','המדריך מספר על הסיפור של המקום.','ביקרתם במצדה'],['חוף ים המלח','beach','🌊','לצוף בים','a','מציל','המציל מספר על הבולענים ועל ירידת המים.','שמעתם על ים המלח'],['מפעלי ים המלח','plain','🏭','סיור במפעל','t',2,'מנהל המפעל','בסיור עולה'],
-  ['מלונות ים המלח','plain','🏨','פגישה עם בעלי מלונות','t',2,'בעלת מלון','בעלי המלונות שואלים'],['שמורת עין גדי','park','🌴','טיול בשמורה','a','פקח','הפקח מספר על שמירת הטבע.','שמעתם על השמורה'],['קיבוץ עין גדי','home','🌾','לבקר בקיבוץ','t',2,'חברי הקיבוץ','חברי הקיבוץ שואלים'],
-  ['חקלאות בערבה','park','🍅','לבקר בחממות','t',2,'חקלאית','החקלאים שואלים'],['תחנת משטרה','plain','🚓','לבקר בתחנה','a','שוטרת','השוטרים מספרים על העבודה באזור.','הקשבתם לשוטרים'],['מעיין','park','💧','לעצור במעיין','a','מטיילים','מטיילים עוצרים לדבר איתכם.','עצרתם לשיחה'],['בית ספר שדה','school','📚','לבקר בבית הספר','t',null,'תלמידים','התלמידים שואלים']]},
- eil:{n:'אילת',g:'#e2cc95',nb:{n:'neg'},P:[['נמל אילת','port','⚓','לבקר בנמל','t',2,'מנהל הנמל','בנמל שואלים'],['חוף האלמוגים','beach','🐠','לצלול','a','מדריך צלילה','המדריך מספר על שמירת השונית.','שמעתם על השונית'],['מלונות אילת','plain','🏨','פגישה עם בעלי מלונות','t',2,'בעל מלון','בעלי המלונות שואלים'],
-  [y=>y>=1995?'מעבר הגבול לירדן':'קו הגבול','army','🛂','לבקר במעבר','t',0,'מפקח במעבר','במעבר שואלים'],['קניון אילת','market','🛍️','לבקר בקניון','t',2,'מוכרת','המוכרים שואלים'],['בית ספר באילת','school','📚','לבקר בכיתה','t',null,'תלמידים','התלמידים שואלים'],
-  ['שמורת האלמוגים','park','🪸','טיול בשמורה','a','פקחית','הפקחית מספרת על שמירת הים.','שמעתם על השמורה'],['שדה התעופה של אילת','airport','🛬','לדבר עם נוסעים','a','נוסעים','הנוסעים מספרים על הטיסות לאילת.','שמעתם את הנוסעים'],['מצפה תת-ימי','landmark','🐟','לבקר במצפה','a','מדריכה','המדריכה מספרת על התיירות.','שמעתם על התיירות'],['מרכז רפואי','hospital','🏥','לבקר במחלקה','a','רופא','מספרים לכם על השירותים הרפואיים בעיר.','הקשבתם לצוות']]}};
-let RG='jer';
-const IL_ROADS=[[0,620,3200,170],[0,1500,3200,170],[880,0,150,2400],[2130,0,150,2400]];const H_ROADS=[[620,790],[1500,1670]],V_ROADS=[[880,1030],[2130,2280]];let ROADS=IL_ROADS;
-let TREES=[];function makeTrees(n){TREES=[];for(let i=0;i<n;i++){const x=Math.random()*MW,y=Math.random()*MH;if(!B.some(b=>x>b[0]-60&&x<b[0]+b[2]+60&&y>b[1]-40&&y<b[1]+b[3]+90)&&!ROADS.some(r=>x>r[0]-30&&x<r[0]+r[2]+30&&y>r[1]-30&&y<r[1]+r[3]+30))TREES.push({x,y,r:26+Math.random()*16})}}makeTrees(70);const IL_TREES=TREES;
-const door=b=>({x:b[0]+b[2]/2,y:b[1]+b[3]+40});
-const solid=(x,y)=>x<20||y<20||x>MW-20||y>MH-20||B.some(b=>b[5]!=='park'&&x>b[0]&&x<b[0]+b[2]&&y>b[1]+b[3]*.35&&y<b[1]+b[3]+8)||TREES.some(t=>(x-t.x)**2+((y-t.y)*1.6)**2<(t.r*.55)**2);
-
-/* ===== חוץ לארץ: מנהיגים לפי התפקיד, בלי שמות ובלי תמונות ===== */
 const ABROAD={
  dc:['וושינגטון','ארצות הברית','#7fb86a',[['הבית הלבן','leader','#dfe4ea','#ffffff','נשיא ארצות הברית'],['הקפיטול','landmark','#c9ccd3','#eef0f3'],['מלון','hotel','#8a5a3c','#e9d8c4']],['#b22234','#ffffff','#3c3b6e']],
  ny:['ניו יורק','האו"ם','#8bb874',[['בניין האו"ם','leader','#5b8fb9','#cfe3f2','מזכ"ל האו"ם'],['טיימס סקוור','landmark','#2b2b44','#ff4fa0'],['מלון','hotel','#8a5a3c','#e9d8c4']],['#4b92db','#ffffff','#4b92db']],
@@ -124,175 +80,237 @@ function dests(){const y=YR(),o={};for(const [k,v] of Object.entries(ABROAD)){if
  if(k==='ber'&&y<1990){o[k]=['בון','מערב גרמניה',v[2],v[3].map((b,i)=>i===0?['הקנצלריה','leader',b[2],b[3],'קנצלר מערב גרמניה']:i===1?['בית הנשיא בבון','landmark',b[2],b[3]]:b),v[4]]}else o[k]=v}return o}
 const CQN=()=>(CQ&&(CQ[KN]||CQ[String(KN)]))||[];
 const CIT=['מוכרת בשוק','מוכר ירקות','מורה','תלמידה','רופאה','אח במחלקה','פקידה באוצר','מאבטח','חיילת','מפיק בטלוויזיה','סטודנט','פנסיונרית','רצה בפארק','נהג מונית'];
-function buildWorld(){if(SC!=='il')return buildAbroad();if(RG!=='jer')return buildRegion();IL_B.find(b=>b[5]==='studio')[4]=YR()<1968?'אולפן קול ישראל':'אולפן החדשות';const Q=CQN();const qAx=a=>Q.filter(q=>q[2]===a);
- const topic=(t,ax,who)=>()=>{const q=rnd(ax==null?Q:qAx(ax).length?qAx(ax):Q);return {who,txt:`${t}: ${q[0]}. ${q[1]}`,ops:q[3].map(o=>[o[0],()=>{done(3,`הבעתם עמדה: ${o[0]}`)}])}};
- const act=(who,txt,res,gain)=>()=>({who,txt,ops:[[res,()=>done(gain,res)],['לא עכשיו',()=>{}]]});
- const F={home:act('בבית','יום ארוך מחכה לכם. לנוח רגע ולתכנן את היום?','נחתם ותכננתם את היום',1),market:topic('המוכרים שואלים על יוקר המחיה',2,'מוכר בשוק'),school:topic('התלמידים שואלים',null,'כיתה ח׳'),
-  hospital:act('מנהלת המחלקה','המחלקה עמוסה, והצוות רוצה שתשמעו על המצב.','הקשבתם לצוות',3),finance:topic('הדיון בתקציב',2,'אגף התקציבים'),knesset:topic('נאום במליאה',null,'יו"ר הכנסת'),
-  pmo:topic('בפגישה עולה הנושא',0,'ראש הסגל'),army:act('מפקדת הבסיס','החיילים שמחים לביקור ורוצים לספר על השירות.','ביקרתם את החיילים',3),studio:topic('המראיינת שואלת',null,'מראיינת'),park:act('בפארק','אנשים עושים פיקניק ומזהים אתכם.','עצרתם לשיחה ולתמונה',2)};
- F.court=topic('דיון בבית המשפט',null,'שופטת');
- const IC={court:'⚖️',home:'🛋️',market:'🍅',school:'📚',hospital:'🏥',finance:'💰',knesset:'🎤',pmo:'🏛️',army:'🪖',studio:'📺',park:'🌳'};
- const T={court:'לבקר בבית המשפט',home:'לנוח בבית',market:'לשוחח עם המוכרים',school:'לבקר בכיתה',hospital:'לבקר במחלקה',finance:'דיון על התקציב',knesset:'לנאום במליאה',pmo:'פגישה בלשכה',army:'לבקר חיילים',studio:'ראיון באולפן',park:'לעצור בפארק'};
- spots=B.map(b=>({...door(b),t:IC[b[5]]+' '+T[b[5]],f:F[b[5]],cool:0}));
- const K=B[5],mks=shuffle(D.cards.filter(c=>c.k.includes(KN)&&PH.has(pk(c.n))&&c.n!==(me.card&&me.card.n))).slice(0,14);
- const bodyMks=D.cards.filter(c=>BODY.has(pk(c.n))&&c.k.includes(KN)&&c.n!==(me.card&&me.card.n)&&!mks.includes(c));
- npcs=[...bodyMks,...mks].map((c,i)=>{const hx=K[0]+60+(i%7)*((K[2]-120)/6),hy=K[1]+K[3]+70+Math.floor(i/7)*90;return {card:c,name:c.n,col:D.fams[c.f][1],x:hx,y:hy,hx,hy,vx:0,vy:0,dir:1,z:0,mk:true,said:0,walk:0}});
- const PB=B.find(b=>b[5]==='pmo'),pd=door(PB);[[PMK[KN],'ראש הממשלה',-110],[PRK[KN],'נשיא המדינה',110]].forEach(([n,t,dx])=>{if(me.card&&me.card.n===n)return;const c=D.cards.find(x=>x.n===n);npcs.push({card:c||null,name:n,title:t,vip:true,col:c?D.fams[c.f][1]:'#1d2238',x:pd.x+dx,y:pd.y+30,hx:pd.x+dx,hy:pd.y+30,vx:0,vy:0,dir:1,z:0,still:true,skin:'#e8b996',walk:0,said:0})});
- famRoles().forEach((f,i)=>{const b=B[(i*3+1)%B.length],d=door(b),hx=d.x+(i%2?-1:1)*180,hy=d.y+90;npcs.push({name:f[0],topic:f[1],famous:true,col:rnd(['#111','#7a1f5c','#1f4e7a','#b8860b']),x:hx,y:hy,hx,hy,vx:0,vy:0,dir:1,z:0,skin:rnd(['#f1c9a5','#d9a47a','#e8b996']),walk:0})});
- B.filter(b=>b[5]!=='knesset').forEach((b,i)=>{for(let j=0;j<2;j++){const d=door(b),hx=d.x+(j?-1:1)*(100+Math.random()*80),hy=d.y+30+Math.random()*60;
-  npcs.push({name:cityRoles()[(i*2+j)%cityRoles().length],col:rnd(['#c0392b','#16a085','#8e44ad','#d35400','#2c3e50','#27ae60']),x:hx,y:hy,hx,hy,vx:0,vy:0,dir:1,z:0,mk:false,skin:rnd(['#f1c9a5','#d9a47a','#a8734f','#e8b996']),walk:0})}})}
-function buildRegion(){const R=REG[RG],Q=CQN(),qAx=a=>Q.filter(q=>q[2]===a),y=YR();spots=[];npcs=[];
- B.forEach((b,i)=>{const P=b[8],d=door(b);if(!P)return;let f;
-  if(P[4]==='air')f=()=>({who:b[4],txt:'לאן טסים?',ops:Object.entries(dests()).map(([k,v])=>[`✈️ ${v[0]} (${v[1]})`,()=>{fly(k)}])});
-  else if(P[4]==='t')f=()=>{const q=rnd(P[5]==null?Q:qAx(P[5]).length?qAx(P[5]):Q);return {who:P[6],txt:`${P[7]}: ${q[0]}. ${q[1]}`,ops:q[3].map(o=>[o[0],()=>{done(3,`הבעתם עמדה: ${o[0]}`)}])}};
-  else f=()=>({who:P[5],txt:P[6],ops:[[P[7],()=>done(2,P[7])],['לא עכשיו',()=>{}]]});
-  spots.push({...d,t:P[2]+' '+P[3],f,cool:0});
-  for(let j=0;j<2;j++){const hx=d.x+(j?-1:1)*(100+Math.random()*80),hy=d.y+30+Math.random()*60;npcs.push({name:cityRoles()[(i*2+j+3)%cityRoles().length],col:rnd(['#c0392b','#16a085','#8e44ad','#d35400','#2c3e50','#27ae60']),x:hx,y:hy,hx,hy,vx:0,vy:0,dir:1,z:0,skin:rnd(['#f1c9a5','#d9a47a','#a8734f','#e8b996']),walk:0})}});
- famRoles().slice(0,3).forEach((f,i)=>{const b=B[(i*4+2)%B.length],d=door(b),hx=d.x+160,hy=d.y+90;npcs.push({name:f[0],topic:f[1],famous:true,col:rnd(['#111','#7a1f5c','#1f4e7a','#b8860b']),x:hx,y:hy,hx,hy,vx:0,vy:0,dir:1,z:0,skin:rnd(['#f1c9a5','#d9a47a','#e8b996']),walk:0})});
- shuffle(D.cards.filter(c=>c.k.includes(KN)&&PH.has(pk(c.n))&&c.n!==(me.card&&me.card.n))).slice(0,3).forEach((c,i)=>{const b=B[(i*3+5)%B.length],d=door(b);npcs.push({card:c,name:c.n,col:D.fams[c.f][1],x:d.x-150,y:d.y+80,hx:d.x-150,hy:d.y+80,vx:0,vy:0,dir:1,z:0,mk:true,said:0,walk:0})})}
-function regionB(r){if(r==='jer')return IL_B;const y=YR();return REG[r].P.map((P,i)=>{const s=IL_B[i],L=LOOK[P[1]]||LOOK.plain,nm=typeof P[0]==='function'?P[0](y):P[0];return [s[0],s[1],s[2],s[3],nm,P[1]==='beach'||P[1]==='park'?'park':P[1]==='airport'?'airport':P[1]==='market'?'market':P[1]==='studio'?'studio':'plain',L[0],L[1],P]})}
-function goRegion(r,side){RG=r;B=regionB(r);GROUND=REG[r].g;makeTrees(60);buildWorld();zoneName='';toast('🚗 '+REG[r].n);SFX.swish();
- const p=me;if(side==='w')p.x=MW-70;if(side==='e')p.x=70;if(side==='n')p.y=MH-70;if(side==='s')p.y=70;cam.x=Math.max(0,Math.min(MW-W,p.x-W/2));cam.y=Math.max(0,Math.min(MH-H,p.y-H/2))}
-function buildAbroad(){const A=dests()[SC],Q=LEADER_TOPICS;spots=[];npcs=[];
- B.forEach((b,i)=>{const d=door(b);if(b[5]==='airport')spots.push({...d,t:'✈️ לטוס הביתה',f:()=>({who:'נמל התעופה',txt:'לחזור לישראל?',ops:[['✈️ לטוס הביתה',()=>{fly('il')}]]}),cool:0});
-  else if(b[8]){const L={name:b[8],leader:true,col:'#1d2238',x:d.x,y:d.y+20,hx:d.x,hy:d.y+20,vx:0,vy:0,dir:1,z:0,skin:rnd(['#f1c9a5','#d9a47a','#e8b996']),walk:0,still:true};npcs.push(L);
-   for(let j=0;j<2;j++)npcs.push({name:'מאבטח/ת',col:'#111',x:d.x+(j?-70:70),y:d.y+10,hx:d.x+(j?-70:70),hy:d.y+10,vx:0,vy:0,dir:j?1:-1,z:0,skin:'#e8b996',walk:0,still:true,guard:true})}
-  else if(b[5]==='landmark')spots.push({...d,t:'📸 לצלם ליד '+b[4],f:()=>({who:b[4],txt:'מקום מפורסם, והמון תיירים מסביב.',ops:[['להצטלם ולפרסם ברשתות',()=>done(2,'צילום ב'+b[4])]]}),cool:0});
-  else if(b[5]==='hotel')spots.push({...d,t:'🏨 מסיבת עיתונאים',f:()=>({who:'עיתונאים זרים',txt:`העיתונאים שואלים מה המטרה של הביקור ב${A[0]}.`,ops:[['לדבר על שיתוף פעולה',()=>done(2,'מסיבת עיתונאים')],['לדבר על הביטחון של ישראל',()=>done(2,'מסיבת עיתונאים')]]}),cool:0})});
- for(let i=0,t=0;i<10&&t<200;t++){const x=200+Math.random()*(MW-400),y=200+Math.random()*(MH-400);if(solid(x,y))continue;i++;npcs.push({name:LOCALS[i%LOCALS.length],col:rnd(['#c0392b','#16a085','#8e44ad','#d35400','#2c3e50','#27ae60']),x,y,hx:x,hy:y,vx:0,vy:0,dir:1,z:0,skin:rnd(['#f1c9a5','#d9a47a','#a8734f','#e8b996']),walk:0})}}
-function sceneIL(){SC='il';RG='ta';B=regionB('ta');ROADS=IL_ROADS;makeTrees(60);MW=3200;MH=2400;GROUND=REG.ta.g}
-function sceneAbroad(k){const A=dests()[k];SC=k;MW=2400;MH=1700;GROUND=A[2];ROADS=[[0,700,MW,160],[1100,0,150,MH]];
- const bl=A[3];B=[[220,180,640,380,bl[0][0],bl[0][1],bl[0][2],bl[0][3],bl[0][4]],[1450,160,600,380,bl[1][0],bl[1][1],bl[1][2],bl[1][3],bl[1][4]],[260,1000,520,330,bl[2][0],bl[2][1],bl[2][2],bl[2][3]],[1500,1050,520,280,'נמל התעופה','airport','#8fa3b8','#e8eef4']];
- makeTrees(28)}
-function fly(k){closeDlg();toast(k==='il'?'✈️ חוזרים לישראל…':`✈️ טסים ל${dests()[k][0]}…`);SFX.swish();k==='il'?sceneIL():sceneAbroad(k);buildWorld();
- const d=door(B.find(b=>b[5]==='airport'));me.x=d.x;me.y=d.y+80;me.vx=me.vy=0;cam.x=Math.max(0,Math.min(MW-W,me.x-W/2));cam.y=Math.max(0,Math.min(MH-H,me.y-H/2));zoneName=''}
+
+let D=null,PH=null,BODY=new Set(),BUST={},CQ=null,pop=0;
+const pk=n=>String(n).replace(/["'׳״`]/g,'').replace(/\s+/g,' ').trim();
+const rnd=a=>a[Math.floor(Math.random()*a.length)];
+try{pop=+(localStorage.getItem('yg-olam-pop')||0)}catch(e){}
+const savePop=()=>{try{localStorage.setItem('yg-olam-pop',pop)}catch(e){}};
+const IMG={};const loadImg=u=>{if(!IMG[u]){const i=new Image();i.src=u;IMG[u]=i}return IMG[u]};
+const faceU=n=>n&&PH.has(pk(n))?'photos/'+encodeURIComponent(pk(n))+'.jpg':null;
+const bodyU=n=>n&&BODY.has(pk(n))?'photos/body/'+encodeURIComponent(pk(n))+'.png':null;
+const bustU=n=>n&&BUST[pk(n)]?'photos/bust/'+encodeURIComponent(pk(n))+'.webp':null;
 const done=(g,msg)=>{pop=Math.min(100,pop+g);savePop();let c=0;try{c=WALLET.earn('olam',5,'עולם פתוח: '+msg,60)}catch(e){}toast(msg+(c?` · +${c} 🪙`:''))};
 
+/* ===== דמות: מצוירת על קנבס (3 תמונות הליכה) ומוצגת כלוח שפונה למצלמה ===== */
+function rr(c,x,y,w,h,r){c.beginPath();c.roundRect(x,y,w,h,r)}
+function drawAvatar(c,p,f){c.clearRect(0,0,160,300);c.save();c.translate(80,296);c.scale(2.45,2.45);const leg=f*9,arm=f*5,n=p.card&&p.card.n;
+ const bi=bodyU(n)&&loadImg(bodyU(n));if(bi&&bi.complete&&bi.naturalWidth){const h=118,w=h*bi.naturalWidth/bi.naturalHeight;c.drawImage(bi,-w/2,-h,w,h);c.restore();return}
+ const bu=bustU(n)&&loadImg(bustU(n)),jc=p.col||'#2554a8';
+ c.strokeStyle='#1d2238';c.lineWidth=9;c.lineCap='round';c.beginPath();c.moveTo(-6,-52);c.lineTo(-6+leg,-5);c.moveTo(6,-52);c.lineTo(6-leg,-5);c.stroke();
+ c.fillStyle='#111';rr(c,-12+leg,-8,13,6,3);c.fill();rr(c,-1-leg,-8,13,6,3);c.fill();
+ if(bu&&bu.complete&&bu.naturalWidth){const col=BUST[pk(n)],j=`rgb(${col[0]},${col[1]},${col[2]})`,bw=36,bh=bw*bu.naturalHeight/bu.naturalWidth,by=-74-bh;
+  c.strokeStyle=j;c.lineWidth=8;c.beginPath();c.moveTo(-14,by+bh-4);c.lineTo(-16-arm,-50);c.moveTo(14,by+bh-4);c.lineTo(16+arm,-50);c.stroke();
+  c.fillStyle='#e0b48e';c.beginPath();c.arc(-16-arm,-48,4,0,7);c.arc(16+arm,-48,4,0,7);c.fill();
+  c.fillStyle=j;c.beginPath();c.moveTo(-17,by+bh-5);c.lineTo(17,by+bh-5);c.lineTo(14,-48);c.lineTo(-14,-48);c.closePath();c.fill();c.drawImage(bu,-bw/2,by,bw,bh);c.restore();return}
+ c.fillStyle=jc;rr(c,-16,-94,32,48,9);c.fill();c.fillStyle='#fff';c.beginPath();c.moveTo(-6,-94);c.lineTo(0,-80);c.lineTo(6,-94);c.fill();c.fillStyle='#b3261e';c.fillRect(-1.5,-90,3,16);
+ c.strokeStyle=jc;c.lineWidth=8;c.beginPath();c.moveTo(-14,-90);c.lineTo(-17-arm,-58);c.moveTo(14,-90);c.lineTo(17+arm,-58);c.stroke();
+ c.fillStyle=p.skin||'#e8b996';c.beginPath();c.arc(-17-arm,-56,4,0,7);c.arc(17+arm,-56,4,0,7);c.fill();
+ const fi=faceU(n)&&loadImg(faceU(n));c.save();c.translate(0,-107);c.beginPath();c.arc(0,0,13,0,7);c.closePath();
+ if(fi&&fi.complete&&fi.naturalWidth){c.save();c.clip();const s=Math.min(fi.naturalWidth,fi.naturalHeight);c.drawImage(fi,(fi.naturalWidth-s)/2,0,s,s,-13,-14,26,26);c.restore()}
+ else{c.fillStyle=p.skin||'#e8b996';c.fill();c.fillStyle='#222';c.beginPath();c.arc(-4.5,-1,1.8,0,7);c.arc(4.5,-1,1.8,0,7);c.fill();c.fillStyle=p.hair||'#3b2a1e';c.beginPath();c.arc(0,-3,13,Math.PI,0);c.fill()}
+ c.restore();c.restore()}
+function makeAvatar(p){const fr=[-1,0,1].map(f=>{const cv=document.createElement('canvas');cv.width=160;cv.height=300;drawAvatar(cv.getContext('2d'),p,f);const t=new THREE.CanvasTexture(cv);return {cv,t,f}});
+ const redraw=()=>fr.forEach(o=>{drawAvatar(o.cv.getContext('2d'),p,o.f);o.t.needsUpdate=true});const n=p.card&&p.card.n;
+ [bodyU(n),bustU(n),faceU(n)].filter(Boolean).forEach(u=>{const i=loadImg(u);if(!i.complete)i.addEventListener('load',redraw)});return fr}
+function labelSprite(txt,col){const cv=document.createElement('canvas'),c=cv.getContext('2d');c.font='700 30px Heebo, sans-serif';const w=Math.ceil(c.measureText(txt).width)+28;cv.width=w;cv.height=44;
+ c.font='700 30px Heebo, sans-serif';c.fillStyle='rgba(8,18,51,.8)';rr(c,0,0,w,44,20);c.fill();c.fillStyle=col||'#fff';c.textAlign='center';c.textBaseline='middle';c.fillText(txt,w/2,24);
+ const t=new THREE.CanvasTexture(cv);const s=new THREE.Sprite(new THREE.SpriteMaterial({map:t,depthTest:false,transparent:true}));s.scale.set(w/44*.3,.3,1);s.renderOrder=10;return s}
+
+/* ===== מנוע ===== */
+let R,scene,cam,clock,me,npcs=[],boxes=[],doors=[],spots=[],zone=null,inside=null,dlgOpen=false,busy=false,yaw=0,camYaw=0,camPitch=.18,shadowTex;
+function initGL(){R=new THREE.WebGLRenderer({antialias:true});R.setPixelRatio(Math.min(2,devicePixelRatio));R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;
+ $('#stage').prepend(R.domElement);cam=new THREE.PerspectiveCamera(62,16/9,.1,400);clock=new THREE.Clock();
+ const sc=document.createElement('canvas');sc.width=sc.height=64;const g=sc.getContext('2d').createRadialGradient(32,32,2,32,32,32);g.addColorStop(0,'rgba(0,0,0,.55)');g.addColorStop(1,'rgba(0,0,0,0)');const sx=sc.getContext('2d');sx.fillStyle=g;sx.fillRect(0,0,64,64);shadowTex=new THREE.CanvasTexture(sc);
+ const rs=()=>{const w=$('#stage').clientWidth,h=$('#stage').clientHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()};new ResizeObserver(rs).observe($('#stage'));rs()}
+function newScene(sky,fogC,near,far){scene=new THREE.Scene();scene.background=new THREE.Color(sky);scene.fog=new THREE.Fog(fogC||sky,near||60,far||220);
+ scene.add(new THREE.HemisphereLight(0xffffff,0x7a6a55,.55));const s=new THREE.DirectionalLight(0xfff2dd,.7);s.position.set(-40,70,30);s.castShadow=true;s.shadow.mapSize.set(2048,2048);const sc=s.shadow.camera;sc.left=-80;sc.right=80;sc.top=80;sc.bottom=-80;sc.far=220;scene.add(s);scene.userData.sun=s;
+ boxes=[];doors=[];spots=[];npcs.forEach(n=>n.dispose&&n.dispose());npcs=[]}
+const mat=(c,o={})=>new THREE.MeshLambertMaterial(Object.assign({color:c},o));
+function box(x,y,z,w,h,d,m,solid=true,shadow=true){const b=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),Array.isArray(m)?m:typeof m==='object'&&m.isMaterial?m:mat(m));b.position.set(x,y+h/2,z);b.castShadow=shadow;b.receiveShadow=true;scene.add(b);
+ if(solid)boxes.push({x0:x-w/2,x1:x+w/2,z0:z-d/2,z1:z+d/2,top:y+h,y0:y});return b}
+function plane(x,z,w,d,m,y=0){const p=new THREE.Mesh(new THREE.PlaneGeometry(w,d),m.isMaterial?m:mat(m));p.rotation.x=-Math.PI/2;p.position.set(x,y,z);p.receiveShadow=true;scene.add(p);return p}
+function canvasTex(w,h,draw){const cv=document.createElement('canvas');cv.width=w;cv.height=h;draw(cv.getContext('2d'),w,h);const t=new THREE.CanvasTexture(cv);t.anisotropy=4;return t}
+function sign(txt,x,y,z,ry,w=6){const t=canvasTex(512,96,(c,W,H)=>{c.fillStyle='#fff';rr(c,0,0,W,H,16);c.fill();c.strokeStyle='#14163a';c.lineWidth=6;rr(c,3,3,W-6,H-6,14);c.stroke();c.fillStyle='#14163a';c.font='800 56px Heebo, sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(txt,W/2,H/2+4)});
+ const m=new THREE.Mesh(new THREE.PlaneGeometry(w,w*96/512),new THREE.MeshBasicMaterial({map:t,transparent:true}));m.position.set(x,y,z);m.rotation.y=ry;scene.add(m);return m}
+function facade(b){const [name,type,side,bx,w,h,col]=b;const style=type==='knesset'?'cols':type==='market'?'market':type==='towers'?'glass':type==='park'||type==='landmark'?'none':'win';
+ return canvasTex(Math.min(1024,Math.round(w*24)),Math.min(512,Math.round(h*24)),(c,W,H)=>{c.fillStyle=col;c.fillRect(0,0,W,H);const s=W/w;
+  if(style==='cols'){c.fillStyle='rgba(0,0,0,.12)';for(let i=0;i<w/2.6;i++)c.fillRect(i*2.6*s+s*.6,H*.12,s*.9,H)}
+  else if(style==='glass'){c.fillStyle='#7fa6c9';c.fillRect(0,0,W,H);c.strokeStyle='rgba(255,255,255,.35)';for(let x=0;x<W;x+=s*1.5){c.beginPath();c.moveTo(x,0);c.lineTo(x,H);c.stroke()}for(let y=0;y<H;y+=s*1.2){c.beginPath();c.moveTo(0,y);c.lineTo(W,y);c.stroke()}}
+  else if(style==='market'){['#e74c3c','#f1c40f','#27ae60','#e67e22','#3498db'].forEach((cc,i,a)=>{c.fillStyle=cc;c.fillRect(i*W/a.length,H*.55,W/a.length,H*.08)})}
+  if(style==='win'||style==='market'){c.fillStyle=type==='studio'?'#a9c0ff':'#8fb7da';for(let y=H-s*3.6;y>s*.8;y-=s*2.8)for(let x=s*1.2;x<W-s*1.6;x+=s*2.4){if(Math.abs(x+s*.5-W/2)<s*1.8&&y>H-s*4)continue;rr(c,x,y-s*1.4,s*1.1,s*1.5,4);c.fill()}}
+  c.fillStyle='rgba(0,0,0,.18)';c.fillRect(0,H-s*.3,W,s*.3)})}
+
+/* ===== מקומות: ירושלים, תל אביב וחו"ל. [שם, סוג, צד (1 צפון/-1 דרום), x, רוחב, גובה, צבע] ===== */
+const ZONES={
+ jlm1:{city:'ירושלים',name:'קריית הממשלה',L:'jlm3',Lt:'הר הצופים',R:'jlm2',Rt:'מרכז העיר',ground:0x9bbf6a,b:[['הכנסת','knesset',1,0,64,15,'#d9cbb0'],['משרד ראש הממשלה','pmo',-1,-52,30,14,'#cdd5e2'],['משרד האוצר','finance',-1,-12,28,18,'#d9c9a3'],['בית המשפט העליון','court',-1,32,34,13,'#e7dfcf'],['בית קפה','cafe',-1,78,18,7,'#f0d9b5']]},
+ jlm2:{city:'ירושלים',name:'מרכז העיר',L:'jlm1',Lt:'קריית הממשלה',R:'tlv1',Rt:'כביש 1 לתל אביב',ground:0x9bbf6a,b:[['שוק מחנה יהודה','market',1,-40,48,9,'#f4d39a'],['בית הספר','school',-1,-50,36,12,'#f5e08a'],['בית הנשיא','president',1,30,34,11,'#e9e1cf'],['בית קפה','cafe',-1,10,18,7,'#f0d9b5'],['בית הכנסת הגדול','synagogue',-1,55,26,16,'#e6dcc6']]},
+ jlm3:{city:'ירושלים',name:'הר הצופים',L:null,Lt:'',R:'jlm1',Rt:'קריית הממשלה',ground:0xa7c07a,b:[['בית החולים הדסה','hospital',1,-30,46,20,'#eef4f8'],['האוניברסיטה העברית','univ',-1,-20,52,16,'#e4ddcc'],['פארק','park',1,45,40,0,'#7cc46e']]},
+ tlv1:{city:'תל אביב',name:'מרכז העיר',L:'jlm2',Lt:'כביש 1 לירושלים',R:'tlv2',Rt:'הקריה',ground:0x8fc06e,b:[['אולפן החדשות','studio',1,-45,36,14,'#5b6aa8'],['שוק הכרמל','market',-1,-40,44,8,'#f4d39a'],['בית הספר','school',-1,20,34,11,'#f5e08a'],['בית קפה','cafe',1,10,18,7,'#f0d9b5'],['תיאטרון הבימה','theater',1,55,36,13,'#d8d2c4']]},
+ tlv2:{city:'תל אביב',name:'הקריה',L:'tlv1',Lt:'מרכז העיר',R:'tlv3',Rt:'נמל התעופה בן גוריון',ground:0x8fc06e,b:[['הקריה (בסיס צה"ל)','army',1,-35,52,14,'#9aa86b'],['מגדלי העסקים','towers',-1,-30,40,40,'#7fa6c9'],['פארק הירקון','park',-1,40,50,0,'#7cc46e'],['אצטדיון','stadium',1,45,44,12,'#c8c8c8']]},
+ tlv3:{city:'נמל התעופה',name:'בן גוריון',L:'tlv2',Lt:'תל אביב',R:null,Rt:'',ground:0xb5c38f,b:[['נמל התעופה בן גוריון','airport',1,0,90,14,'#e8eef4'],['מלון','hotel',-1,-40,30,22,'#e9d8c4']]}};
+function abroadZone(k){const A=dests()[k];return {city:A[0],name:A[1],abroad:k,L:null,R:null,ground:parseInt(A[2].slice(1),16),flag:A[4],b:[[A[3][0][0],'leader',1,-35,46,16,A[3][0][3],A[3][0][4]],[A[3][1][0],'landmark',1,30,30,14,A[3][1][3]],['מלון','hotel',-1,-30,30,20,'#e9d8c4'],['נמל התעופה','airport',-1,35,46,12,'#e8eef4']]}}
+const ROAD=110;
+function buildZone(id,from){const Z=id.startsWith('ab_')?abroadZone(id.slice(3)):ZONES[id];zone={id,...Z};inside=null;newScene(0x9cc9ea,0xcfe3f2,70,230);
+ plane(0,0,400,400,Z.ground);plane(0,0,ROAD*2+30,10,new THREE.MeshLambertMaterial({map:canvasTex(1024,64,(c,W,H)=>{c.fillStyle='#5f5f66';c.fillRect(0,0,W,H);c.fillStyle='#f2f2f2';for(let x=0;x<W;x+=48)c.fillRect(x,H/2-2,24,4)}),color:0xffffff}),.01);
+ [-6.5,6.5].forEach(z=>plane(0,z,ROAD*2+30,3,0xc9c3b6,.02));
+ for(const b of Z.b){const [name,type,side,x,w,h,col,leader]=b,d=type==='park'?30:18,z=side*(8+d/2),fz=side*8;
+  if(type==='park'){plane(x,z,w,d,0x6fbf63,.015);for(let i=0;i<7;i++)tree(x-w/2+4+Math.random()*(w-8),z+(Math.random()-.5)*(d-6));box(x-8,0,fz+side*3,3,.5,1,0x8a5a3c);box(x+8,0,fz+side*3,3,.5,1,0x8a5a3c);sign(name,x,3.2,fz+side*.6,side>0?Math.PI:0,8);
+   spots.push({x,z:fz+side*2,t:'🌳 לעצור בפארק',f:()=>({who:'בפארק',txt:'אנשים עושים פיקניק ומזהים אתכם.',ops:[['לעצור לשיחה ולתמונה',()=>done(2,'שיחה בפארק')]]})});continue}
+  const fm=new THREE.MeshLambertMaterial({map:facade(b)}),wall=mat(col),roof=mat(type==='knesset'?0xa8946a:0x8a8a8a);const mats=[wall,wall,roof,wall,side>0?fm:wall,side>0?wall:fm];
+  box(x,0,z,w,h,d,mats);
+  if(type==='knesset'){box(x,h,z,w+2,1,d+2,0xbba878);box(x,0,fz+side*1.5,w*.7,.6,3,0xcfc3a5);}
+  if(type==='landmark'){spots.push({x,z:fz+side*1.6,t:'📸 להצטלם ליד '+name,f:()=>({who:name,txt:'מקום מפורסם, והמון תיירים מסביב.',ops:[['להצטלם ולפרסם ברשתות',()=>done(2,'צילום ליד '+name)]]})});sign(name,x,h+1.4,fz+side*.05,side>0?Math.PI:0,Math.min(12,w*.6));continue}
+  const dm=new THREE.Mesh(new THREE.PlaneGeometry(2.4,3.2),mat(0x5b3a1e));dm.position.set(x,1.6,fz+side*.02);dm.rotation.y=side>0?Math.PI:0;scene.add(dm);
+  sign(name,x,Math.min(h-1.2,6.2),fz+side*.05,side>0?Math.PI:0,Math.min(12,w*.55));
+  if(type==='knesset'||type==='pmo'||type==='army'||type==='president'||type==='leader')flag(x+w/2-3,fz+side*1.2,type==='leader'?Z.flag:null);
+  doors.push({x,z:fz+side*.8,name,type,leader,side})}
+ for(let i=0;i<14;i++){const x=-ROAD+Math.random()*ROAD*2,s=Math.random()<.5?1:-1;if(Math.abs(x)>ROAD-6)continue;const z=s*(Z.b.some(b=>b[2]===s&&b[1]==='park'&&Math.abs(b[3]-x)<b[4]/2)?20:30+Math.random()*20);if(!collide(x,z,1.5))tree(x,z)}
+ lamp();cars();
+ [[-1,Z.L,Z.Lt],[1,Z.R,Z.Rt]].forEach(([s,to,t])=>{const x=s*(ROAD+6);if(to){sign('← '+t+' →'.slice(0,0),x-s*2,3.4,-5.5,s>0?-Math.PI/2:Math.PI/2,7)}else{box(x,0,0,1,1.2,14,0xd35400);sign('סוף הדרך',x-s*1,2.2,0,s>0?-Math.PI/2:Math.PI/2,4)}});
+ const st=Z.abroad?null:Z.city;$('#zone').textContent='📍 '+Z.city+' · '+Z.name;
+ populateOutside(Z);
+ const P=from||{x:0,z:0};me.x=P.x;me.z=P.z;me.y=0;me.vx=me.vz=me.vy=0;if(from&&from.yaw!=null)yaw=from.yaw;camYaw=yaw;addMe()}
+function tree(x,z){box(x,0,z,.5,2.2,.5,0x7a4e2a,true,true);const t=new THREE.Mesh(new THREE.SphereGeometry(1.8,10,8),mat(0x3f8f3a));t.position.set(x,3.4,z);t.castShadow=true;scene.add(t)}
+function flag(x,z,cols){box(x,0,z,.15,7,.15,0xdddddd,false);const t=canvasTex(96,64,(c,W,H)=>{if(cols){cols.forEach((cc,i)=>{c.fillStyle=cc;c.fillRect(0,i*H/cols.length,W,H/cols.length)})}else{c.fillStyle='#fff';c.fillRect(0,0,W,H);c.fillStyle='#0038b8';c.fillRect(0,8,W,8);c.fillRect(0,H-16,W,8);c.font='28px sans-serif';c.textAlign='center';c.fillText('✡',W/2,44)}});
+ const m=new THREE.Mesh(new THREE.PlaneGeometry(2.2,1.45),new THREE.MeshLambertMaterial({map:t,side:THREE.DoubleSide}));m.position.set(x+1.15,6.2,z);scene.add(m)}
+function lamp(){for(let x=-ROAD+8;x<ROAD;x+=24)[-7.8,7.8].forEach(z=>{box(x,0,z,.15,4.5,.15,0x444444,false);box(x,4.5,z-Math.sign(z)*.6,.4,.15,1.3,0x444444,false)})}
+function cars(){const C=[0xc0392b,0x2c3e50,0xf1c40f,0x16a085,0xecf0f1];for(let i=0;i<6;i++){const x=-ROAD+10+Math.random()*(ROAD*2-20),z=(Math.random()<.5?-1:1)*3.2;if(collide(x,z,3))continue;
+ box(x,.3,z,4.2,1,1.9,rnd(C));box(x-.3,1.3,z,2.2,.7,1.7,0x9cc9ea);[-1.4,1.4].forEach(dx=>[-.95,.95].forEach(dz=>{const w=new THREE.Mesh(new THREE.CylinderGeometry(.35,.35,.25,12),mat(0x111111));w.rotation.x=Math.PI/2;w.position.set(x+dx,.35,z+dz);scene.add(w)}))}}
+function collide(x,z,r){return boxes.some(b=>x+r>b.x0&&x-r<b.x1&&z+r>b.z0&&z-r<b.z1)}
+
+/* ===== בפנים: כל מקום הוא חדר משלו ===== */
+const IN={knesset:['מליאת הכנסת',[30,22],0xd8cfb8],school:['כיתה',[16,12],0xf4ecd8],market:['השוק המקורה',[30,16],0xe9d6b3],pmo:['לשכת ראש הממשלה',[16,12],0xe6e2d8],president:['בית הנשיא',[16,12],0xece6d8],finance:['אגף התקציבים',[18,12],0xe4e0d4],
+ court:['אולם בית המשפט',[20,14],0xe9e2d2],hospital:['מחלקה',[22,12],0xf2f6f8],univ:['אולם הרצאות',[22,16],0xe8e2d4],studio:['אולפן',[18,12],0x2f3550],army:['חדר תדריכים',[18,12],0xb9c08e],cafe:['בית קפה',[14,10],0xf3e3c8],
+ synagogue:['בית הכנסת',[18,14],0xf0e6cc],theater:['אולם התיאטרון',[24,16],0x5a2433],stadium:['יציע',[26,14],0xbfc7cf],towers:['לובי',[18,12],0xdfe6ee],hotel:['לובי המלון',[18,12],0xe9dcc8],airport:['טרמינל',[30,16],0xeef2f6],leader:['לשכה',[18,12],0xeae4d6]};
+function buildInterior(d){const [title,[W,Dp],col]=IN[d.type]||['בפנים',[16,12],0xeeeeee];inside={d,W,Dp};newScene(0x1a1f33,0x1a1f33,40,90);scene.userData.sun.intensity=.45;{const pl=new THREE.PointLight(0xfff1d6,.8,60);pl.position.set(0,7,0);scene.add(pl)}
+ plane(0,0,W,Dp,d.type==='studio'?0x22263a:d.type==='market'?0xb89f7a:0xb7a283);const wm=mat(col),T=d.type==='knesset'?9:5;
+ box(0,0,-Dp/2-.25,W+1,T,.5,wm,true,false);box(0,0,Dp/2+.25,W+1,T,.5,wm,true,false);box(-W/2-.25,0,0,.5,T,Dp,wm,true,false);box(W/2+.25,0,0,.5,T,Dp,wm,true,false);
+ const exitZ=Dp/2-.6;const dm=new THREE.Mesh(new THREE.PlaneGeometry(2.4,3.2),mat(0x5b3a1e));dm.position.set(0,1.6,Dp/2-.01);dm.rotation.y=Math.PI;scene.add(dm);sign('יציאה',0,3.7,Dp/2-.05,Math.PI,2.4);
+ spots.push({x:0,z:exitZ,t:'🚪 לצאת',exit:true});
+ const Q=CQN(),qAx=a=>Q.filter(q=>q[2]===a),topic=(t,ax,who)=>()=>{const q=rnd(ax==null||!qAx(ax).length?Q:qAx(ax));return {who,txt:`${t}: ${q[0]}. ${q[1]}`,ops:q[3].map(o=>[o[0],()=>{done(3,`הבעתם עמדה: ${o[0]}`)}])}};
+ const act=(who,txt,res,g)=>()=>({who,txt,ops:[[res,()=>done(g,res)],['לא עכשיו',()=>{}]]});
+ const ppl=[];const add=(n,x,z,o={})=>ppl.push(Object.assign({name:n,x,z},o));const roles=cityRoles();
+ switch(d.type){
+ case 'knesset':{for(let r=0;r<3;r++)for(let i=0;i<13;i++){const a=Math.PI*(.12+i*.76/12),R=6+r*2.4;box(Math.cos(a)*R,0,-Math.sin(a)*R*.8+2,1.6,.5+r*.35,1,r%2?0x2f6b4f:0x3b7d5c)}
+  box(0,0,-Dp/2+2,6,1.2,2,0x8a6a45);box(0,1.2,-Dp/2+1.6,6,1.2,.4,0x8a6a45);box(0,0,-1,2,1.3,1.2,0x6e5232);sign(title,0,7,-Dp/2+.3,0,10);
+  spots.push({x:0,z:.4,t:'🎤 לנאום מעל הדוכן',f:topic('נאום במליאה',null,'יו״ר הכנסת')},{x:-10,z:6,t:'📋 דיון בוועדה',f:topic('הוועדה דנה',1,'יו״ר הוועדה')});
+  shuffle(D.cards.filter(c=>c.k.includes(KN)&&PH.has(pk(c.n))&&c.n!==(me.card&&me.card.n))).slice(0,16).forEach((c,i)=>{const a=Math.PI*(.12+i*.76/15),R=7+(i%2)*2.6;add(c.n,Math.cos(a)*R,-Math.sin(a)*R*.8+3.4,{card:c,mk:true,col:D.fams[c.f][1]})});break}
+ case 'school':{for(let r=0;r<3;r++)for(let i=0;i<4;i++){box(-5+i*3.4,0,-1+r*2.6,1.6,.75,.9,0xb07a4a)}box(0,1,-Dp/2+.3,8,2.6,.1,0x2e4a3a,false);sign(title,0,4.3,-Dp/2+.32,0,4);
+  for(let i=0;i<9;i++)add(rnd(['תלמיד','תלמידה']),-5+(i%4)*3.4,-.2+Math.floor(i/4)*2.6,{kid:true});add('המורה',3,-Dp/2+1.6);spots.push({x:0,z:-Dp/2+1.5,t:'📚 לדבר עם הכיתה',f:topic('התלמידים שואלים',null,'כיתה ח׳')});break}
+ case 'market':{const C=[0xe74c3c,0xf1c40f,0x27ae60,0xe67e22,0x3498db];for(let i=0;i<5;i++)[-1,1].forEach(s=>{const x=-11+i*5.5;box(x,0,s*4.5,3.6,1,2,0x8b5a2b);box(x,2.8,s*4.5,4,.15,2.6,C[(i+s+5)%5],false);
+  for(let k=0;k<5;k++){const f=new THREE.Mesh(new THREE.SphereGeometry(.18,8,6),mat(C[(i+k)%5]));f.position.set(x-1.4+k*.7,1.15,s*4.5);scene.add(f)}add(rnd(['מוכר ירקות','מוכרת פירות','מוכר תבלינים','מוכרת לחם']),x,s*3.1)});
+  for(let i=0;i<5;i++)add(rnd(roles),-10+Math.random()*20,(Math.random()-.5)*3);spots.push({x:0,z:0,t:'🍅 לשוחח עם המוכרים',f:topic('המוכרים שואלים על יוקר המחיה',2,'מוכר בשוק')});break}
+ case 'pmo':case 'president':case 'leader':{box(0,0,-3,5,.85,2,0x5b3a1e);flag(-6,-Dp/2+1,d.type==='leader'?zone.flag:null);sign(d.type==='leader'?d.name:title,0,4.2,-Dp/2+.3,0,6);
+  const nm=d.type==='pmo'?PMK[KN]:d.type==='president'?PRK[KN]:d.leader,ttl=d.type==='pmo'?'ראש הממשלה':d.type==='president'?'נשיא המדינה':d.leader;
+  if(!(me.card&&me.card.n===nm)){const c=D.cards.find(x=>x.n===nm);add(nm,0,-4.4,{card:c||null,col:c?D.fams[c.f][1]:'#1d2238',vip:d.type!=='leader',leader:d.type==='leader',title:ttl})}
+  add('מאבטח/ת',-4,-1,{guard:true,col:'#111'});add('מאבטח/ת',4,-1,{guard:true,col:'#111'});if(d.type!=='leader')add('יועצת',5,-4);break}
+ case 'airport':{for(let i=0;i<6;i++)box(-12+i*4.8,0,-4,3.4,1.1,1.4,0x9aa7b5);sign(zone.abroad?'חזרה לישראל':'יציאה לטיסות',0,4.2,-Dp/2+.3,0,7);
+  spots.push({x:0,z:-2.6,t:zone.abroad?'✈️ לטוס הביתה':'✈️ לבחור טיסה',f:()=>zone.abroad?{who:'דלפק הטיסות',txt:'לחזור לישראל?',ops:[['✈️ לטוס לבן גוריון',()=>{fly('il')}]]}:{who:'לוח הטיסות',txt:'לאן טסים?',ops:Object.entries(dests()).map(([k,v])=>[`✈️ ${v[0]} (${v[1]})`,()=>{fly(k)}])}});
+  for(let i=0;i<8;i++)add(zone.abroad?rnd(LOCALS):rnd(['נוסע','נוסעת','דיילת','טייס','מאבטח בשדה','משפחה בחופשה']),-12+Math.random()*24,(Math.random()-.5)*8);break}
+ default:{const P={finance:[['פקידה באוצר','רפרנט תקציבים','כלכלנית'],topic('הדיון בתקציב',2,'אגף התקציבים'),'💰 דיון על התקציב'],court:[['שופטת','עורך דין','עיתונאית משפטית'],topic('הדיון באולם',1,'נשיאת בית המשפט'),'⚖️ לשבת בדיון'],
+  hospital:[['רופאה','אח במחלקה','מנהלת המחלקה','מטופל'],act('מנהלת המחלקה','המחלקה עמוסה, והצוות רוצה שתשמעו על המצב.','הקשבתם לצוות',3),'🏥 לשמוע את הצוות'],univ:[['סטודנט','סטודנטית','פרופסור'],topic('הסטודנטים שואלים',null,'אגודת הסטודנטים'),'🎓 להרצות לסטודנטים'],
+  studio:[['מראיינת','צלם','מפיק'],topic('המראיינת שואלת',null,'מראיינת'),'📺 להתראיין'],army:[['מפקדת','חייל','חיילת','קצין'],act('המפקדת','החיילים רוצים לספר על השירות.','ביקרתם את החיילים',3),'🪖 לשוחח עם החיילים'],
+  cafe:[roles,act('בבית הקפה','אנשים מזהים אתכם ומזמינים אתכם לשולחן.','ישבתם ושוחחתם',2),'☕ לשבת לקפה'],synagogue:[['גבאי','מתפלל','מתפללת','רב הקהילה'],topic('הקהילה שואלת',1,'רב הקהילה'),'🕍 לדבר עם הקהילה'],
+  theater:[['שחקנית','במאי','צופה'],act('מנהל התיאטרון','מבקשים מכם לדבר על תקציבי התרבות.','הבטחתם לבדוק את התקציב',2),'🎭 לדבר עם השחקנים'],stadium:[['אוהד','אוהדת','שחקן','מאמן'],act('יו״ר המועדון','רוצים לשמוע על השקעה בספורט.','דיברתם על ספורט בשכונות',2),'⚽ לדבר עם האוהדים'],
+  towers:[['איש עסקים','מתכנתת','מנכ״לית'],topic('אנשי העסקים שואלים',2,'מנכ״לית'),'🏢 פגישה עם אנשי עסקים'],hotel:[['עיתונאי זר','צלמת','איש עסקים'],act('עיתונאים',`העיתונאים שואלים על מטרת הביקור.`,'ערכתם מסיבת עיתונאים',2),'🎙️ מסיבת עיתונאים']}[d.type]||[roles,act('בפנים','אנשים שמחים לראות אתכם.','שוחחתם',1),'💬 לשוחח'];
+  for(let i=0;i<4;i++)box(-W/2+3+i*(W-6)/3,0,-2,2,.8,1.2,0x8a6a45);sign(title,0,4.2,-Dp/2+.3,0,6);for(let i=0;i<6;i++)add(rnd(P[0]),-W/2+2+Math.random()*(W-4),-Dp/2+2+Math.random()*(Dp-5));spots.push({x:0,z:-Dp/2+2,t:P[2],f:P[1]})}}
+ if(d.type==='cafe'||d.type==='studio'||d.type==='stadium')famRoles().slice(0,2).forEach((f,i)=>add(f[0],(i?3:-3),1,{famous:true,topic:f[1]}));
+ ppl.forEach(o=>spawn(Object.assign({col:rnd(['#c0392b','#16a085','#8e44ad','#d35400','#2c3e50','#27ae60']),skin:rnd(['#f1c9a5','#d9a47a','#a8734f','#e8b996']),range:1.2},o)));
+ $('#zone').textContent='📍 '+zone.city+' · '+d.name;me.x=0;me.z=exitZ-(d.type==='knesset'?8:4.5);me.y=0;me.vx=me.vz=me.vy=0;yaw=Math.PI;camYaw=yaw;addMe()}
+function populateOutside(Z){const roles=Z.abroad?LOCALS:cityRoles();for(let i=0;i<10;i++){const x=-ROAD+5+Math.random()*(ROAD*2-10),z=(Math.random()<.5?-1:1)*(6+Math.random()*1.5);spawn({name:rnd(roles),x,z,col:rnd(['#c0392b','#16a085','#8e44ad','#d35400','#2c3e50','#27ae60']),skin:rnd(['#f1c9a5','#d9a47a','#a8734f','#e8b996']),range:12})}
+ if(!Z.abroad){famRoles().slice(0,3).forEach((f,i)=>spawn({name:f[0],topic:f[1],famous:true,x:-60+i*55,z:i%2?6.5:-6.5,col:rnd(['#111','#7a1f5c','#1f4e7a','#b8860b']),range:8}));
+  if(zone.id==='jlm1')shuffle(D.cards.filter(c=>c.k.includes(KN)&&PH.has(pk(c.n))&&c.n!==(me.card&&me.card.n))).slice(0,5).forEach((c,i)=>spawn({name:c.n,card:c,mk:true,col:D.fams[c.f][1],x:-12+i*6,z:6.4,range:6}))}}
+function spawn(o){const fr=makeAvatar(o),sc=o.kid?.72:1,h=1.85*sc,w=h*160/300;const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:fr[1].t,transparent:true,alphaTest:.45}));m.position.set(o.x,h/2,o.z);scene.add(m);
+ const sh=new THREE.Mesh(new THREE.PlaneGeometry(.9*sc,.9*sc),new THREE.MeshBasicMaterial({map:shadowTex,transparent:true,depthWrite:false}));sh.rotation.x=-Math.PI/2;sh.position.set(o.x,.03,o.z);scene.add(sh);
+ const lbl=o.mk||o.vip||o.leader||o.famous?labelSprite(o.vip?`${o.title}: ${o.name}`:o.famous?'⭐ '+o.name:o.name,o.famous?'#ffd23f':'#fff'):null;if(lbl){lbl.position.set(o.x,h+.32,o.z);scene.add(lbl)}
+ const n=Object.assign({hx:o.x,hz:o.z,vx:0,vz:0,t:Math.random()*2,walk:0,h,m,sh,lbl,fr,said:0},o);n.dispose=()=>{};npcs.push(n);return n}
+function addMe(){const fr=makeAvatar(me),h=1.85,w=h*160/300;me.fr=fr;me.m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:fr[1].t,transparent:true,alphaTest:.45}));scene.add(me.m);
+ me.sh=new THREE.Mesh(new THREE.PlaneGeometry(1,1),new THREE.MeshBasicMaterial({map:shadowTex,transparent:true,depthWrite:false}));me.sh.rotation.x=-Math.PI/2;scene.add(me.sh);me.h=h;me.lbl=labelSprite(me.name,'#ffd23f');scene.add(me.lbl)}
+
 /* ===== שליטה ===== */
-const K={left:0,right:0,up:0,down:0,jump:0};let jumpBuf=0,actPress=0,joy={x:0,y:0};
-const map={ArrowLeft:'left',ArrowRight:'right',ArrowUp:'up',ArrowDown:'down',KeyA:'left',KeyD:'right',KeyW:'up',KeyS:'down',Space:'jump'};
-addEventListener('keydown',e=>{if($('#wrap').hidden)return;if(e.code==='Escape'&&dlgOpen){closeDlg();return}
- if(e.code==='KeyE'||e.code==='Enter'){e.preventDefault();if(!dlgOpen)actPress=1;return}
+const K={f:0,b:0,l:0,r:0,sl:0,sr:0,jump:0};let jumpBuf=0,actPress=0,joy={x:0,y:0},drag=null;
+const map={ArrowUp:'f',KeyW:'f',ArrowDown:'b',KeyS:'b',ArrowLeft:'l',ArrowRight:'r',KeyA:'sl',KeyD:'sr',Space:'jump'};
+addEventListener('keydown',e=>{if($('#wrap').hidden)return;if(e.code==='Escape'&&dlgOpen){closeDlg();return}if(e.code==='KeyE'||e.code==='Enter'){e.preventDefault();if(!dlgOpen)actPress=1;return}
  const k=map[e.code];if(!k)return;e.preventDefault();if(dlgOpen)return;if(!K[k]&&k==='jump')jumpBuf=.12;K[k]=1});
 addEventListener('keyup',e=>{const k=map[e.code];if(k)K[k]=0});
-$$('#pad button').forEach(b=>{const k=b.dataset.k;const on=e=>{e.preventDefault();if(dlgOpen)return;if(k==='act')actPress=1;else{if(!K.jump)jumpBuf=.12;K.jump=1}},off=e=>{e.preventDefault();if(k==='jump')K.jump=0};
- b.addEventListener('pointerdown',on);b.addEventListener('pointerup',off);b.addEventListener('pointercancel',off)});
+$$('#pad button').forEach(b=>{const k=b.dataset.k;b.addEventListener('pointerdown',e=>{e.preventDefault();if(dlgOpen)return;if(k==='act')actPress=1;else{if(!K.jump)jumpBuf=.12;K.jump=1}});b.addEventListener('pointerup',e=>{e.preventDefault();if(k==='jump')K.jump=0})});
 {const j=$('#joy'),knob=j.querySelector('i');let id=null;const mv=e=>{const r=j.getBoundingClientRect();let dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2);const L=Math.hypot(dx,dy),m=r.width/2-20;if(L>m){dx*=m/L;dy*=m/L}joy={x:dx/m,y:dy/m};knob.style.transform=`translate(${dx}px,${dy}px)`};
- j.addEventListener('pointerdown',e=>{id=e.pointerId;j.setPointerCapture(id);mv(e)});j.addEventListener('pointermove',e=>{if(e.pointerId===id)mv(e)});
- const up=()=>{id=null;joy={x:0,y:0};knob.style.transform=''};j.addEventListener('pointerup',up);j.addEventListener('pointercancel',up)}
+ j.addEventListener('pointerdown',e=>{id=e.pointerId;j.setPointerCapture(id);mv(e)});j.addEventListener('pointermove',e=>{if(e.pointerId===id)mv(e)});const up=()=>{id=null;joy={x:0,y:0};knob.style.transform=''};j.addEventListener('pointerup',up);j.addEventListener('pointercancel',up)}
+$('#stage').addEventListener('pointerdown',e=>{if(e.target.closest('#dlg'))return;drag={x:e.clientX,y:e.clientY}});addEventListener('pointerup',()=>drag=null);
+addEventListener('pointermove',e=>{if(!drag)return;yaw-= (e.clientX-drag.x)*.006;camPitch=Math.max(.02,Math.min(.6,camPitch+(e.clientY-drag.y)*.003));drag={x:e.clientX,y:e.clientY}});
 
-/* ===== תנועה: מהירה לכל הכיוונים, עם תאוצה; קפיצה בגובה (z) עם צל ===== */
-const P={acc:2600,max:380,fric:2400,grav:2400,jv:760};
-function step(dt){const p=me;let ix=(K.right?1:0)-(K.left?1:0)+joy.x,iy=(K.down?1:0)-(K.up?1:0)+joy.y;const L=Math.hypot(ix,iy);if(L>1){ix/=L;iy/=L}
- const air=p.z>0?.7:1;
- if(L>.1){p.vx+=ix*P.acc*dt*air;p.vy+=iy*P.acc*dt*air;const s=Math.hypot(p.vx,p.vy),mx=P.max*Math.min(1,L);if(s>mx){p.vx*=mx/s;p.vy*=mx/s}if(Math.abs(ix)>.2)p.dir=ix>0?1:-1}
- else{const s=Math.hypot(p.vx,p.vy),f=P.fric*dt;if(s<=f){p.vx=0;p.vy=0}else{p.vx-=p.vx/s*f;p.vy-=p.vy/s*f}}
- const nx=p.x+p.vx*dt,ny=p.y+p.vy*dt;if(!solid(nx,p.y))p.x=nx;else p.vx=0;if(!solid(p.x,ny))p.y=ny;else p.vy=0;
- if(SC==='il'){const nb=REG[RG].nb,inH=H_ROADS.some(r=>p.y>r[0]&&p.y<r[1]),inV=V_ROADS.some(r=>p.x>r[0]&&p.x<r[1]);
-  if(p.x<36&&inH&&nb.w)goRegion(nb.w,'w');else if(p.x>MW-36&&inH&&nb.e)goRegion(nb.e,'e');else if(p.y<36&&inV&&nb.n)goRegion(nb.n,'n');else if(p.y>MH-36&&inV&&nb.s)goRegion(nb.s,'s')}
- jumpBuf=Math.max(0,jumpBuf-dt);if(jumpBuf>0&&p.z<=0){p.vz=P.jv;jumpBuf=0;SFX.pop()}
- if(p.z>0||p.vz>0){p.vz-=P.grav*dt;if(!K.jump&&p.vz>260)p.vz=260;p.z+=p.vz*dt;if(p.z<=0){p.z=0;p.vz=0;p.squash=.18}}
- p.walk+=Math.hypot(p.vx,p.vy)*dt*.03;p.squash=Math.max(0,(p.squash||0)-dt);
- for(const n of npcs){if(n.talk||n.still){n.vx=n.vy=0;if(n.still)n.dir=me.x<n.x?-1:1;continue}n.t=(n.t||0)-dt;if(n.t<=0){n.t=1+Math.random()*3;if(Math.random()<.4){n.vx=n.vy=0}else{const a=Math.random()*6.28,s=50+Math.random()*50;n.vx=Math.cos(a)*s;n.vy=Math.sin(a)*s}}
-  if(Math.hypot(n.x-n.hx,n.y-n.hy)>120){const a=Math.atan2(n.hy-n.y,n.hx-n.x);n.vx=Math.cos(a)*70;n.vy=Math.sin(a)*70}
-  const ax=n.x+n.vx*dt,ay=n.y+n.vy*dt;if(!solid(ax,ay)){n.x=ax;n.y=ay}else n.t=0;if(Math.abs(n.vx)>5)n.dir=n.vx>0?1:-1;n.walk+=Math.hypot(n.vx,n.vy)*dt*.03}
- const tx=Math.max(0,Math.min(MW-W,p.x-W/2+p.vx*.25)),ty=Math.max(0,Math.min(MH-H,p.y-H/2-40+p.vy*.25));cam.x+=(tx-cam.x)*Math.min(1,dt*7);cam.y+=(ty-cam.y)*Math.min(1,dt*7);
- let zb=null,zd=1e9;for(const b of B){const d=Math.hypot(p.x-(b[0]+b[2]/2),p.y-(b[1]+b[3]));if(d<zd){zd=d;zb=b}}const zn=SC==='il'?(zd<520?zb[4]+' · ':'')+REG[RG].n:(zd<520?zb[4]:'רחובות '+dests()[SC][0])+(SC==='il'?'':' · '+dests()[SC][1]);if(zn!==zoneName){zoneName=zn;$('#zone').textContent='📍 '+zn}
- let near=null,nd=80;for(const n of npcs){const d=Math.hypot(n.x-p.x,(n.y-p.y)*1.4)-(n.leader?45:0);if(d<nd){nd=d;near={n}}}
- for(const s of spots){const d=Math.hypot(s.x-p.x,(s.y-p.y)*1.4);if(d<nd+10){nd=d;near={s}}}
- const tip=$('#tip');if(near){tip.hidden=false;tip.textContent=(near.n?`💬 לדבר עם ${near.n.name}`:near.s.cool>0?`${near.s.t} (בעוד ${Math.ceil(near.s.cool)} שניות)`:near.s.t)+'  ·  E'}else tip.hidden=true;
- for(const s of spots)s.cool=Math.max(0,s.cool-dt);
- if(actPress&&near){if(near.n)talk(near.n);else if(near.s.cool<=0){near.s.cool=25;openDlg(near.s.f())}}actPress=0;
+/* ===== פיזיקה: תאוצה, חיכוך, כבידה, קפיצה, נחיתה על עצמים ===== */
+const PH_={acc:30,max:7.2,fric:26,grav:24,jv:8.2,turn:2.7,r:.32};
+function hits(x,z,y){for(const b of boxes){if(x+PH_.r>b.x0&&x-PH_.r<b.x1&&z+PH_.r>b.z0&&z-PH_.r<b.z1&&y<b.top-.05&&y+1.7>b.y0)return b}return null}
+function groundAt(x,z,y){let g=0;for(const b of boxes)if(x+PH_.r>b.x0&&x-PH_.r<b.x1&&z+PH_.r>b.z0&&z-PH_.r<b.z1&&b.top<=y+.05&&b.top>g)g=b.top;return g}
+function step(dt){const t=(K.r?1:0)-(K.l?1:0)+(Math.abs(joy.x)>.15?joy.x:0);yaw-=t*PH_.turn*dt;
+ const fw=(K.f?1:0)-(K.b?1:0)-(Math.abs(joy.y)>.15?joy.y:0),st=(K.sr?1:0)-(K.sl?1:0);
+ const fx=Math.sin(yaw),fz=Math.cos(yaw),rx=-fz,rz=fx;let ix=fx*fw+rx*st,iz=fz*fw+rz*st;const L=Math.hypot(ix,iz);if(L>1){ix/=L;iz/=L}
+ const air=me.y>groundAt(me.x,me.z,me.y)+.02?.55:1;
+ if(L>.05){me.vx+=ix*PH_.acc*dt*air;me.vz+=iz*PH_.acc*dt*air;const s=Math.hypot(me.vx,me.vz);if(s>PH_.max){me.vx*=PH_.max/s;me.vz*=PH_.max/s}}
+ else if(air===1){const s=Math.hypot(me.vx,me.vz),f=PH_.fric*dt;if(s<=f){me.vx=me.vz=0}else{me.vx-=me.vx/s*f;me.vz-=me.vz/s*f}}
+ let nx=me.x+me.vx*dt;if(!hits(nx,me.z,me.y))me.x=nx;else me.vx=0;let nz=me.z+me.vz*dt;if(!hits(me.x,nz,me.y))me.z=nz;else me.vz=0;
+ const g=groundAt(me.x,me.z,me.y);jumpBuf=Math.max(0,jumpBuf-dt);if(jumpBuf>0&&me.y<=g+.02){me.vy=PH_.jv;jumpBuf=0;SFX.pop()}
+ me.vy-=PH_.grav*dt;if(!K.jump&&me.vy>3)me.vy=3;me.y+=me.vy*dt;const g2=groundAt(me.x,me.z,me.y+.3);if(me.y<=g2){if(me.vy<-6)me.sq=.15;me.y=g2;me.vy=0}
+ me.walk+=Math.hypot(me.vx,me.vz)*dt*1.6;
+ /* קצה הכביש: מעבר לאזור הבא */
+ if(!inside){if(me.x>ROAD+4&&zone.R)return go(()=>buildZone(zone.R,{x:-ROAD,z:me.z,yaw:Math.PI/2}));if(me.x<-ROAD-4&&zone.L)return go(()=>buildZone(zone.L,{x:ROAD,z:me.z,yaw:-Math.PI/2}));
+  me.x=Math.max(-ROAD-8,Math.min(ROAD+8,me.x));me.z=Math.max(-60,Math.min(60,me.z))}
+ for(const n of npcs){if(n.talk||n.vip||n.leader||n.guard){n.vx=n.vz=0}else{n.t-=dt;if(n.t<=0){n.t=1.5+Math.random()*3;if(Math.random()<.45){n.vx=n.vz=0}else{const a=Math.random()*6.28,s=.8+Math.random()*.8;n.vx=Math.cos(a)*s;n.vz=Math.sin(a)*s}}
+  if(Math.hypot(n.x-n.hx,n.z-n.hz)>n.range){const a=Math.atan2(n.hz-n.z,n.hx-n.x);n.vx=Math.cos(a)*1.2;n.vz=Math.sin(a)*1.2}
+  const ax=n.x+n.vx*dt,az=n.z+n.vz*dt;if(!collide(ax,az,.3)){n.x=ax;n.z=az}else n.t=0;n.walk+=Math.hypot(n.vx,n.vz)*dt*1.6}}
+ let near=null,nd=2.4;for(const n of npcs){const d=Math.hypot(n.x-me.x,n.z-me.z);if(d<nd){nd=d;near={n}}}
+ for(const d of doors){const dd=Math.hypot(d.x-me.x,d.z-me.z);if(dd<3.2&&dd<nd+1){nd=dd;near={d}}}
+ for(const s of spots){const dd=Math.hypot(s.x-me.x,s.z-me.z);if(dd<2.6&&dd<nd+.5){nd=dd;near={s}}}
+ const tip=$('#tip');if(near){tip.hidden=false;tip.textContent=(near.n?`💬 לדבר עם ${near.n.title&&near.n.vip?near.n.title+' '+near.n.name:near.n.name}`:near.d?`🚪 להיכנס: ${near.d.name}`:near.s.t)+'  ·  E'}else tip.hidden=true;
+ if(actPress&&near&&!busy){if(near.n)talk(near.n);else if(near.d){const d=near.d;go(()=>buildInterior(d))}else if(near.s.exit){const d=inside.d;go(()=>buildZone(zone.id,{x:d.x,z:d.z+d.side*1.8,yaw:d.side>0?Math.PI:0}))}else if(near.s.f)openDlg(near.s.f())}actPress=0;
  $('#pop').textContent=`⭐ פופולריות ${pop}`}
+function go(fn){if(busy)return;busy=true;const f=$('#fade');f.textContent='';f.style.opacity=1;setTimeout(()=>{fn();setTimeout(()=>{f.style.opacity=0;busy=false},60)},260)}
+function fly(k){closeDlg();const f=$('#fade');f.textContent=k==='il'?'✈️ טסים הביתה…':`✈️ טסים ל${dests()[k][0]}…`;f.style.opacity=1;busy=true;SFX.swish();
+ setTimeout(()=>{if(k==='il')buildZone('tlv3',{x:0,z:5.5,yaw:Math.PI/2});else buildZone('ab_'+k,{x:35,z:-5.5,yaw:0});setTimeout(()=>{f.style.opacity=0;busy=false},300)},1100)}
 
 /* ===== דיאלוג ===== */
-function openDlg(o){dlgOpen=true;Object.keys(K).forEach(k=>K[k]=0);me.vx=me.vy=0;const d=$('#dlg');d.hidden=false;const im=face(o.face);
- d.innerHTML=`${im?`<img src="${im.src}" alt="">`:''}<div style="flex:1"><div class="who">${esc(o.who)}</div><div class="txt">${esc(o.txt)}</div><div class="ops">${o.ops.map((x,i)=>`<button class="${i?'':'pri'}" data-o="${i}">${esc(x[0])}</button>`).join('')}<button data-o="x">סגירה</button></div></div>`;
+function openDlg(o){dlgOpen=true;Object.keys(K).forEach(k=>K[k]=0);me.vx=me.vz=0;const d=$('#dlg');d.hidden=false;const fu=faceU(o.face);
+ d.innerHTML=`${fu?`<img src="${fu}" alt="">`:''}<div style="flex:1"><div class="who">${esc(o.who)}</div><div class="txt">${esc(o.txt)}</div><div class="ops">${o.ops.map((x,i)=>`<button class="${i?'':'pri'}" data-o="${i}">${esc(x[0])}</button>`).join('')}<button data-o="x">סגירה</button></div></div>`;
  d.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{const v=b.dataset.o;closeDlg();if(v!=='x'){const r=o.ops[+v][1]();if(r)setTimeout(()=>openDlg(r),60)}});d.querySelector('button').focus()}
 function closeDlg(){dlgOpen=false;$('#dlg').hidden=true;npcs.forEach(n=>n.talk=false)}
 const HELLO=['שלום! טוב לראות פנים חדשות.','בדיוק יצאתי מהוועדה. מה נשמע?','יש היום הצבעה חשובה במליאה.','רוצה לשמוע על הצעת החוק שאני מכין/ה?'];
-function talk(n){n.talk=true;n.dir=me.x<n.x?-1:1;const Q=CQN();
+function talk(n){n.talk=true;const Q=CQN();
  if(n.leader){const t=rnd(LEADER_TOPICS);openDlg({who:n.name,txt:`${n.name} מקבל/ת אתכם בלשכה. על סדר היום: ${t[0]}. איך אתם רוצים להתקדם?`,ops:[[t[1],()=>{done(6,`פגישה עם ${n.name}`);return{who:n.name,txt:'נמשיך לעבוד על זה יחד. תודה על הביקור.',ops:[['תודה רבה',()=>{}]]}}],[t[2],()=>{done(4,`פגישה עם ${n.name}`);return{who:n.name,txt:'הבנתי. נשאיר את הערוץ פתוח.',ops:[['תודה רבה',()=>{}]]}}]]});return}
  if(n.vip){const q=rnd(Q);openDlg({who:`${n.name} · ${n.title}`,face:n.name,txt:`ברוכים הבאים. בימים אלה עוסקים הרבה ב${q[0]}. מה עמדתכם?`,ops:[...q[3].map(o=>[o[0],()=>{n.said++;done(n.said===1?5:1,`פגישה עם ${n.title}`);return{who:n.name,face:n.name,txt:'תודה. אשמח שנמשיך לדבר.',ops:[['תודה',()=>{}]]}}]),['רק באתי להגיד שלום',()=>{}]]});return}
- if(n.guard){openDlg({who:n.name,txt:'הכניסה דרך הדלת הראשית. הפגישה כבר מתואמת.',ops:[['תודה',()=>{}]]});return}
+ if(n.guard){openDlg({who:n.name,txt:'הפגישה מתואמת. אפשר להתקדם.',ops:[['תודה',()=>{}]]});return}
  if(n.famous){openDlg({who:'⭐ '+n.name,txt:`היי! מזהים אותי? רציתי לדבר איתכם על ${n.topic}.`,ops:[['להקשיב ולהבטיח לטפל',()=>done(3,`שיחה עם ${n.name}`)],['סלפי משותף לרשתות',()=>done(2,`סלפי עם ${n.name}`)]]});return}
- if(n.mk){const F=D.fams[n.card.f][0];const q=rnd(Q);
-  openDlg({who:`${n.name} · ${F}`,face:n.name,txt:`${rnd(HELLO)} מה דעתך על ${q[0]}?`,ops:[...q[3].map(o=>[o[0],()=>{n.said++;done(n.said===1?3:1,`שוחחתם עם ${n.name}`);return{who:n.name,face:n.name,txt:rnd(['תודה ששיתפת. אחשוב על זה.','מעניין, נדבר על זה שוב בוועדה.','שמעתי. יש לנו על מה לדבר.']),ops:[['בהצלחה',()=>{}]]}}]),['רק עברתי להגיד שלום',()=>{}]]})}
- else openDlg({who:n.name,txt:rnd(['סליחה, אתם מהכנסת? יש לי משהו להגיד לכם.','מה אתם מתכוונים לעשות בשבילנו?','טוב שבאתם לראות מה קורה פה.']),ops:[['להקשיב ולרשום',()=>done(2,`הקשבתם ל${n.name}`)],['להבטיח לבדוק את זה',()=>done(1,'הבטחתם לבדוק')]]})}
+ if(n.mk){const q=rnd(Q);openDlg({who:`${n.name} · ${D.fams[n.card.f][0]}`,face:n.name,txt:`${rnd(HELLO)} מה דעתך על ${q[0]}?`,ops:[...q[3].map(o=>[o[0],()=>{n.said++;done(n.said===1?3:1,`שוחחתם עם ${n.name}`);return{who:n.name,face:n.name,txt:rnd(['תודה ששיתפת. אחשוב על זה.','מעניין, נדבר על זה שוב בוועדה.','שמעתי. יש לנו על מה לדבר.']),ops:[['בהצלחה',()=>{}]]}}]),['רק עברתי להגיד שלום',()=>{}]]});return}
+ openDlg({who:n.name,txt:rnd(['סליחה, אתם מהכנסת? יש לי משהו להגיד לכם.','מה אתם מתכוונים לעשות בשבילנו?','טוב שבאתם לראות מה קורה פה.']),ops:[['להקשיב ולרשום',()=>done(2,`הקשבתם ל${n.name}`)],['להבטיח לבדוק את זה',()=>done(1,'הבטחתם לבדוק')]]})}
 
 /* ===== ציור ===== */
-function rr(x,y,w,h,r){cx.beginPath();cx.roundRect(x,y,w,h,r)}
-/* דמות: אם יש תמונה של כל הגוף, משתמשים בה (חתוכה, בלי רקע). אחרת גוף מצויר עם התמונה מהקלף בראש */
-function person(p,X,Y,name){const z=p.z||0,s=p.squash>0?1-p.squash*.7:1,mv=Math.hypot(p.vx||0,p.vy||0)>15,bob=mv&&!z?Math.abs(Math.sin(p.walk))*5:0;
- cx.fillStyle='rgba(0,0,0,.28)';cx.beginPath();cx.ellipse(X,Y,26*(1-Math.min(.5,z/400)),8*(1-Math.min(.5,z/400)),0,0,7);cx.fill();
- const top=Y-z-bob;const bi=body(p.card&&p.card.n);let headY;
- if(bi&&bi.complete&&bi.naturalWidth){const h=SPR*s,w=h*bi.naturalWidth/bi.naturalHeight;cx.save();cx.translate(X,top);cx.scale((p.dir||1)*(2-s),1);
-  cx.rotate(mv&&!z?Math.sin(p.walk*2)*.04:0);cx.drawImage(bi,-w/2,-h,w,h);cx.restore();headY=top-h}
- else if(bust(p.card&&p.card.n)&&bust(p.card.n).complete&&bust(p.card.n).naturalWidth){const bi=bust(p.card.n),col=BUST[pk(p.card.n)],jc=`rgb(${col[0]},${col[1]},${col[2]})`,sw=Math.sin(p.walk*2),leg=mv?sw*10:0,air=z>0;
-  cx.save();cx.translate(X,top);cx.scale((p.dir||1)*(2-s),s);
-  cx.strokeStyle='#1d2238';cx.lineWidth=9;cx.lineCap='round';cx.beginPath();cx.moveTo(-6,-52);cx.lineTo(-6+(air?-7:leg),-5);cx.moveTo(6,-52);cx.lineTo(6+(air?9:-leg),-5);cx.stroke();
-  cx.fillStyle='#111';rr(-12+(air?-7:leg),-8,13,6,3);cx.fill();rr(-1+(air?9:-leg),-8,13,6,3);cx.fill();
-  const bw=36,bh=bw*bi.naturalHeight/bi.naturalWidth,by=-74-bh,arm=mv?sw*6:0;
-  cx.strokeStyle=jc;cx.lineWidth=8;cx.beginPath();cx.moveTo(-14,by+bh-4);cx.lineTo(-16-arm,-50+(air?-14:0));cx.moveTo(14,by+bh-4);cx.lineTo(16+arm,-50+(air?-14:0));cx.stroke();
-  cx.fillStyle='#e0b48e';cx.beginPath();cx.arc(-16-arm,-48+(air?-14:0),4,0,7);cx.arc(16+arm,-48+(air?-14:0),4,0,7);cx.fill();
-  cx.fillStyle=jc;cx.beginPath();cx.moveTo(-17,by+bh-5);cx.lineTo(17,by+bh-5);cx.lineTo(14,-48);cx.lineTo(-14,-48);cx.closePath();cx.fill();
-  cx.drawImage(bi,-bw/2,by,bw,bh);cx.restore();headY=top-(74+bh)*s}
- else{cx.save();cx.translate(X,top);cx.scale((p.dir||1)*(2-s),s);const sw=Math.sin(p.walk*2),leg=mv?sw*12:0,air=z>0;
-  cx.strokeStyle='#1d2238';cx.lineWidth=10;cx.lineCap='round';cx.beginPath();cx.moveTo(-6,-38);cx.lineTo(-6+(air?-8:leg),-4);cx.moveTo(6,-38);cx.lineTo(6+(air?10:-leg),-4);cx.stroke();
-  cx.fillStyle='#111';rr(-13+(air?-8:leg),-8,15,7,3);cx.fill();rr(-1+(air?10:-leg),-8,15,7,3);cx.fill();
-  cx.fillStyle=p.col||'#2554a8';rr(-17,-82,34,48,10);cx.fill();cx.fillStyle='#fff';cx.beginPath();cx.moveTo(-7,-82);cx.lineTo(0,-66);cx.lineTo(7,-82);cx.fill();
-  cx.fillStyle='#b3261e';cx.beginPath();cx.moveTo(-2,-78);cx.lineTo(2,-78);cx.lineTo(3,-60);cx.lineTo(0,-56);cx.lineTo(-3,-60);cx.fill();
-  cx.strokeStyle=p.col||'#2554a8';cx.lineWidth=9;cx.beginPath();cx.moveTo(-15,-76);cx.lineTo(-19-(mv?sw*8:0),-50+(air?-20:0));cx.moveTo(15,-76);cx.lineTo(19+(mv?sw*8:0),-50+(air?-20:0));cx.stroke();
-  cx.fillStyle=p.skin||'#e8b996';cx.beginPath();cx.arc(-19-(mv?sw*8:0),-48+(air?-20:0),5,0,7);cx.arc(19+(mv?sw*8:0),-48+(air?-20:0),5,0,7);cx.fill();cx.restore();
-  const hy=top-82*s-12,im=face(p.card&&p.card.n);cx.save();cx.translate(X,hy);cx.beginPath();cx.arc(0,0,13,0,7);cx.closePath();
-  if(im&&im.complete&&im.naturalWidth){cx.save();cx.clip();const sz=Math.min(im.naturalWidth,im.naturalHeight);cx.drawImage(im,(im.naturalWidth-sz)/2,0,sz,sz,-13,-14,26,26);cx.restore()}
-  else{cx.fillStyle=p.skin||'#e8b996';cx.fill();cx.fillStyle='#222';cx.beginPath();cx.arc(-4.5*(p.dir||1),-1,1.8,0,7);cx.arc(3.5*(p.dir||1),-1,1.8,0,7);cx.fill();cx.fillStyle='#3b2a1e';cx.beginPath();cx.arc(0,-3,13,Math.PI,0);cx.fill()}
-  cx.lineWidth=2;cx.strokeStyle='#fff';cx.beginPath();cx.arc(0,0,13,0,7);cx.stroke();cx.restore();headY=hy-13}
- if(name){cx.font='700 13px Heebo';cx.textAlign='center';const w=cx.measureText(name).width+12;cx.fillStyle='rgba(8,18,51,.75)';rr(X-w/2,headY-26,w,19,9);cx.fill();cx.fillStyle='#fff';cx.fillText(name,X,headY-12)}
- return headY}
-function building(b){const [bx,by,bw,bh,name,type,roof,wall]=b,x=bx-cam.x,y=by-cam.y;if(x>W||y>H||x+bw<0||y+bh+60<0)return;
- if(type==='park'){const sea=b[8]&&b[8][1]==='beach';cx.fillStyle=sea?'#ecd9a0':'#6fbf63';rr(x,y,bw,bh,30);cx.fill();cx.fillStyle='#5aa9e6';if(sea){rr(x,y,bw,bh*.45,30);cx.fill();cx.fillStyle='#5aa9e6'}cx.beginPath();cx.ellipse(x+bw/2,y+bh/2,bw*.25,bh*.18,0,0,7);cx.fill();
-  cx.fillStyle='#e4c98f';rr(x+bw*.1,y+bh*.75,bw*.8,18,9);cx.fill()}
- else{const fh=bh*.65,ry=y,rh=bh*.35;cx.fillStyle=roof;rr(x,ry,bw,rh+8,8);cx.fill();cx.fillStyle='rgba(255,255,255,.12)';cx.fillRect(x+10,ry+8,bw-20,8);
-  cx.fillStyle=wall;cx.fillRect(x,ry+rh,bw,fh);cx.fillStyle='rgba(0,0,0,.12)';cx.fillRect(x,ry+rh,bw,10);
-  if(type==='knesset'){cx.fillStyle='#cdbf9d';for(let i=0;i<12;i++)cx.fillRect(x+30+i*(bw-60)/11.5,ry+rh+20,16,fh-20)}
-  else if(type==='market'){for(let i=0;i<6;i++){cx.fillStyle=['#e74c3c','#f1c40f','#27ae60','#e67e22','#3498db','#9b59b6'][i];cx.fillRect(x+i*bw/6,ry+rh,bw/6,26)}cx.fillStyle='#f5d76e';for(let i=0;i<12;i++){cx.beginPath();cx.arc(x+30+i*(bw-60)/11,ry+rh+fh-40,9,0,7);cx.fill()}}
-  else{cx.fillStyle=type==='studio'?'#a9c0ff':'#9cc9ea';const cols=Math.max(2,Math.floor(bw/80));for(let r=0;r<Math.floor((fh-70)/56);r++)for(let i=0;i<cols;i++){rr(x+24+i*((bw-48)/cols)+8,ry+rh+24+r*56,36,32,4);cx.fill()}}
-  cx.fillStyle='#5b3a1e';rr(x+bw/2-28,ry+bh-70,56,70,4);cx.fill();
-  if(type==='leader'||type==='leader2'){const fl=dests()[SC]&&dests()[SC][4];if(fl){const fx=x+bw-60,fy=ry-60;cx.fillStyle='#ddd';cx.fillRect(fx,fy,3,70);fl.forEach((c,i)=>{cx.fillStyle=c;cx.fillRect(fx+3,fy+i*10,48,10)})}}
-  if(type==='knesset'||type==='pmo'||type==='army'){const fx=x+bw-50,fy=ry-60;cx.fillStyle='#ddd';cx.fillRect(fx,fy,3,70);cx.fillStyle='#fff';cx.fillRect(fx+3,fy,46,30);cx.fillStyle='#0038b8';cx.fillRect(fx+3,fy+4,46,4);cx.fillRect(fx+3,fy+22,46,4)}}
- cx.font='800 19px Heebo';cx.textAlign='center';const tw=cx.measureText(name).width+24;cx.fillStyle='#fff';rr(x+bw/2-tw/2,y-34,tw,28,8);cx.fill();cx.fillStyle='#14163a';cx.fillText(name,x+bw/2,y-14)}
-function tree(t,X,Y){cx.fillStyle='rgba(0,0,0,.22)';cx.beginPath();cx.ellipse(X,Y,t.r*.8,t.r*.3,0,0,7);cx.fill();cx.fillStyle='#7a4e2a';cx.fillRect(X-5,Y-30,10,30);cx.fillStyle='#3f8f3a';cx.beginPath();cx.arc(X,Y-38-t.r*.4,t.r,0,7);cx.fill();cx.fillStyle='#57a84c';cx.beginPath();cx.arc(X-t.r*.3,Y-44-t.r*.5,t.r*.55,0,7);cx.fill()}
-function signs(){if(SC!=='il')return;const nb=REG[RG].nb,S=(x,y,t)=>{const X=x-cam.x,Y=y-cam.y;if(X<-200||X>W+200||Y<-80||Y>H+80)return;cx.font='800 16px Heebo';cx.textAlign='center';const w=cx.measureText(t).width+24;cx.fillStyle='#1f6f3f';rr(X-w/2,Y-18,w,30,6);cx.fill();cx.strokeStyle='#fff';cx.lineWidth=2;rr(X-w/2+3,Y-15,w-6,24,4);cx.stroke();cx.fillStyle='#fff';cx.fillText(t,X,Y+3)};
- for(const [d,r] of Object.entries(nb)){const n=REG[r].n;if(d==='w')H_ROADS.forEach(h=>S(130,h[0]-26,'← '+n));if(d==='e')H_ROADS.forEach(h=>S(MW-130,h[0]-26,n+' →'));if(d==='n')V_ROADS.forEach(v=>S((v[0]+v[1])/2,60,'↑ '+n));if(d==='s')V_ROADS.forEach(v=>S((v[0]+v[1])/2,MH-40,'↓ '+n))}
- for(const d of ['w','e','n','s'])if(!nb[d]){cx.fillStyle='#c0392b';if(d==='w')H_ROADS.forEach(h=>cx.fillRect(0-cam.x+4,h[0]-cam.y,14,h[1]-h[0]));if(d==='e')H_ROADS.forEach(h=>cx.fillRect(MW-18-cam.x,h[0]-cam.y,14,h[1]-h[0]));if(d==='n')V_ROADS.forEach(v=>cx.fillRect(v[0]-cam.x,4-cam.y,v[1]-v[0],14));if(d==='s')V_ROADS.forEach(v=>cx.fillRect(v[0]-cam.x,MH-18-cam.y,v[1]-v[0],14))}}
-function draw(){cx.fillStyle=GROUND;cx.fillRect(0,0,W,H);
- cx.fillStyle='rgba(0,0,0,.05)';for(let gx=-(cam.x%80);gx<W;gx+=80)for(let gy=-(cam.y%80);gy<H;gy+=80)if(((gx+cam.x)/80+(gy+cam.y)/80)%2<1)cx.fillRect(gx,gy,80,80);
- for(const [rx,ry,rw,rh] of ROADS){cx.fillStyle='#6d6d72';cx.fillRect(rx-cam.x,ry-cam.y,rw,rh);cx.fillStyle='#bdbdc2';if(rw>rh){cx.fillRect(rx-cam.x,ry-cam.y,rw,8);cx.fillRect(rx-cam.x,ry+rh-8-cam.y,rw,8);cx.fillStyle='#f4f4f4';for(let x=rx+(-(cam.x%120));x<rx+rw;x+=120)cx.fillRect(x-rx+rx,ry+rh/2-3-cam.y,60,6)}
-  else{cx.fillRect(rx-cam.x,ry-cam.y,8,rh);cx.fillRect(rx+rw-8-cam.x,ry-cam.y,8,rh);cx.fillStyle='#f4f4f4';for(let y=-(cam.y%120);y<H;y+=120)cx.fillRect(rx+rw/2-3-cam.x,y,6,60)}}
- signs();if(SC==='il'&&RG==='jer'){cx.fillStyle='#e7dcc0';cx.beginPath();cx.arc(1580-cam.x,1520-cam.y,140,0,7);cx.fill();cx.fillStyle='#5aa9e6';cx.beginPath();cx.arc(1580-cam.x,1520-cam.y,60,0,7);cx.fill()}
- for(const s of spots){const X=s.x-cam.x,Y=s.y-cam.y;if(X<-60||X>W+60||Y<-60||Y>H+60)continue;cx.globalAlpha=s.cool>0?.35:1;cx.fillStyle='rgba(255,210,63,.35)';cx.beginPath();cx.ellipse(X,Y,34,12,0,0,7);cx.fill();cx.font='26px sans-serif';cx.textAlign='center';cx.fillText(s.t.split(' ')[0],X,Y-10+Math.sin(performance.now()/300+s.x)*4);cx.globalAlpha=1}
- /* מיון לפי עומק: מבנים, עצים ודמויות */
- const L=[];B.forEach(b=>L.push({y:b[1]+b[3],f:()=>building(b)}));TREES.forEach(t=>L.push({y:t.y,f:()=>tree(t,t.x-cam.x,t.y-cam.y)}));
- npcs.forEach(n=>L.push({y:n.y,f:()=>{const X=n.x-cam.x,Y=n.y-cam.y;if(X>-80&&X<W+80&&Y>-40&&Y<H+180)person(n,X,Y,n.vip?`${n.title}: ${n.name}`:n.mk||n.leader?n.name:n.famous?'⭐ '+n.name:null)}}));
- L.push({y:me.y,f:()=>{const hy=person(me,me.x-cam.x,me.y-cam.y,me.name);const ay=hy-40+Math.sin(performance.now()/200)*3,X=me.x-cam.x;cx.fillStyle='#ffd23f';cx.beginPath();cx.moveTo(X-9,ay);cx.lineTo(X+9,ay);cx.lineTo(X,ay+11);cx.fill()}});
- L.sort((a,b)=>a.y-b.y).forEach(o=>o.f());
- /* מפה קטנה */
- const mw=170,mh=mw*MH/MW,mx=12,my=H-mh-12,k=mw/MW;cx.fillStyle='rgba(8,18,51,.7)';rr(mx-4,my-4,mw+8,mh+8,8);cx.fill();cx.fillStyle=GROUND;cx.fillRect(mx,my,mw,mh);cx.fillStyle='#777';ROADS.forEach(r=>cx.fillRect(mx+r[0]*k,my+r[1]*k,r[2]*k,r[3]*k));
- B.forEach(b=>{cx.fillStyle=b[6];cx.fillRect(mx+b[0]*k,my+b[1]*k,b[2]*k,b[3]*k)});cx.fillStyle='#ffd23f';cx.beginPath();cx.arc(mx+me.x*k,my+me.y*k,4,0,7);cx.fill();cx.strokeStyle='#fff';cx.strokeRect(mx+cam.x*k,my+cam.y*k,W*k,H*k)}
-function loop(t){const dt=Math.min(.033,(t-(lastT||t))/1000);lastT=t;if(!dlgOpen)step(dt);draw();requestAnimationFrame(loop)}
+function frameFor(o,mv){return o.fr[mv?Math.round(Math.sin(o.walk*2.2))+1:1].t}
+function render(dt){camYaw+=((yaw-camYaw+Math.PI*3)%(Math.PI*2)-Math.PI)*Math.min(1,dt*8);
+ const dist=inside?3.6:5.6,pitch=inside?Math.min(camPitch,.14):camPitch,cx_=me.x-Math.sin(camYaw)*dist*Math.cos(pitch),cz_=me.z-Math.cos(camYaw)*dist*Math.cos(pitch);let cy=me.y+1.6+Math.sin(pitch)*dist;
+ let px=cx_,pz=cz_;if(inside){px=Math.max(-inside.W/2+.5,Math.min(inside.W/2-.5,px));pz=Math.max(-inside.Dp/2+.5,Math.min(inside.Dp/2-.5,pz));cy=Math.min(cy,inside.d.type==='knesset'?8:4.6)}
+ cam.position.set(px,cy,pz);cam.lookAt(me.x,me.y+1.35,me.z);const ry=Math.atan2(cam.position.x-me.x,cam.position.z-me.z);
+ const mv=Math.hypot(me.vx,me.vz)>.5&&me.y<=groundAt(me.x,me.z,me.y)+.02;me.m.material.map=frameFor(me,mv);const sq=me.sq>0?1-me.sq:1;me.sq=Math.max(0,(me.sq||0)-dt);
+ me.m.scale.set(2-sq,sq,1);me.m.position.set(me.x,me.y+me.h/2*sq,me.z);me.m.rotation.y=ry;const g=groundAt(me.x,me.z,me.y);me.sh.position.set(me.x,g+.03,me.z);const ss=Math.max(.4,1-(me.y-g)/4);me.sh.scale.set(ss,ss,1);me.lbl.position.set(me.x,me.y+me.h+.32,me.z);me.lbl.visible=!inside;
+ for(const n of npcs){const m2=Math.hypot(n.vx,n.vz)>.2;n.m.material.map=frameFor(n,m2);n.m.position.set(n.x,n.h/2,n.z);n.m.rotation.y=Math.atan2(cam.position.x-n.x,cam.position.z-n.z);n.sh.position.set(n.x,.03,n.z);if(n.lbl){n.lbl.position.set(n.x,n.h+.32,n.z);n.lbl.visible=Math.hypot(n.x-me.x,n.z-me.z)<16}}
+ const sun=scene.userData.sun;if(sun&&!inside){sun.position.set(me.x-40,70,me.z+30);sun.target.position.set(me.x,0,me.z);sun.target.updateMatrixWorld()}
+ R.render(scene,cam)}
+function loop(){const dt=Math.min(.033,clock.getDelta());if(!dlgOpen&&!busy)step(dt);render(dt);requestAnimationFrame(loop)}
 
 /* ===== בחירת דמות ===== */
-function pickList(){KN=+$('#era').value||26;const L=D.cards.filter(c=>PH.has(pk(c.n)));const q=$('#q').value.trim();
- const r=(q?L.filter(c=>c.n.includes(q)):[...L.filter(c=>BODY.has(pk(c.n))&&c.k.includes(KN)),...L.filter(c=>!BODY.has(pk(c.n))&&c.k.includes(KN))]).slice(0,120);
+const erasOf=c=>c.k&&c.k.length?c.k:[Number(Object.keys(KY).find(n=>KY[n]>=c.y[0])||26)];
+function pickList(){const L=D.cards.filter(c=>PH.has(pk(c.n)));const q=$('#q').value.trim();const r=(q?L.filter(c=>c.n.includes(q)):[...L.filter(c=>BODY.has(pk(c.n))),...L.filter(c=>!BODY.has(pk(c.n))&&(c.k.includes(26)||c.r>=3))]).slice(0,120);
  $('#mks').innerHTML=r.map(c=>`<button data-n="${esc(c.n)}">${BODY.has(pk(c.n))?'<span class="fb">גוף מלא</span>':''}<img src="photos/${encodeURIComponent(pk(c.n))}.jpg" alt="" loading="lazy">${esc(c.n)}</button>`).join('')||'<p class="mute">לא נמצא.</p>';
- $$('#mks [data-n]').forEach(b=>b.onclick=()=>{const c=D.cards.find(x=>x.n===b.dataset.n);begin({card:c,name:c.n,col:D.fams[c.f][1]})})}
-function begin(o){RG='jer';B=IL_B;GROUND=REG.jer.g;const d=door(B[5]);me=Object.assign({x:d.x,y:d.y+120,vx:0,vy:0,z:0,vz:0,dir:1,walk:0,squash:0},o);$('#pick').hidden=true;$('#wrap').hidden=false;$('#pad').hidden=false;buildWorld();
- cam.x=Math.max(0,Math.min(MW-W,me.x-W/2));cam.y=Math.max(0,Math.min(MH-H,me.y-H/2));toast('חצים כדי ללכת לכל הכיוונים, רווח כדי לקפוץ, E כדי לדבר');requestAnimationFrame(loop)}
-window.__olam={fly:k=>fly(k),go:(r,s)=>goRegion(r,s),get me(){return me},get npcs(){return npcs}};
+ $$('#mks [data-n]').forEach(b=>b.onclick=()=>chooseTerm(D.cards.find(x=>x.n===b.dataset.n)))}
+function chooseTerm(c){const ks=erasOf(c);const go_=k=>{KN=+k;begin({card:c,name:c.n,col:D.fams[c.f][1]})};if(ks.length===1)return go_(ks[0]);
+ $('#termsBox').innerHTML=`<p class="help">באיזו כנסת של ${esc(c.n)}? תפגשו רק את האנשים של אותה תקופה.</p><div class="terms">${ks.map(k=>`<button class="pri" data-k="${k}">הכנסת ה-${k} · ${KY[k]}</button>`).join('')}</div>`;
+ $$('#termsBox [data-k]').forEach(b=>b.onclick=()=>go_(b.dataset.k));$('#termsBox').scrollIntoView({behavior:'smooth',block:'center'})}
+function begin(o){me=Object.assign({x:0,z:0,y:0,vx:0,vz:0,vy:0,walk:0,sq:0},o);$('#pick').hidden=true;$('#wrap').hidden=false;$('#pad').hidden=false;if(!R)initGL();buildZone('jlm1',{x:-20,z:0,yaw:Math.PI/2});
+ toast('↑ ↓ ללכת · ← → להסתובב · רווח לקפוץ · E לדבר או להיכנס');clock.getDelta();requestAnimationFrame(loop)}
+window.__olam={go:id=>buildZone(id,{x:-20,z:0,yaw:Math.PI/2}),enter:t=>{const d=doors.find(x=>x.type===t);if(d)buildInterior(d)},fly:k=>fly(k),get me(){return me},get npcs(){return npcs},get doors(){return doors}};
 $('#q').oninput=pickList;
-$('#era').innerHTML=Object.entries(KY).reverse().map(([n,y])=>`<option value="${n}">הכנסת ה-${n} · ${y}${n==='21'?' (אפריל)':n==='22'?' (ספטמבר)':''}</option>`).join('');$('#era').onchange=pickList;
-$('#goMe').onclick=()=>begin({card:null,name:$('#myname').value.trim()||'אני',col:$('#mycol').value});
+$('#era').innerHTML=Object.entries(KY).reverse().map(([n,y])=>`<option value="${n}">הכנסת ה-${n} · ${y}</option>`).join('');
+$('#goMe').onclick=()=>{KN=+$('#era').value;begin({card:null,name:$('#myname').value.trim()||'אני',col:$('#mycol').value})};
 Promise.all([fetch('cards.json').then(r=>r.json()),fetch('photos/list.json').then(r=>r.json()),fetch('photos/body/list.json').then(r=>r.ok?r.json():[]).catch(()=>[]),fetch('photos/bust/meta.json').then(r=>r.ok?r.json():{}).catch(()=>({})),fetch('../cq.json').then(r=>r.json()).catch(()=>null)])
  .then(([c,l,b,bm,q])=>{D=c;PH=new Set(l);BODY=new Set(b.map(pk));for(const k in bm)if(bm[k])BUST[pk(k)]=bm[k];CQ=q;pickList();try{WALLET.daily()}catch(e){}});
 }
