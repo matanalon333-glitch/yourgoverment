@@ -1,13 +1,13 @@
 <!DOCTYPE html>
 <html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>עולם פתוח · הממשלה שלך</title>
-<meta name="description" content="עולם פתוח: רצים וקופצים ברחובות, בשוק, בבית הספר, בבית החולים ובכנסת, משוחחים עם חברי הכנסת ועושים דברים למען המדינה.">
+<meta name="description" content="עולם פתוח לכל הכיוונים: מסתובבים בעיר עם חבר/ת הכנסת שבחרתם, קופצים, משוחחים עם חברי כנסת ואזרחים ועושים דברים למען המדינה.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800&family=Secular+One&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="games.css">
 <style>
 html,body{overscroll-behavior:none}
 #wrap{position:relative;max-width:1200px;margin:8px auto 0;padding:0 8px}
-#cv{display:block;width:100%;height:auto;border-radius:14px;background:#7fc3ff;touch-action:none;box-shadow:0 10px 30px rgba(0,0,0,.45)}
+#cv{display:block;width:100%;height:auto;border-radius:14px;background:#7cb562;touch-action:none;box-shadow:0 10px 30px rgba(0,0,0,.45)}
 #hud{position:absolute;top:10px;right:18px;left:18px;display:flex;justify-content:space-between;gap:8px;pointer-events:none;font-weight:800}
 #hud span{background:rgba(8,18,51,.78);border-radius:999px;padding:5px 12px;font-size:14px}
 #tip{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);background:rgba(8,18,51,.85);border:2px solid var(--acc);border-radius:999px;padding:6px 14px;font-weight:700;font-size:14px;pointer-events:none;white-space:nowrap}
@@ -20,160 +20,172 @@ html,body{overscroll-behavior:none}
 #pick{max-width:760px;margin:0 auto;padding:12px 16px 30px}
 #pick h1{text-align:center;margin:6px 0 4px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px;max-height:52vh;overflow:auto;padding:4px}
-.grid button{padding:4px;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px;min-height:0}
+.grid button{padding:4px;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px;min-height:0;position:relative}
 .grid img{width:100%;aspect-ratio:1;object-fit:cover;object-position:50% 20%;border-radius:8px}
+.grid .fb{position:absolute;top:6px;left:6px;background:#3ee0a1;color:#0b1640;border-radius:999px;font-size:10px;font-weight:800;padding:1px 6px}
 .me{display:flex;gap:8px;align-items:end;flex-wrap:wrap;margin:10px 0}
 .me input[type=text]{flex:1 1 160px}
-#pad{display:none;position:fixed;inset:auto 0 0 0;padding:10px 14px calc(10px + env(safe-area-inset-bottom,0px));justify-content:space-between;pointer-events:none;z-index:20}
+#pad{display:none;position:fixed;inset:auto 0 0 0;padding:10px 14px calc(10px + env(safe-area-inset-bottom,0px));justify-content:space-between;align-items:end;pointer-events:none;z-index:20}
+#joy{pointer-events:auto;width:130px;height:130px;border-radius:50%;background:rgba(20,30,80,.55);border:2px solid rgba(255,255,255,.3);position:relative;touch-action:none}
+#joy i{position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px 0 0 -27px;border-radius:50%;background:rgba(255,255,255,.55)}
 #pad .g{display:flex;gap:10px;pointer-events:auto}
 #pad button{width:64px;height:64px;border-radius:50%;font-size:26px;background:rgba(20,30,80,.75);border:2px solid rgba(255,255,255,.35);padding:0}
-@media (hover:none),(pointer:coarse){#pad{display:flex}#wrap{padding-bottom:96px}}
+@media (hover:none),(pointer:coarse){#pad{display:flex}#wrap{padding-bottom:150px}}
 .help{color:var(--mute);text-align:center;font-size:.9em;margin:8px 0}
 </style></head><body>
 <div id="pick"><h1>עולם פתוח</h1><p class="help">בחרו עם מי לשחק: חבר/ת כנסת אמיתי/ת, או אתם בעצמכם.</p>
  <div class="me"><label style="flex:1 1 160px">לשחק בתור עצמי<input type="text" id="myname" maxlength="18" placeholder="השם שלכם"></label><label>צבע חליפה <input type="color" id="mycol" value="#2554a8" style="width:56px;height:44px;padding:2px"></label><button class="pri" id="goMe">לשחק בתור עצמי</button></div>
  <input type="search" id="q" placeholder="חיפוש חבר/ת כנסת" style="margin:6px 0 8px">
  <div class="grid" id="mks"></div>
- <p class="help">חצים: הליכה · רווח: קפיצה · E או ↑: לדבר ולהשתמש · Esc: סגירה</p></div>
-<div id="wrap" hidden><canvas id="cv" width="1200" height="600"></canvas><div id="hud"><span id="zone"></span><span id="pop"></span></div><div id="tip" hidden></div><div id="dlg" hidden></div></div>
-<div id="pad" hidden><div class="g"><button data-k="right" aria-label="ימינה">▶</button><button data-k="left" aria-label="שמאלה">◀</button></div><div class="g"><button data-k="act" aria-label="לדבר">💬</button><button data-k="jump" aria-label="קפיצה">⤒</button></div></div>
+ <p class="help">חצים: הליכה לכל הכיוונים · רווח: קפיצה · E: לדבר ולהשתמש · Esc: סגירה<br>"גוף מלא" = יש דמות מתמונה של כל הגוף</p></div>
+<div id="wrap" hidden><canvas id="cv" width="1200" height="640"></canvas><div id="hud"><span id="zone"></span><span id="pop"></span></div><div id="tip" hidden></div><div id="dlg" hidden></div></div>
+<div id="pad" hidden><div id="joy" aria-label="הליכה"><i></i></div><div class="g"><button data-k="act" aria-label="לדבר">💬</button><button data-k="jump" aria-label="קפיצה">⤒</button></div></div>
 <script src="common.js"></script>
 <script src="wallet.js"></script>
 <script>
 {
-const W=1200,H=600,GY=500,WORLD=9600;
+const W=1200,H=640,MW=3200,MH=2400,SPR=118; /* גובה דמות על המסך */
 const cv=$('#cv'),cx=cv.getContext('2d');
-let D=null,PH=null,CQ=null,me=null,npcs=[],spots=[],cam=0,dlgOpen=false,pop=0,lastT=0,zoneName='';
+let D=null,PH=null,BODY=new Set(),CQ=null,me=null,npcs=[],spots=[],cam={x:0,y:0},dlgOpen=false,pop=0,lastT=0,zoneName='';
 const pk=n=>String(n).replace(/["'׳״`]/g,'').replace(/\s+/g,' ').trim();
-const IMG={};const img=n=>{if(!PH.has(pk(n)))return null;if(!IMG[n]){const i=new Image();i.src='photos/'+encodeURIComponent(pk(n))+'.jpg';IMG[n]=i}return IMG[n]};
+const IMG={};const load=u=>{if(!IMG[u]){const i=new Image();i.src=u;IMG[u]=i}return IMG[u]};
+const face=n=>n&&PH.has(pk(n))?load('photos/'+encodeURIComponent(pk(n))+'.jpg'):null;
+const body=n=>n&&BODY.has(pk(n))?load('photos/body/'+encodeURIComponent(pk(n))+'.png'):null;
 const rnd=a=>a[Math.floor(Math.random()*a.length)];
 try{pop=+(localStorage.getItem('yg-olam-pop')||0)}catch(e){}
 const savePop=()=>{try{localStorage.setItem('yg-olam-pop',pop)}catch(e){}};
 
-/* ===== העולם: אזורים לאורך הרחוב ===== */
-const Z=[[0,900,'הבית','home','#f2d6a2'],[900,1900,'שוק מחנה יהודה','market','#e8a25a'],[1900,2800,'בית הספר','school','#f5e08a'],[2800,3700,'בית החולים','hospital','#e9f1f7'],
- [3700,4500,'משרד האוצר','finance','#c9b48d'],[4500,6700,'הכנסת','knesset','#d9cbb0'],[6700,7500,'משרד ראש הממשלה','pmo','#bfc8d6'],[7500,8400,'בסיס צה"ל','army','#8a9a5b'],[8400,9600,'אולפן החדשות','studio','#3d4a7a']];
-/* פלטפורמות: [x, y, רוחב] */
-const PL=[[300,410,160],[520,340,120],[1150,420,180],[1400,360,140],[1620,420,160],[2100,400,200],[2420,330,160],[3000,420,220],[3350,350,160],[3900,410,180],[4150,340,140],
- [4700,430,260],[5050,370,220],[5400,310,200],[5750,370,220],[6100,430,260],[6900,410,180],[7200,340,160],[7700,420,140],[7950,360,140],[8200,300,120],[8700,420,220],[9050,350,200]];
-const CIT=['מוכרת בשוק','מוכר ירקות','מורה','תלמידה','רופאה','אח במחלקה','פקידה באוצר','מאבטח','חיילת','מפיק בטלוויזיה','סטודנט','פנסיונרית'];
-function buildWorld(){
- /* פעולות במקומות: [x, אזור, כותרת, פונקציה שבונה דיאלוג] */
- const Q=(CQ&&(CQ['26']||CQ[26]))||[];const qAx=a=>Q.filter(q=>q[2]===a);
- const topic=(t,ax,who,face)=>()=>{const q=rnd(ax==null?Q:qAx(ax).length?qAx(ax):Q);return {who,face,txt:`${t}: ${q[0]}. ${q[1]}`,ops:q[3].map(o=>[o[0],()=>{done(3,`הבעתם עמדה: ${o[0]}`)}])}};
+/* ===== העיר: מבנים סביב כיכר, כבישים ביניהם. [x,y,w,h,שם,סוג,צבע גג,צבע חזית] ===== */
+const B=[[260,260,520,300,'הבית','home','#c0603a','#f2d6a2'],[1000,200,620,320,'שוק מחנה יהודה','market','#e8a25a','#f4d39a'],[1900,220,560,330,'בית הספר','school','#d7b24a','#f5e08a'],
+ [2600,260,420,380,'בית החולים','hospital','#c94a4a','#eef4f8'],[260,1000,520,360,'משרד האוצר','finance','#8a7652','#d9c9a3'],[1250,900,760,460,'הכנסת','knesset','#a8946a','#e4d8bd'],
+ [2350,1000,600,380,'משרד ראש הממשלה','pmo','#6f7d93','#cdd5e2'],[300,1750,620,380,'בסיס צה"ל','army','#5e6b3a','#9aa86b'],[1300,1800,620,360,'אולפן החדשות','studio','#2f3a66','#5b6aa8'],[2300,1800,560,360,'פארק הירקון','park','#3f8f4a','#7cc46e']];
+const ROADS=[[0,620,MW,170],[0,1500,MW,170],[880,0,150,MH],[2130,0,150,MH]];
+const TREES=[];for(let i=0;i<70;i++){const x=Math.random()*MW,y=Math.random()*MH;if(!B.some(b=>x>b[0]-60&&x<b[0]+b[2]+60&&y>b[1]-40&&y<b[1]+b[3]+90)&&!ROADS.some(r=>x>r[0]-30&&x<r[0]+r[2]+30&&y>r[1]-30&&y<r[1]+r[3]+30))TREES.push({x,y,r:26+Math.random()*16})}
+const door=b=>({x:b[0]+b[2]/2,y:b[1]+b[3]+40});
+const solid=(x,y)=>x<20||y<20||x>MW-20||y>MH-20||B.some(b=>b[5]!=='park'&&x>b[0]&&x<b[0]+b[2]&&y>b[1]+b[3]*.35&&y<b[1]+b[3]+8)||TREES.some(t=>(x-t.x)**2+((y-t.y)*1.6)**2<(t.r*.55)**2);
+
+const CIT=['מוכרת בשוק','מוכר ירקות','מורה','תלמידה','רופאה','אח במחלקה','פקידה באוצר','מאבטח','חיילת','מפיק בטלוויזיה','סטודנט','פנסיונרית','רצה בפארק','נהג מונית'];
+function buildWorld(){const Q=(CQ&&(CQ['26']||CQ[26]))||[];const qAx=a=>Q.filter(q=>q[2]===a);
+ const topic=(t,ax,who)=>()=>{const q=rnd(ax==null?Q:qAx(ax).length?qAx(ax):Q);return {who,txt:`${t}: ${q[0]}. ${q[1]}`,ops:q[3].map(o=>[o[0],()=>{done(3,`הבעתם עמדה: ${o[0]}`)}])}};
  const act=(who,txt,res,gain)=>()=>({who,txt,ops:[[res,()=>done(gain,res)],['לא עכשיו',()=>{}]]});
- spots=[[600,'בית','🛋️ לנוח בבית',act('בבית','יום ארוך מחכה לכם. רוצים לנוח רגע ולתכנן את היום?','נחתם ותכננתם את היום',1)],
-  [1300,'שוק','🍅 לשוחח עם המוכרים',topic('המוכרים שואלים על יוקר המחיה',2,'מוכר בשוק')],
-  [2250,'בית ספר','📚 לבקר בכיתה',topic('התלמידים שואלים',null,'כיתה ח׳')],
-  [3150,'בית חולים','🏥 לבקר במחלקה',act('מנהלת המחלקה','המחלקה עמוסה, והצוות רוצה שתשמעו על המצב.','הקשבתם לצוות ורשמתם את הבעיות',3)],
-  [4100,'אוצר','💰 דיון על התקציב',topic('הדיון בתקציב',2,'אגף התקציבים')],
-  [5550,'מליאה','🎤 לנאום במליאה',topic('נאום במליאה',null,'יו"ר הכנסת')],
-  [6350,'ועדה','📋 דיון בוועדה',topic('הוועדה דנה',1,'יו"ר הוועדה')],
-  [7100,'לשכה','🏛️ פגישה בלשכת ראש הממשלה',topic('בפגישה עולה הנושא',0,'ראש הסגל')],
-  [7900,'בסיס','🪖 לבקר חיילים',act('מפקדת הבסיס','החיילים שמחים לביקור ורוצים לספר על השירות.','ביקרתם ושוחחתם עם החיילים',3)],
-  [9000,'אולפן','📺 ראיון באולפן',topic('המראיינת שואלת',null,'מראיינת')]].map(([x,z,t,f])=>({x,z,t,f,cool:0}));
- /* חברי כנסת בכנסת, ואזרחים בחוץ */
- const mks=shuffle(D.cards.filter(c=>c.k.includes(26)&&PH.has(pk(c.n))&&c.n!==(me.card&&me.card.n))).slice(0,14);
- npcs=mks.map((c,i)=>({card:c,name:c.n,col:D.fams[c.f][1],x:4650+i*150+Math.random()*40,y:GY,vx:0,dir:Math.random()<.5?-1:1,home:4650+i*150,mk:true,said:0}));
- for(let i=0;i<14;i++){const zz=[Z[1],Z[2],Z[3],Z[4],Z[6],Z[7],Z[8],Z[0]][i%8];const x=zz[0]+120+Math.random()*(zz[1]-zz[0]-240);
-  npcs.push({name:CIT[i%CIT.length],col:rnd(['#c0392b','#16a085','#8e44ad','#d35400','#2c3e50','#27ae60']),x,y:GY,vx:0,dir:1,home:x,mk:false,skin:rnd(['#f1c9a5','#d9a47a','#a8734f','#e8b996'])})}}
+ const F={home:act('בבית','יום ארוך מחכה לכם. לנוח רגע ולתכנן את היום?','נחתם ותכננתם את היום',1),market:topic('המוכרים שואלים על יוקר המחיה',2,'מוכר בשוק'),school:topic('התלמידים שואלים',null,'כיתה ח׳'),
+  hospital:act('מנהלת המחלקה','המחלקה עמוסה, והצוות רוצה שתשמעו על המצב.','הקשבתם לצוות',3),finance:topic('הדיון בתקציב',2,'אגף התקציבים'),knesset:topic('נאום במליאה',null,'יו"ר הכנסת'),
+  pmo:topic('בפגישה עולה הנושא',0,'ראש הסגל'),army:act('מפקדת הבסיס','החיילים שמחים לביקור ורוצים לספר על השירות.','ביקרתם את החיילים',3),studio:topic('המראיינת שואלת',null,'מראיינת'),park:act('בפארק','אנשים עושים פיקניק ומזהים אתכם.','עצרתם לשיחה ולתמונה',2)};
+ const IC={home:'🛋️',market:'🍅',school:'📚',hospital:'🏥',finance:'💰',knesset:'🎤',pmo:'🏛️',army:'🪖',studio:'📺',park:'🌳'};
+ const T={home:'לנוח בבית',market:'לשוחח עם המוכרים',school:'לבקר בכיתה',hospital:'לבקר במחלקה',finance:'דיון על התקציב',knesset:'לנאום במליאה',pmo:'פגישה בלשכה',army:'לבקר חיילים',studio:'ראיון באולפן',park:'לעצור בפארק'};
+ spots=B.map(b=>({...door(b),t:IC[b[5]]+' '+T[b[5]],f:F[b[5]],cool:0}));
+ const K=B[5],mks=shuffle(D.cards.filter(c=>c.k.includes(26)&&PH.has(pk(c.n))&&c.n!==(me.card&&me.card.n))).slice(0,14);
+ const bodyMks=D.cards.filter(c=>BODY.has(pk(c.n))&&c.n!==(me.card&&me.card.n)&&!mks.includes(c));
+ npcs=[...bodyMks,...mks].map((c,i)=>{const hx=K[0]+60+(i%7)*((K[2]-120)/6),hy=K[1]+K[3]+70+Math.floor(i/7)*90;return {card:c,name:c.n,col:D.fams[c.f][1],x:hx,y:hy,hx,hy,vx:0,vy:0,dir:1,z:0,mk:true,said:0,walk:0}});
+ B.filter(b=>b[5]!=='knesset').forEach((b,i)=>{for(let j=0;j<2;j++){const d=door(b),hx=d.x+(j?-1:1)*(100+Math.random()*80),hy=d.y+30+Math.random()*60;
+  npcs.push({name:CIT[(i*2+j)%CIT.length],col:rnd(['#c0392b','#16a085','#8e44ad','#d35400','#2c3e50','#27ae60']),x:hx,y:hy,hx,hy,vx:0,vy:0,dir:1,z:0,mk:false,skin:rnd(['#f1c9a5','#d9a47a','#a8734f','#e8b996']),walk:0})}})}
 const done=(g,msg)=>{pop=Math.min(100,pop+g);savePop();let c=0;try{c=WALLET.earn('olam',5,'עולם פתוח: '+msg,60)}catch(e){}toast(msg+(c?` · +${c} 🪙`:''))};
 
 /* ===== שליטה ===== */
-const K={left:0,right:0,jump:0,act:0};let jumpBuf=0,actPress=0;
-const map={ArrowLeft:'left',ArrowRight:'right',Space:'jump',ArrowUp:'act',KeyE:'act',KeyA:'left',KeyD:'right',KeyW:'act'};
-addEventListener('keydown',e=>{if($('#wrap').hidden)return;if(e.code==='Escape'&&dlgOpen){closeDlg();return}const k=map[e.code];if(!k)return;e.preventDefault();if(dlgOpen)return;if(!K[k]){if(k==='jump')jumpBuf=.12;if(k==='act')actPress=1}K[k]=1});
+const K={left:0,right:0,up:0,down:0,jump:0};let jumpBuf=0,actPress=0,joy={x:0,y:0};
+const map={ArrowLeft:'left',ArrowRight:'right',ArrowUp:'up',ArrowDown:'down',KeyA:'left',KeyD:'right',KeyW:'up',KeyS:'down',Space:'jump'};
+addEventListener('keydown',e=>{if($('#wrap').hidden)return;if(e.code==='Escape'&&dlgOpen){closeDlg();return}
+ if(e.code==='KeyE'||e.code==='Enter'){e.preventDefault();if(!dlgOpen)actPress=1;return}
+ const k=map[e.code];if(!k)return;e.preventDefault();if(dlgOpen)return;if(!K[k]&&k==='jump')jumpBuf=.12;K[k]=1});
 addEventListener('keyup',e=>{const k=map[e.code];if(k)K[k]=0});
-$$('#pad button').forEach(b=>{const k=b.dataset.k;const on=e=>{e.preventDefault();if(dlgOpen)return;if(!K[k]){if(k==='jump')jumpBuf=.12;if(k==='act')actPress=1}K[k]=1},off=e=>{e.preventDefault();K[k]=0};
- b.addEventListener('pointerdown',on);b.addEventListener('pointerup',off);b.addEventListener('pointerleave',off);b.addEventListener('pointercancel',off)});
+$$('#pad button').forEach(b=>{const k=b.dataset.k;const on=e=>{e.preventDefault();if(dlgOpen)return;if(k==='act')actPress=1;else{if(!K.jump)jumpBuf=.12;K.jump=1}},off=e=>{e.preventDefault();if(k==='jump')K.jump=0};
+ b.addEventListener('pointerdown',on);b.addEventListener('pointerup',off);b.addEventListener('pointercancel',off)});
+{const j=$('#joy'),knob=j.querySelector('i');let id=null;const mv=e=>{const r=j.getBoundingClientRect();let dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2);const L=Math.hypot(dx,dy),m=r.width/2-20;if(L>m){dx*=m/L;dy*=m/L}joy={x:dx/m,y:dy/m};knob.style.transform=`translate(${dx}px,${dy}px)`};
+ j.addEventListener('pointerdown',e=>{id=e.pointerId;j.setPointerCapture(id);mv(e)});j.addEventListener('pointermove',e=>{if(e.pointerId===id)mv(e)});
+ const up=()=>{id=null;joy={x:0,y:0};knob.style.transform=''};j.addEventListener('pointerup',up);j.addEventListener('pointercancel',up)}
 
-/* ===== פיזיקה: מהירה, עם תאוצה, קפיצה עם "זמן חסד" ===== */
-const P={acc:3400,max:560,fric:3000,air:.65,grav:2600,jv:980,coy:.1};
-function step(dt){const p=me;const dirIn=(K.right?1:0)-(K.left?1:0);
- if(dirIn){p.vx+=dirIn*P.acc*dt*(p.ground?1:P.air);p.vx=Math.max(-P.max,Math.min(P.max,p.vx));p.dir=dirIn}
- else if(p.ground){const f=P.fric*dt;p.vx=Math.abs(p.vx)<=f?0:p.vx-Math.sign(p.vx)*f}
- p.coy=p.ground?P.coy:Math.max(0,p.coy-dt);jumpBuf=Math.max(0,jumpBuf-dt);
- if(jumpBuf>0&&p.coy>0){p.vy=-P.jv;p.ground=false;p.coy=0;jumpBuf=0;p.squash=.25;SFX.pop()}
- if(!K.jump&&p.vy<-300)p.vy=-300; /* קפיצה נמוכה כשמשחררים מהר */
- p.vy+=P.grav*dt;const oy=p.y;p.x+=p.vx*dt;p.y+=p.vy*dt;p.x=Math.max(30,Math.min(WORLD-30,p.x));p.ground=false;
- if(p.y>=GY){p.y=GY;p.vy=0;if(!p.ground&&oy<GY-2)p.squash=.2;p.ground=true}
- else if(p.vy>=0)for(const [x,y,w] of PL){if(p.x>x-14&&p.x<x+w+14&&oy<=y+1&&p.y>=y){p.y=y;p.vy=0;p.ground=true;break}}
- p.walk+=Math.abs(p.vx)*dt*.02;p.squash=Math.max(0,p.squash-dt);
- for(const n of npcs){if(n.talk)continue;n.t=(n.t||0)-dt;if(n.t<=0){n.t=1+Math.random()*3;n.vx=Math.random()<.4?0:(Math.random()<.5?-1:1)*(60+Math.random()*50)}
-  n.x+=n.vx*dt;if(Math.abs(n.x-n.home)>110){n.vx=-Math.sign(n.x-n.home)*70}if(n.vx)n.dir=Math.sign(n.vx);n.walk=(n.walk||0)+Math.abs(n.vx)*dt*.02}
- cam+=(Math.max(0,Math.min(WORLD-W,p.x-W/2+p.dir*80))-cam)*Math.min(1,dt*6);
- const z=Z.find(z=>p.x>=z[0]&&p.x<z[1]);if(z&&z[2]!==zoneName){zoneName=z[2];$('#zone').textContent='📍 '+zoneName}
- /* מה קרוב: חבר/ת כנסת, אזרח/ית או פעולה */
- let near=null,nd=110;for(const n of npcs){const d=Math.abs(n.x-p.x);if(d<nd&&Math.abs(n.y-p.y)<60){nd=d;near={n}}}
- for(const s of spots){const d=Math.abs(s.x-p.x);if(d<nd&&p.y>GY-40){nd=d;near={s}}}
- const tip=$('#tip');if(near){tip.hidden=false;tip.textContent=(near.n?`💬 לדבר עם ${near.n.name}`:near.s.cool>0?`${near.s.t} (בעוד ${Math.ceil(near.s.cool)} שניות)`:near.s.t)+'  ·  E / ↑'}else tip.hidden=true;
+/* ===== תנועה: מהירה לכל הכיוונים, עם תאוצה; קפיצה בגובה (z) עם צל ===== */
+const P={acc:2600,max:380,fric:2400,grav:2400,jv:760};
+function step(dt){const p=me;let ix=(K.right?1:0)-(K.left?1:0)+joy.x,iy=(K.down?1:0)-(K.up?1:0)+joy.y;const L=Math.hypot(ix,iy);if(L>1){ix/=L;iy/=L}
+ const air=p.z>0?.7:1;
+ if(L>.1){p.vx+=ix*P.acc*dt*air;p.vy+=iy*P.acc*dt*air;const s=Math.hypot(p.vx,p.vy),mx=P.max*Math.min(1,L);if(s>mx){p.vx*=mx/s;p.vy*=mx/s}if(Math.abs(ix)>.2)p.dir=ix>0?1:-1}
+ else{const s=Math.hypot(p.vx,p.vy),f=P.fric*dt;if(s<=f){p.vx=0;p.vy=0}else{p.vx-=p.vx/s*f;p.vy-=p.vy/s*f}}
+ const nx=p.x+p.vx*dt,ny=p.y+p.vy*dt;if(!solid(nx,p.y))p.x=nx;else p.vx=0;if(!solid(p.x,ny))p.y=ny;else p.vy=0;
+ jumpBuf=Math.max(0,jumpBuf-dt);if(jumpBuf>0&&p.z<=0){p.vz=P.jv;jumpBuf=0;SFX.pop()}
+ if(p.z>0||p.vz>0){p.vz-=P.grav*dt;if(!K.jump&&p.vz>260)p.vz=260;p.z+=p.vz*dt;if(p.z<=0){p.z=0;p.vz=0;p.squash=.18}}
+ p.walk+=Math.hypot(p.vx,p.vy)*dt*.03;p.squash=Math.max(0,(p.squash||0)-dt);
+ for(const n of npcs){if(n.talk){n.vx=n.vy=0;continue}n.t=(n.t||0)-dt;if(n.t<=0){n.t=1+Math.random()*3;if(Math.random()<.4){n.vx=n.vy=0}else{const a=Math.random()*6.28,s=50+Math.random()*50;n.vx=Math.cos(a)*s;n.vy=Math.sin(a)*s}}
+  if(Math.hypot(n.x-n.hx,n.y-n.hy)>120){const a=Math.atan2(n.hy-n.y,n.hx-n.x);n.vx=Math.cos(a)*70;n.vy=Math.sin(a)*70}
+  const ax=n.x+n.vx*dt,ay=n.y+n.vy*dt;if(!solid(ax,ay)){n.x=ax;n.y=ay}else n.t=0;if(Math.abs(n.vx)>5)n.dir=n.vx>0?1:-1;n.walk+=Math.hypot(n.vx,n.vy)*dt*.03}
+ const tx=Math.max(0,Math.min(MW-W,p.x-W/2+p.vx*.25)),ty=Math.max(0,Math.min(MH-H,p.y-H/2-40+p.vy*.25));cam.x+=(tx-cam.x)*Math.min(1,dt*7);cam.y+=(ty-cam.y)*Math.min(1,dt*7);
+ let zb=null,zd=1e9;for(const b of B){const d=Math.hypot(p.x-(b[0]+b[2]/2),p.y-(b[1]+b[3]));if(d<zd){zd=d;zb=b}}const zn=zd<520?zb[4]:'רחובות העיר';if(zn!==zoneName){zoneName=zn;$('#zone').textContent='📍 '+zn}
+ let near=null,nd=80;for(const n of npcs){const d=Math.hypot(n.x-p.x,(n.y-p.y)*1.4);if(d<nd){nd=d;near={n}}}
+ for(const s of spots){const d=Math.hypot(s.x-p.x,(s.y-p.y)*1.4);if(d<nd+10){nd=d;near={s}}}
+ const tip=$('#tip');if(near){tip.hidden=false;tip.textContent=(near.n?`💬 לדבר עם ${near.n.name}`:near.s.cool>0?`${near.s.t} (בעוד ${Math.ceil(near.s.cool)} שניות)`:near.s.t)+'  ·  E'}else tip.hidden=true;
  for(const s of spots)s.cool=Math.max(0,s.cool-dt);
  if(actPress&&near){if(near.n)talk(near.n);else if(near.s.cool<=0){near.s.cool=25;openDlg(near.s.f())}}actPress=0;
  $('#pop').textContent=`⭐ פופולריות ${pop}`}
 
 /* ===== דיאלוג ===== */
-function openDlg(o){dlgOpen=true;Object.keys(K).forEach(k=>K[k]=0);const d=$('#dlg');d.hidden=false;const im=o.face?img(o.face):null;
+function openDlg(o){dlgOpen=true;Object.keys(K).forEach(k=>K[k]=0);me.vx=me.vy=0;const d=$('#dlg');d.hidden=false;const im=face(o.face);
  d.innerHTML=`${im?`<img src="${im.src}" alt="">`:''}<div style="flex:1"><div class="who">${esc(o.who)}</div><div class="txt">${esc(o.txt)}</div><div class="ops">${o.ops.map((x,i)=>`<button class="${i?'':'pri'}" data-o="${i}">${esc(x[0])}</button>`).join('')}<button data-o="x">סגירה</button></div></div>`;
  d.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{const v=b.dataset.o;closeDlg();if(v!=='x'){const r=o.ops[+v][1]();if(r)setTimeout(()=>openDlg(r),60)}});d.querySelector('button').focus()}
 function closeDlg(){dlgOpen=false;$('#dlg').hidden=true;npcs.forEach(n=>n.talk=false)}
-const HELLO=['שלום! טוב לראות פנים חדשות במסדרון.','בדיוק יצאתי מהוועדה. מה נשמע?','יש היום הצבעה חשובה במליאה.','רוצה לשמוע על הצעת החוק שאני מכין/ה?'];
+const HELLO=['שלום! טוב לראות פנים חדשות.','בדיוק יצאתי מהוועדה. מה נשמע?','יש היום הצבעה חשובה במליאה.','רוצה לשמוע על הצעת החוק שאני מכין/ה?'];
 function talk(n){n.talk=true;n.dir=me.x<n.x?-1:1;const Q=(CQ&&(CQ['26']||CQ[26]))||[];
  if(n.mk){const F=D.fams[n.card.f][0];const q=rnd(Q);
   openDlg({who:`${n.name} · ${F}`,face:n.name,txt:`${rnd(HELLO)} מה דעתך על ${q[0]}?`,ops:[...q[3].map(o=>[o[0],()=>{n.said++;done(n.said===1?3:1,`שוחחתם עם ${n.name}`);return{who:n.name,face:n.name,txt:rnd(['תודה ששיתפת. אחשוב על זה.','מעניין, נדבר על זה שוב בוועדה.','שמעתי. יש לנו על מה לדבר.']),ops:[['בהצלחה',()=>{}]]}}]),['רק עברתי להגיד שלום',()=>{}]]})}
- else openDlg({who:n.name,txt:rnd(['סליחה, אתם מהכנסת? יש לי משהו להגיד לכם.','שמעתי שאתם עושים סיבוב. מה אתם מתכוונים לעשות בשבילנו?','היום עמוס פה. טוב שבאתם לראות.']),ops:[['להקשיב ולרשום',()=>done(2,`הקשבתם ל${n.name}`)],['להבטיח לבדוק את זה',()=>done(1,'הבטחתם לבדוק')]]})}
+ else openDlg({who:n.name,txt:rnd(['סליחה, אתם מהכנסת? יש לי משהו להגיד לכם.','מה אתם מתכוונים לעשות בשבילנו?','טוב שבאתם לראות מה קורה פה.']),ops:[['להקשיב ולרשום',()=>done(2,`הקשבתם ל${n.name}`)],['להבטיח לבדוק את זה',()=>done(1,'הבטחתם לבדוק')]]})}
 
 /* ===== ציור ===== */
 function rr(x,y,w,h,r){cx.beginPath();cx.roundRect(x,y,w,h,r)}
-function person(p,X,Y,face,name){const s=p.squash>0?1-p.squash*.6:1,sw=Math.sin(p.walk||0),moving=Math.abs(p.vx)>20,leg=moving?sw*14:0,inAir=me===p&&!p.ground;
- cx.save();cx.translate(X,Y);cx.scale(p.dir||1,1);cx.scale(2-s,s);
- cx.fillStyle='rgba(0,0,0,.25)';cx.beginPath();cx.ellipse(0,2,24,6,0,0,7);cx.fill();
- /* רגליים */
- cx.strokeStyle='#1d2238';cx.lineWidth=10;cx.lineCap='round';cx.beginPath();cx.moveTo(-6,-38);cx.lineTo(-6+(inAir?-8:leg),-4);cx.moveTo(6,-38);cx.lineTo(6+(inAir?10:-leg),-4);cx.stroke();
- cx.fillStyle='#111';rr(-13+(inAir?-8:leg),-8,15,7,3);cx.fill();rr(-1+(inAir?10:-leg),-8,15,7,3);cx.fill();
- /* גוף בחליפה */
- cx.fillStyle=p.col||'#2554a8';rr(-17,-82,34,48,10);cx.fill();
- cx.fillStyle='#fff';cx.beginPath();cx.moveTo(-7,-82);cx.lineTo(0,-66);cx.lineTo(7,-82);cx.fill();
- cx.fillStyle='#b3261e';cx.beginPath();cx.moveTo(-2,-78);cx.lineTo(2,-78);cx.lineTo(3,-60);cx.lineTo(0,-56);cx.lineTo(-3,-60);cx.fill();
- /* ידיים */
- cx.strokeStyle=p.col||'#2554a8';cx.lineWidth=9;cx.beginPath();cx.moveTo(-15,-76);cx.lineTo(-19-(moving?sw*8:0),-50+(inAir?-20:0));cx.moveTo(15,-76);cx.lineTo(19+(moving?sw*8:0),-50+(inAir?-20:0));cx.stroke();
- cx.fillStyle=p.skin||'#e8b996';cx.beginPath();cx.arc(-19-(moving?sw*8:0),-48+(inAir?-20:0),5,0,7);cx.arc(19+(moving?sw*8:0),-48+(inAir?-20:0),5,0,7);cx.fill();
- cx.restore();
- /* ראש: התמונה מהקלף */
- cx.save();cx.translate(X,Y-(82*s)-22);const im=face?img(face):null;cx.beginPath();cx.arc(0,0,24,0,7);cx.closePath();
- if(im&&im.complete&&im.naturalWidth){cx.save();cx.clip();const sz=Math.min(im.naturalWidth,im.naturalHeight);cx.drawImage(im,(im.naturalWidth-sz)/2,0,sz,sz,-24,-27,48,48);cx.restore()}
- else{cx.fillStyle=p.skin||'#e8b996';cx.fill();cx.fillStyle='#222';cx.beginPath();cx.arc(-8*(p.dir||1),-3,2.6,0,7);cx.arc(6*(p.dir||1),-3,2.6,0,7);cx.fill();cx.fillStyle=p.hair||'#3b2a1e';cx.beginPath();cx.arc(0,-6,24,Math.PI,0);cx.fill();
-  if(!p.npc&&!face){cx.fillStyle='#fff';cx.font='800 13px Heebo';cx.textAlign='center'}}
- cx.lineWidth=3;cx.strokeStyle='#fff';cx.beginPath();cx.arc(0,0,24,0,7);cx.stroke();cx.restore();
- if(name){cx.font='700 13px Heebo';cx.textAlign='center';const w=cx.measureText(name).width+12;cx.fillStyle='rgba(8,18,51,.75)';rr(X-w/2,Y-(82*s)-66,w,19,9);cx.fill();cx.fillStyle='#fff';cx.fillText(name,X,Y-(82*s)-52)}}
-function building(x0,x1,z){const c=z[4],type=z[3],w=x1-x0-60,x=x0+30-cam;if(x>W||x+w<0)return;
- const h=type==='knesset'?300:type==='market'?170:type==='home'?190:240,y=GY-h;
- if(type==='market'){for(let i=0;i<5;i++){const sx=x+i*(w/5);cx.fillStyle=['#e74c3c','#f1c40f','#27ae60','#e67e22','#3498db'][i];cx.beginPath();cx.moveTo(sx,y+30);cx.lineTo(sx+w/10,y);cx.lineTo(sx+w/5,y+30);cx.fill();cx.fillStyle='#8b5a2b';cx.fillRect(sx+8,y+30,w/5-16,h-30);cx.fillStyle='#f5d76e';for(let j=0;j<4;j++){cx.beginPath();cx.arc(sx+20+j*((w/5-40)/3),y+h-50,9,0,7);cx.fill()}}}
- else{cx.fillStyle=c;rr(x,y,w,h,6);cx.fill();cx.fillStyle='rgba(0,0,0,.08)';cx.fillRect(x,y,w,14);
-  if(type==='knesset'){cx.fillStyle='#c9b993';for(let i=0;i<10;i++)cx.fillRect(x+30+i*(w-60)/9.5,y+40,18,h-40);cx.fillStyle='#bba878';cx.fillRect(x-10,y-20,w+20,30)}
-  else{cx.fillStyle=type==='studio'?'#8fb3ff':'#9cc9ea';const cols=Math.floor(w/70);for(let r=0;r<Math.floor((h-80)/60);r++)for(let i=0;i<cols;i++){rr(x+20+i*70,y+30+r*60,40,36,4);cx.fill()}}
-  cx.fillStyle='#5b3a1e';rr(x+w/2-26,GY-70,52,70,4);cx.fill()}
- cx.fillStyle='#14163a';cx.font='800 20px Heebo';cx.textAlign='center';const t=z[2],tw=cx.measureText(t).width+24;cx.fillStyle='#fff';rr(x+w/2-tw/2,y-34+(type==='knesset'?-24:0),tw,30,8);cx.fill();cx.fillStyle='#14163a';cx.fillText(t,x+w/2,y-12+(type==='knesset'?-24:0));
- if(type==='knesset'||type==='pmo'){cx.fillStyle='#fff';cx.fillRect(x+w-40,y-110,3,90);cx.fillStyle='#fff';cx.fillRect(x+w-37,y-110,44,30);cx.fillStyle='#0038b8';cx.fillRect(x+w-37,y-106,44,4);cx.fillRect(x+w-37,y-88,44,4);cx.font='12px sans-serif';cx.fillText('✡',x+w-15,y-90)}}
-function draw(){const g=cx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#5aa9ff');g.addColorStop(1,'#cfe8ff');cx.fillStyle=g;cx.fillRect(0,0,W,H);
- cx.fillStyle='rgba(255,255,255,.85)';for(let i=0;i<8;i++){const x=((i*620-cam*.15)%(W+300)+W+300)%(W+300)-150;cx.beginPath();cx.arc(x,90+(i%3)*30,30,0,7);cx.arc(x+34,80+(i%3)*30,38,0,7);cx.arc(x+72,92+(i%3)*30,28,0,7);cx.fill()}
- cx.fillStyle='#a9c27a';cx.beginPath();cx.moveTo(0,GY-60);for(let x=0;x<=W;x+=40)cx.lineTo(x,GY-120-50*Math.sin((x+cam*.3)/180));cx.lineTo(W,GY);cx.lineTo(0,GY);cx.fill();
- cx.fillStyle='#e9dcc0';for(let x=0;x<=W;x+=110){const bx=x-(cam*.5%110);cx.fillRect(bx,GY-150-((x*7+Math.floor(cam*.5/110)*13)%60),80,150)}
- for(const z of Z)building(z[0],z[1],z);
- cx.fillStyle='#6b6b6b';cx.fillRect(0,GY,W,H-GY);cx.fillStyle='#8a8a8a';cx.fillRect(0,GY,W,10);cx.fillStyle='#f5f5f5';for(let x=-(cam%120);x<W;x+=120)cx.fillRect(x,GY+50,60,6);
- for(const [x,y,w] of PL){const X=x-cam;if(X>W||X+w<0)continue;cx.fillStyle='#8d6e4b';rr(X,y,w,14,5);cx.fill();cx.fillStyle='#b08b5f';rr(X,y,w,6,3);cx.fill()}
- for(const s of spots){const X=s.x-cam;if(X<-60||X>W+60)continue;cx.font='30px sans-serif';cx.textAlign='center';cx.globalAlpha=s.cool>0?.35:1;cx.fillText(s.t.split(' ')[0],X,GY-20+Math.sin(performance.now()/300+s.x)*4);cx.globalAlpha=1}
- for(const n of npcs){const X=n.x-cam;if(X<-60||X>W+60)continue;person(n,X,n.y,n.mk?n.name:null,n.mk?n.name:null)}
- person(me,me.x-cam,me.y,me.card?me.card.n:null,me.name);const ay=me.y-(82*(me.squash>0?1-me.squash*.6:1))-96+Math.sin(performance.now()/200)*3;cx.fillStyle='#ffd23f';cx.beginPath();cx.moveTo(me.x-cam-9,ay);cx.lineTo(me.x-cam+9,ay);cx.lineTo(me.x-cam,ay+11);cx.fill()}
+/* דמות: אם יש תמונה של כל הגוף, משתמשים בה (חתוכה, בלי רקע). אחרת גוף מצויר עם התמונה מהקלף בראש */
+function person(p,X,Y,name){const z=p.z||0,s=p.squash>0?1-p.squash*.7:1,mv=Math.hypot(p.vx||0,p.vy||0)>15,bob=mv&&!z?Math.abs(Math.sin(p.walk))*5:0;
+ cx.fillStyle='rgba(0,0,0,.28)';cx.beginPath();cx.ellipse(X,Y,26*(1-Math.min(.5,z/400)),8*(1-Math.min(.5,z/400)),0,0,7);cx.fill();
+ const top=Y-z-bob;const bi=body(p.card&&p.card.n);let headY;
+ if(bi&&bi.complete&&bi.naturalWidth){const h=SPR*s,w=h*bi.naturalWidth/bi.naturalHeight;cx.save();cx.translate(X,top);cx.scale((p.dir||1)*(2-s),1);
+  cx.rotate(mv&&!z?Math.sin(p.walk*2)*.04:0);cx.drawImage(bi,-w/2,-h,w,h);cx.restore();headY=top-h}
+ else{cx.save();cx.translate(X,top);cx.scale((p.dir||1)*(2-s)*.8,s*.8);const sw=Math.sin(p.walk*2),leg=mv?sw*12:0,air=z>0;
+  cx.strokeStyle='#1d2238';cx.lineWidth=10;cx.lineCap='round';cx.beginPath();cx.moveTo(-6,-38);cx.lineTo(-6+(air?-8:leg),-4);cx.moveTo(6,-38);cx.lineTo(6+(air?10:-leg),-4);cx.stroke();
+  cx.fillStyle='#111';rr(-13+(air?-8:leg),-8,15,7,3);cx.fill();rr(-1+(air?10:-leg),-8,15,7,3);cx.fill();
+  cx.fillStyle=p.col||'#2554a8';rr(-17,-82,34,48,10);cx.fill();cx.fillStyle='#fff';cx.beginPath();cx.moveTo(-7,-82);cx.lineTo(0,-66);cx.lineTo(7,-82);cx.fill();
+  cx.fillStyle='#b3261e';cx.beginPath();cx.moveTo(-2,-78);cx.lineTo(2,-78);cx.lineTo(3,-60);cx.lineTo(0,-56);cx.lineTo(-3,-60);cx.fill();
+  cx.strokeStyle=p.col||'#2554a8';cx.lineWidth=9;cx.beginPath();cx.moveTo(-15,-76);cx.lineTo(-19-(mv?sw*8:0),-50+(air?-20:0));cx.moveTo(15,-76);cx.lineTo(19+(mv?sw*8:0),-50+(air?-20:0));cx.stroke();
+  cx.fillStyle=p.skin||'#e8b996';cx.beginPath();cx.arc(-19-(mv?sw*8:0),-48+(air?-20:0),5,0,7);cx.arc(19+(mv?sw*8:0),-48+(air?-20:0),5,0,7);cx.fill();cx.restore();
+  const hy=top-82*.8*s-19,im=face(p.card&&p.card.n);cx.save();cx.translate(X,hy);cx.beginPath();cx.arc(0,0,20,0,7);cx.closePath();
+  if(im&&im.complete&&im.naturalWidth){cx.save();cx.clip();const sz=Math.min(im.naturalWidth,im.naturalHeight);cx.drawImage(im,(im.naturalWidth-sz)/2,0,sz,sz,-20,-22,40,40);cx.restore()}
+  else{cx.fillStyle=p.skin||'#e8b996';cx.fill();cx.fillStyle='#222';cx.beginPath();cx.arc(-7*(p.dir||1),-2,2.4,0,7);cx.arc(5*(p.dir||1),-2,2.4,0,7);cx.fill();cx.fillStyle='#3b2a1e';cx.beginPath();cx.arc(0,-5,20,Math.PI,0);cx.fill()}
+  cx.lineWidth=3;cx.strokeStyle='#fff';cx.beginPath();cx.arc(0,0,20,0,7);cx.stroke();cx.restore();headY=hy-20}
+ if(name){cx.font='700 13px Heebo';cx.textAlign='center';const w=cx.measureText(name).width+12;cx.fillStyle='rgba(8,18,51,.75)';rr(X-w/2,headY-26,w,19,9);cx.fill();cx.fillStyle='#fff';cx.fillText(name,X,headY-12)}
+ return headY}
+function building(b){const [bx,by,bw,bh,name,type,roof,wall]=b,x=bx-cam.x,y=by-cam.y;if(x>W||y>H||x+bw<0||y+bh+60<0)return;
+ if(type==='park'){cx.fillStyle='#6fbf63';rr(x,y,bw,bh,30);cx.fill();cx.fillStyle='#5aa9e6';cx.beginPath();cx.ellipse(x+bw/2,y+bh/2,bw*.25,bh*.18,0,0,7);cx.fill();
+  cx.fillStyle='#e4c98f';rr(x+bw*.1,y+bh*.75,bw*.8,18,9);cx.fill()}
+ else{const fh=bh*.65,ry=y,rh=bh*.35;cx.fillStyle=roof;rr(x,ry,bw,rh+8,8);cx.fill();cx.fillStyle='rgba(255,255,255,.12)';cx.fillRect(x+10,ry+8,bw-20,8);
+  cx.fillStyle=wall;cx.fillRect(x,ry+rh,bw,fh);cx.fillStyle='rgba(0,0,0,.12)';cx.fillRect(x,ry+rh,bw,10);
+  if(type==='knesset'){cx.fillStyle='#cdbf9d';for(let i=0;i<12;i++)cx.fillRect(x+30+i*(bw-60)/11.5,ry+rh+20,16,fh-20)}
+  else if(type==='market'){for(let i=0;i<6;i++){cx.fillStyle=['#e74c3c','#f1c40f','#27ae60','#e67e22','#3498db','#9b59b6'][i];cx.fillRect(x+i*bw/6,ry+rh,bw/6,26)}cx.fillStyle='#f5d76e';for(let i=0;i<12;i++){cx.beginPath();cx.arc(x+30+i*(bw-60)/11,ry+rh+fh-40,9,0,7);cx.fill()}}
+  else{cx.fillStyle=type==='studio'?'#a9c0ff':'#9cc9ea';const cols=Math.max(2,Math.floor(bw/80));for(let r=0;r<Math.floor((fh-70)/56);r++)for(let i=0;i<cols;i++){rr(x+24+i*((bw-48)/cols)+8,ry+rh+24+r*56,36,32,4);cx.fill()}}
+  cx.fillStyle='#5b3a1e';rr(x+bw/2-28,ry+bh-70,56,70,4);cx.fill();
+  if(type==='knesset'||type==='pmo'||type==='army'){const fx=x+bw-50,fy=ry-60;cx.fillStyle='#ddd';cx.fillRect(fx,fy,3,70);cx.fillStyle='#fff';cx.fillRect(fx+3,fy,46,30);cx.fillStyle='#0038b8';cx.fillRect(fx+3,fy+4,46,4);cx.fillRect(fx+3,fy+22,46,4)}}
+ cx.font='800 19px Heebo';cx.textAlign='center';const tw=cx.measureText(name).width+24;cx.fillStyle='#fff';rr(x+bw/2-tw/2,y-34,tw,28,8);cx.fill();cx.fillStyle='#14163a';cx.fillText(name,x+bw/2,y-14)}
+function tree(t,X,Y){cx.fillStyle='rgba(0,0,0,.22)';cx.beginPath();cx.ellipse(X,Y,t.r*.8,t.r*.3,0,0,7);cx.fill();cx.fillStyle='#7a4e2a';cx.fillRect(X-5,Y-30,10,30);cx.fillStyle='#3f8f3a';cx.beginPath();cx.arc(X,Y-38-t.r*.4,t.r,0,7);cx.fill();cx.fillStyle='#57a84c';cx.beginPath();cx.arc(X-t.r*.3,Y-44-t.r*.5,t.r*.55,0,7);cx.fill()}
+function draw(){cx.fillStyle='#86c06c';cx.fillRect(0,0,W,H);
+ cx.fillStyle='rgba(0,0,0,.05)';for(let gx=-(cam.x%80);gx<W;gx+=80)for(let gy=-(cam.y%80);gy<H;gy+=80)if(((gx+cam.x)/80+(gy+cam.y)/80)%2<1)cx.fillRect(gx,gy,80,80);
+ for(const [rx,ry,rw,rh] of ROADS){cx.fillStyle='#6d6d72';cx.fillRect(rx-cam.x,ry-cam.y,rw,rh);cx.fillStyle='#bdbdc2';if(rw>rh){cx.fillRect(rx-cam.x,ry-cam.y,rw,8);cx.fillRect(rx-cam.x,ry+rh-8-cam.y,rw,8);cx.fillStyle='#f4f4f4';for(let x=rx+(-(cam.x%120));x<rx+rw;x+=120)cx.fillRect(x-rx+rx,ry+rh/2-3-cam.y,60,6)}
+  else{cx.fillRect(rx-cam.x,ry-cam.y,8,rh);cx.fillRect(rx+rw-8-cam.x,ry-cam.y,8,rh);cx.fillStyle='#f4f4f4';for(let y=-(cam.y%120);y<H;y+=120)cx.fillRect(rx+rw/2-3-cam.x,y,6,60)}}
+ cx.fillStyle='#e7dcc0';cx.beginPath();cx.arc(1580-cam.x,1520-cam.y,140,0,7);cx.fill();cx.fillStyle='#5aa9e6';cx.beginPath();cx.arc(1580-cam.x,1520-cam.y,60,0,7);cx.fill();
+ for(const s of spots){const X=s.x-cam.x,Y=s.y-cam.y;if(X<-60||X>W+60||Y<-60||Y>H+60)continue;cx.globalAlpha=s.cool>0?.35:1;cx.fillStyle='rgba(255,210,63,.35)';cx.beginPath();cx.ellipse(X,Y,34,12,0,0,7);cx.fill();cx.font='26px sans-serif';cx.textAlign='center';cx.fillText(s.t.split(' ')[0],X,Y-10+Math.sin(performance.now()/300+s.x)*4);cx.globalAlpha=1}
+ /* מיון לפי עומק: מבנים, עצים ודמויות */
+ const L=[];B.forEach(b=>L.push({y:b[1]+b[3],f:()=>building(b)}));TREES.forEach(t=>L.push({y:t.y,f:()=>tree(t,t.x-cam.x,t.y-cam.y)}));
+ npcs.forEach(n=>L.push({y:n.y,f:()=>{const X=n.x-cam.x,Y=n.y-cam.y;if(X>-80&&X<W+80&&Y>-40&&Y<H+180)person(n,X,Y,n.mk?n.name:null)}}));
+ L.push({y:me.y,f:()=>{const hy=person(me,me.x-cam.x,me.y-cam.y,me.name);const ay=hy-40+Math.sin(performance.now()/200)*3,X=me.x-cam.x;cx.fillStyle='#ffd23f';cx.beginPath();cx.moveTo(X-9,ay);cx.lineTo(X+9,ay);cx.lineTo(X,ay+11);cx.fill()}});
+ L.sort((a,b)=>a.y-b.y).forEach(o=>o.f());
+ /* מפה קטנה */
+ const mw=170,mh=mw*MH/MW,mx=12,my=H-mh-12,k=mw/MW;cx.fillStyle='rgba(8,18,51,.7)';rr(mx-4,my-4,mw+8,mh+8,8);cx.fill();cx.fillStyle='#86c06c';cx.fillRect(mx,my,mw,mh);cx.fillStyle='#777';ROADS.forEach(r=>cx.fillRect(mx+r[0]*k,my+r[1]*k,r[2]*k,r[3]*k));
+ B.forEach(b=>{cx.fillStyle=b[6];cx.fillRect(mx+b[0]*k,my+b[1]*k,b[2]*k,b[3]*k)});cx.fillStyle='#ffd23f';cx.beginPath();cx.arc(mx+me.x*k,my+me.y*k,4,0,7);cx.fill();cx.strokeStyle='#fff';cx.strokeRect(mx+cam.x*k,my+cam.y*k,W*k,H*k)}
 function loop(t){const dt=Math.min(.033,(t-(lastT||t))/1000);lastT=t;if(!dlgOpen)step(dt);draw();requestAnimationFrame(loop)}
 
 /* ===== בחירת דמות ===== */
-function pickList(){const L=D.cards.filter(c=>PH.has(pk(c.n)));const q=$('#q').value.trim();const r=(q?L.filter(c=>c.n.includes(q)):L.filter(c=>c.k.includes(26)||c.r>=3)).slice(0,120);
- $('#mks').innerHTML=r.map(c=>`<button data-n="${esc(c.n)}"><img src="photos/${encodeURIComponent(pk(c.n))}.jpg" alt="" loading="lazy">${esc(c.n)}</button>`).join('')||'<p class="mute">לא נמצא.</p>';
+function pickList(){const L=D.cards.filter(c=>PH.has(pk(c.n)));const q=$('#q').value.trim();
+ const r=(q?L.filter(c=>c.n.includes(q)):[...L.filter(c=>BODY.has(pk(c.n))),...L.filter(c=>!BODY.has(pk(c.n))&&(c.k.includes(26)||c.r>=3))]).slice(0,120);
+ $('#mks').innerHTML=r.map(c=>`<button data-n="${esc(c.n)}">${BODY.has(pk(c.n))?'<span class="fb">גוף מלא</span>':''}<img src="photos/${encodeURIComponent(pk(c.n))}.jpg" alt="" loading="lazy">${esc(c.n)}</button>`).join('')||'<p class="mute">לא נמצא.</p>';
  $$('#mks [data-n]').forEach(b=>b.onclick=()=>{const c=D.cards.find(x=>x.n===b.dataset.n);begin({card:c,name:c.n,col:D.fams[c.f][1]})})}
-function begin(o){me=Object.assign({x:200,y:GY,vx:0,vy:0,dir:1,ground:true,coy:0,walk:0,squash:0},o);$('#pick').hidden=true;$('#wrap').hidden=false;$('#pad').hidden=false;buildWorld();
- toast('חצים כדי לרוץ, רווח כדי לקפוץ, E כדי לדבר');requestAnimationFrame(loop)}
+function begin(o){const d=door(B[5]);me=Object.assign({x:d.x,y:d.y+120,vx:0,vy:0,z:0,vz:0,dir:1,walk:0,squash:0},o);$('#pick').hidden=true;$('#wrap').hidden=false;$('#pad').hidden=false;buildWorld();
+ cam.x=Math.max(0,Math.min(MW-W,me.x-W/2));cam.y=Math.max(0,Math.min(MH-H,me.y-H/2));toast('חצים כדי ללכת לכל הכיוונים, רווח כדי לקפוץ, E כדי לדבר');requestAnimationFrame(loop)}
 $('#q').oninput=pickList;
 $('#goMe').onclick=()=>begin({card:null,name:$('#myname').value.trim()||'אני',col:$('#mycol').value});
-Promise.all([fetch('cards.json').then(r=>r.json()),fetch('photos/list.json').then(r=>r.json()),fetch('../cq.json').then(r=>r.json()).catch(()=>null)]).then(([c,l,q])=>{D=c;PH=new Set(l);CQ=q;pickList();try{WALLET.daily()}catch(e){}});
+Promise.all([fetch('cards.json').then(r=>r.json()),fetch('photos/list.json').then(r=>r.json()),fetch('photos/body/list.json').then(r=>r.ok?r.json():[]).catch(()=>[]),fetch('../cq.json').then(r=>r.json()).catch(()=>null)])
+ .then(([c,l,b,q])=>{D=c;PH=new Set(l);BODY=new Set(b.map(pk));CQ=q;pickList();try{WALLET.daily()}catch(e){}});
 }
 </script></body></html>
