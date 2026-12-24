@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>נחש מי · הממשלה שלך</title>
+<meta name="description" content="משחק ניחוש: מופיעה תמונה של חבר/ת כנסת מכל הזמנים, ובוחרים את השם הנכון מתוך ארבעה.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700&family=Secular+One&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="games.css">
+<style>
+#app{max-width:620px;margin:0 auto;padding:14px max(4vw,16px) 40px;text-align:center}
+h1{margin:6px 0 2px;font-size:clamp(1.7em,6vw,2.3em)}
+.sub{color:var(--mute);margin:0 0 14px}
+.eras{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin:14px 0}
+.eras button{font-weight:700}
+.hud{display:flex;justify-content:space-between;align-items:center;margin:6px 0 10px;font-weight:700}
+.hud .sc{font-family:'Secular One';font-size:1.3em;color:var(--acc)}
+.bar{height:6px;border-radius:3px;background:#0e1b4a;overflow:hidden;margin-bottom:12px}.bar i{display:block;height:100%;background:var(--acc);transition:width .3s}
+.pic{width:min(62vw,240px);aspect-ratio:1;margin:0 auto 14px;border-radius:20px;overflow:hidden;border:5px solid #fff;box-shadow:0 12px 30px rgba(0,0,0,.45);background:#13235c}
+.pic img{width:100%;height:100%;object-fit:cover;object-position:50% 20%;display:block}
+.hint{color:var(--mute);font-size:.92em;min-height:1.4em;margin-bottom:10px}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.opts button{font-weight:700;font-size:1.02em;min-height:58px;line-height:1.2;white-space:normal}
+.opts button.ok{background:#1f8f55;border-color:#3ee0a1;color:#fff}
+.opts button.no{background:#a3262e;border-color:#ff8a7a;color:#fff}
+.res{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;margin-top:10px}
+.big{font-family:'Secular One';font-size:3em;color:var(--acc);line-height:1}
+.miss{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px;margin-top:12px;text-align:center;font-size:.82em}
+.miss img{width:100%;aspect-ratio:1;object-fit:cover;object-position:50% 20%;border-radius:10px}
+.row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:14px}
+@media (max-width:420px){.opts{grid-template-columns:1fr}}
+</style></head><body>
+<div id="app"><h1>נחש מי?</h1><p class="sub">מופיעה תמונה של חבר/ת כנסת מכל הזמנים. מי זה?</p><div id="vw"><p class="mute">טוען…</p></div>
+<p style="margin-top:26px"><a class="back" href="./">חזרה למשחקים</a></p></div>
+<script src="common.js"></script>
+<script src="wallet.js"></script>
+<script>
+{
+const N=10,PER=5,PERFECT=30,CAP=100;
+const ERAS=[['כל השנים',0,3000],['1949–1969',0,1969],['1970–1992',1970,1992],['1993–2012',1993,2012],['2013–היום',2013,3000]];
+let D=null,P=null,Q=[],i=0,score=0,wrong=[],era=0,lock=false;
+const pk=n=>String(n).replace(/["'׳״`]/g,'').replace(/\s+/g,' ').trim();
+const src=n=>'photos/'+encodeURIComponent(pk(n))+'.jpg';
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+function home(){$('#vw').innerHTML=`<p>10 שאלות. על כל תשובה נכונה ${PER} 🪙, ועל 10 מתוך 10 עוד ${PERFECT} (עד ${CAP} ביום).</p><p class="mute small">באיזו תקופה?</p>
+ <div class="eras">${ERAS.map((e,k)=>`<button class="${k?'':'pri'}" data-e="${k}">${e[0]}</button>`).join('')}</div>`;
+ $$('[data-e]').forEach(b=>b.onclick=()=>start(+b.dataset.e))}
+function start(e){era=e;const [,a,b]=ERAS[e];const pool=D.cards.filter(c=>P.has(pk(c.n))&&c.y[1]>=a&&c.y[0]<=b);
+ Q=shuffle(pool.slice()).slice(0,N).map(c=>{const near=D.cards.filter(x=>x!==c&&pk(x.n)!==pk(c.n)&&Math.abs(x.y[0]-c.y[0])<=12);
+  const ds=shuffle(near.filter(x=>x.f===c.f)).slice(0,2);for(const x of shuffle(near))if(ds.length<3&&!ds.includes(x))ds.push(x);
+  return {c,opts:shuffle([c,...ds.slice(0,3)])}});
+ i=0;score=0;wrong=[];ask()}
+function ask(){lock=false;const q=Q[i],F=D.fams[q.c.f];
+ $('#vw').innerHTML=`<div class="hud"><span>שאלה ${i+1} מתוך ${Q.length}</span><span class="sc">${score} ✓</span></div><div class="bar"><i style="width:${i/Q.length*100}%"></i></div>
+  <div class="pic"><img src="${src(q.c.n)}" alt="תמונה של חבר/ת כנסת"></div><div class="hint">רמז: ${esc(F[0])} · ${q.c.y[0]===q.c.y[1]?q.c.y[0]:q.c.y[0]+'–'+q.c.y[1]}</div>
+  <div class="opts">${q.opts.map((o,k)=>`<button data-k="${k}">${esc(o.n)}</button>`).join('')}</div>`;
+ $$('[data-k]').forEach(b=>b.onclick=()=>answer(+b.dataset.k,b))}
+async function answer(k,b){if(lock)return;lock=true;const q=Q[i],ok=q.opts[k]===q.c;
+ $$('[data-k]').forEach((x,j)=>{x.disabled=true;if(q.opts[j]===q.c)x.classList.add('ok')});
+ if(ok){score++;SFX.coin()}else{b.classList.add('no');wrong.push(q.c);SFX.bad()}
+ await wait(ok?750:1500);i++;i<Q.length?ask():end()}
+function end(){const perfect=score===Q.length&&Q.length===N;let got=0;
+ try{got=WALLET.earn('guess',score*PER+(perfect?PERFECT:0),`נחש מי: ${score}/${Q.length}`,CAP)}catch(e){}
+ if(perfect){SFX.win();confetti()}
+ $('#vw').innerHTML=`<div class="res"><div class="big">${score}/${Q.length}</div><p>${perfect?'מושלם! אתם מכירים את כולם.':score>=7?'יפה מאוד!':score>=4?'לא רע!':'הזדמנות להכיר עוד חברי כנסת.'}</p>
+  <p>${got?`קיבלתם <b style="color:var(--acc)">${got} 🪙</b>.`:score?'הגעתם לתקרת המטבעות מ"נחש מי" להיום.':''}</p>
+  ${wrong.length?`<p class="mute small" style="margin-bottom:0">אלה מי שלא זיהיתם:</p><div class="miss">${wrong.map(c=>`<div><img src="${src(c.n)}" alt=""><div>${esc(c.n)}</div></div>`).join('')}</div>`:''}
+  <div class="row"><button class="pri" id="again">עוד סיבוב</button><button id="era">תקופה אחרת</button></div></div>`;
+ $('#again').onclick=()=>start(era);$('#era').onclick=home}
+Promise.all([fetch('cards.json').then(r=>r.json()),fetch('photos/list.json').then(r=>r.json())]).then(([c,l])=>{D=c;P=new Set(l);try{WALLET.daily()}catch(e){}home()}).catch(()=>{$('#vw').innerHTML='<p class="warn">לא הצלחנו לטעון. נסו לרענן.</p>'});
+}
+</script></body></html>
