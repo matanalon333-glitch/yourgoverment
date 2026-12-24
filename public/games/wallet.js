@@ -83,7 +83,7 @@
     const upd = () => { c.textContent = '🪙 ' + api.coins.toLocaleString('he-IL') }; upd(); listeners.push(upd);
     bar.appendChild(c);
     const here = location.pathname.split('/').pop() + location.hash;
-    [['galgal.html', '🎡 גלגל<span class="l"> המזל</span>'], ['hanut.html', '🏪 חנות'], ['galgal.html#mine', '📒 <span class="l">האלבום שלי</span><span class="s">אלבום</span>'], ['./', 'למשחקים', 'home']].forEach(([h, t, cls]) => {
+    [['galgal.html', '🎡 גלגל<span class="l"> המזל</span>'], ['hanut.html', '🏪 חנות'], ['galgal.html#mine', '📒 <span class="l">האלבום שלי</span><span class="s">אלבום</span>'], ['olam.html', '🌍 <span class="l">עולם פתוח</span><span class="s">עולם</span>'], ['./', 'למשחקים', 'home']].forEach(([h, t, cls]) => {
       const a = document.createElement('a'); a.href = h; a.innerHTML = t; if (cls) a.className = cls;
       if (h === here || (h === 'galgal.html' && here === 'galgal.html#album')) a.setAttribute('aria-current', 'page');
       bar.appendChild(a);

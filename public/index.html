@@ -2175,7 +2175,7 @@ function crdPut(){if($('#crd'))return;const card=$('#game .card');if(!card)retur
 {const _os=gOusted;gOusted=function(){_os.apply(this,arguments);try{crdPut()}catch(e){}}}
 /* כפתור הישגים בכותרת */
 try{const mb=$('#mus');if(mb&&!$('#achb')){const b=document.createElement('span');b.id='achb';b.className='tbtn';b.setAttribute('role','status');b.setAttribute('aria-label','מטבעות');b.style.cursor='default';b.innerHTML='<span></span>';mb.before(b);
- [['games/galgal.html','🎡 גלגל המזל'],['games/hanut.html','🏪 חנות'],['games/galgal.html#mine','📒 האלבום שלי']].forEach(([h,t])=>{const a=document.createElement('a');a.className='tbtn';a.href=h;a.textContent=t;a.style.textDecoration='none';a.style.fontWeight='700';mb.before(a)});achLab()}}catch(e){}
+ [['games/galgal.html','🎡 גלגל המזל'],['games/hanut.html','🏪 חנות'],['games/galgal.html#mine','📒 האלבום שלי'],['games/olam.html','🌍 עולם פתוח']].forEach(([h,t])=>{const a=document.createElement('a');a.className='tbtn';a.href=h;a.textContent=t;a.style.textDecoration='none';a.style.fontWeight='700';mb.before(a)});achLab()}}catch(e){}
 try{dPaint()}catch(e){}
 
 /* ================= יריבים שמגיבים ================= */
