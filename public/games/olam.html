@@ -44,41 +44,73 @@ html,body{overscroll-behavior:none}
 <script src="wallet.js"></script>
 <script>
 {
-const W=1200,H=640,MW=3200,MH=2400,SPR=118; /* גובה דמות על המסך */
+const W=1200,H=640,SPR=118;let MW=3200,MH=2400,SC='il',GROUND='#86c06c'; /* גובה דמות על המסך */
 const cv=$('#cv'),cx=cv.getContext('2d');
-let D=null,PH=null,BODY=new Set(),CQ=null,me=null,npcs=[],spots=[],cam={x:0,y:0},dlgOpen=false,pop=0,lastT=0,zoneName='';
+let D=null,PH=null,BODY=new Set(),BUST={},CQ=null,me=null,npcs=[],spots=[],cam={x:0,y:0},dlgOpen=false,pop=0,lastT=0,zoneName='';
 const pk=n=>String(n).replace(/["'׳״`]/g,'').replace(/\s+/g,' ').trim();
 const IMG={};const load=u=>{if(!IMG[u]){const i=new Image();i.src=u;IMG[u]=i}return IMG[u]};
 const face=n=>n&&PH.has(pk(n))?load('photos/'+encodeURIComponent(pk(n))+'.jpg'):null;
 const body=n=>n&&BODY.has(pk(n))?load('photos/body/'+encodeURIComponent(pk(n))+'.png'):null;
+const bust=n=>n&&BUST[pk(n)]?load('photos/bust/'+encodeURIComponent(pk(n))+'.webp'):null;
 const rnd=a=>a[Math.floor(Math.random()*a.length)];
 try{pop=+(localStorage.getItem('yg-olam-pop')||0)}catch(e){}
 const savePop=()=>{try{localStorage.setItem('yg-olam-pop',pop)}catch(e){}};
 
 /* ===== העיר: מבנים סביב כיכר, כבישים ביניהם. [x,y,w,h,שם,סוג,צבע גג,צבע חזית] ===== */
-const B=[[260,260,520,300,'הבית','home','#c0603a','#f2d6a2'],[1000,200,620,320,'שוק מחנה יהודה','market','#e8a25a','#f4d39a'],[1900,220,560,330,'בית הספר','school','#d7b24a','#f5e08a'],
+const IL_B=[[260,260,520,300,'הבית','home','#c0603a','#f2d6a2'],[1000,200,620,320,'שוק מחנה יהודה','market','#e8a25a','#f4d39a'],[1900,220,560,330,'בית הספר','school','#d7b24a','#f5e08a'],
  [2600,260,420,380,'בית החולים','hospital','#c94a4a','#eef4f8'],[260,1000,520,360,'משרד האוצר','finance','#8a7652','#d9c9a3'],[1250,900,760,460,'הכנסת','knesset','#a8946a','#e4d8bd'],
- [2350,1000,600,380,'משרד ראש הממשלה','pmo','#6f7d93','#cdd5e2'],[300,1750,620,380,'בסיס צה"ל','army','#5e6b3a','#9aa86b'],[1300,1800,620,360,'אולפן החדשות','studio','#2f3a66','#5b6aa8'],[2300,1800,560,360,'פארק הירקון','park','#3f8f4a','#7cc46e']];
-const ROADS=[[0,620,MW,170],[0,1500,MW,170],[880,0,150,MH],[2130,0,150,MH]];
-const TREES=[];for(let i=0;i<70;i++){const x=Math.random()*MW,y=Math.random()*MH;if(!B.some(b=>x>b[0]-60&&x<b[0]+b[2]+60&&y>b[1]-40&&y<b[1]+b[3]+90)&&!ROADS.some(r=>x>r[0]-30&&x<r[0]+r[2]+30&&y>r[1]-30&&y<r[1]+r[3]+30))TREES.push({x,y,r:26+Math.random()*16})}
+ [2350,1000,600,380,'משרד ראש הממשלה','pmo','#6f7d93','#cdd5e2'],[300,1750,620,380,'בסיס צה"ל','army','#5e6b3a','#9aa86b'],[1300,1800,620,360,'אולפן החדשות','studio','#2f3a66','#5b6aa8'],[2340,1790,420,320,'פארק הירקון','park','#3f8f4a','#7cc46e'],[2800,1780,370,300,'נמל התעופה','airport','#8fa3b8','#e8eef4']];
+let B=IL_B;
+const IL_ROADS=[[0,620,3200,170],[0,1500,3200,170],[880,0,150,2400],[2130,0,150,2400]];let ROADS=IL_ROADS;
+let TREES=[];function makeTrees(n){TREES=[];for(let i=0;i<n;i++){const x=Math.random()*MW,y=Math.random()*MH;if(!B.some(b=>x>b[0]-60&&x<b[0]+b[2]+60&&y>b[1]-40&&y<b[1]+b[3]+90)&&!ROADS.some(r=>x>r[0]-30&&x<r[0]+r[2]+30&&y>r[1]-30&&y<r[1]+r[3]+30))TREES.push({x,y,r:26+Math.random()*16})}}makeTrees(70);const IL_TREES=TREES;
 const door=b=>({x:b[0]+b[2]/2,y:b[1]+b[3]+40});
 const solid=(x,y)=>x<20||y<20||x>MW-20||y>MH-20||B.some(b=>b[5]!=='park'&&x>b[0]&&x<b[0]+b[2]&&y>b[1]+b[3]*.35&&y<b[1]+b[3]+8)||TREES.some(t=>(x-t.x)**2+((y-t.y)*1.6)**2<(t.r*.55)**2);
 
+/* ===== חוץ לארץ: מנהיגים לפי התפקיד, בלי שמות ובלי תמונות ===== */
+const ABROAD={
+ dc:['וושינגטון','ארצות הברית','#7fb86a',[['הבית הלבן','leader','#dfe4ea','#ffffff','נשיא ארצות הברית'],['הקפיטול','landmark','#c9ccd3','#eef0f3'],['מלון','hotel','#8a5a3c','#e9d8c4']],['#b22234','#ffffff','#3c3b6e']],
+ ny:['ניו יורק','האו"ם','#8bb874',[['בניין האו"ם','leader','#5b8fb9','#cfe3f2','מזכ"ל האו"ם'],['טיימס סקוור','landmark','#2b2b44','#ff4fa0'],['מלון','hotel','#8a5a3c','#e9d8c4']],['#4b92db','#ffffff','#4b92db']],
+ ldn:['לונדון','בריטניה','#7cae68',[['דאונינג 10','leader','#2b2b2b','#3a3a3a','ראש ממשלת בריטניה'],['ארמון בקינגהאם','leader2','#cbb79a','#efe6d6','המלך'],['מלון','hotel','#8a5a3c','#e9d8c4']],['#012169','#ffffff','#c8102e']],
+ par:['פריז','צרפת','#86b56c',[['ארמון האליזה','leader','#d8d0bf','#f3eee4','נשיא צרפת'],['מגדל אייפל','landmark','#7a6a55','#b59a74'],['מלון','hotel','#8a5a3c','#e9d8c4']],['#0055a4','#ffffff','#ef4135']],
+ ber:['ברלין','גרמניה','#7fae6c',[['הקנצלריה','leader','#c4c8cc','#eceff1','קנצלר גרמניה'],['שער ברנדנבורג','landmark','#c7b489','#e6d9b5'],['מלון','hotel','#8a5a3c','#e9d8c4']],['#000000','#dd0000','#ffce00']],
+ auh:['אבו דאבי','איחוד האמירויות','#e2cc95',[['ארמון הנשיא','leader','#e9e2d2','#fbf8f0','נשיא איחוד האמירויות'],['המסגד הגדול','landmark','#f3f3f3','#ffffff'],['מלון','hotel','#8a5a3c','#e9d8c4']],['#00732f','#ffffff','#000000']],
+ cai:['קהיר','מצרים','#dcc58e',[['ארמון הנשיאות','leader','#d9cfb8','#f2ead8','נשיא מצרים'],['הפירמידות','landmark','#d6b46a','#e8cb85'],['מלון','hotel','#8a5a3c','#e9d8c4']],['#ce1126','#ffffff','#000000']],
+ amm:['עמאן','ירדן','#d7c79a',[['ארמון המלוכה','leader','#e2d7c0','#f6efe1','מלך ירדן'],['המצודה העתיקה','landmark','#c9b28a','#e2cfa8'],['מלון','hotel','#8a5a3c','#e9d8c4']],['#000000','#ffffff','#007a3d']]};
+const LEADER_TOPICS=[['שיתוף פעולה ביטחוני','להעמיק את שיתוף הפעולה','לשמור על המצב הקיים'],['הסכם סחר והשקעות','לחתום על הסכם רחב','להתחיל בצעדים קטנים'],['תיירות וטיסות ישירות','להוסיף קווי טיסה','לבחון קודם את הביקוש'],
+ ['טכנולוגיה ומים','פרויקט משותף בחדשנות ומים','חילופי משלחות מומחים'],['הנושא האיראני','לתאם מדיניות משותפת','להמשיך בערוצים נפרדים'],['השלום באזור','להציג יוזמה מדינית חדשה','להתמקד בצעדים כלכליים'],['סטודנטים וחינוך','מלגות וחילופי סטודנטים','שיתוף פעולה בין אוניברסיטאות']];
+const LOCALS=['תייר','סטודנטית מקומית','עיתונאי זר','שוטרת','מוכר מזכרות','נהג מונית','מורה מקומית','איש עסקים'];
+/* אנשים מפורסמים שאינם חברי כנסת: לפי תפקיד, לא אנשים אמיתיים */
+const FAMOUS=[['זמרת מפורסמת','תקציבי התרבות'],['כדורגלן הנבחרת','מגרשי ספורט בשכונות'],['שחקנית קולנוע','תעשיית הקולנוע'],['שף מהטלוויזיה','יוקר המחיה במסעדות'],['סופר ידוע','ספריות ציבוריות'],['יוטיובר','רשתות חברתיות ובני נוער'],['אלופה אולימפית','ספורט תחרותי'],['קומיקאי','חופש הביטוי']];
 const CIT=['מוכרת בשוק','מוכר ירקות','מורה','תלמידה','רופאה','אח במחלקה','פקידה באוצר','מאבטח','חיילת','מפיק בטלוויזיה','סטודנט','פנסיונרית','רצה בפארק','נהג מונית'];
-function buildWorld(){const Q=(CQ&&(CQ['26']||CQ[26]))||[];const qAx=a=>Q.filter(q=>q[2]===a);
+function buildWorld(){if(SC!=='il')return buildAbroad();const Q=(CQ&&(CQ['26']||CQ[26]))||[];const qAx=a=>Q.filter(q=>q[2]===a);
  const topic=(t,ax,who)=>()=>{const q=rnd(ax==null?Q:qAx(ax).length?qAx(ax):Q);return {who,txt:`${t}: ${q[0]}. ${q[1]}`,ops:q[3].map(o=>[o[0],()=>{done(3,`הבעתם עמדה: ${o[0]}`)}])}};
  const act=(who,txt,res,gain)=>()=>({who,txt,ops:[[res,()=>done(gain,res)],['לא עכשיו',()=>{}]]});
  const F={home:act('בבית','יום ארוך מחכה לכם. לנוח רגע ולתכנן את היום?','נחתם ותכננתם את היום',1),market:topic('המוכרים שואלים על יוקר המחיה',2,'מוכר בשוק'),school:topic('התלמידים שואלים',null,'כיתה ח׳'),
   hospital:act('מנהלת המחלקה','המחלקה עמוסה, והצוות רוצה שתשמעו על המצב.','הקשבתם לצוות',3),finance:topic('הדיון בתקציב',2,'אגף התקציבים'),knesset:topic('נאום במליאה',null,'יו"ר הכנסת'),
   pmo:topic('בפגישה עולה הנושא',0,'ראש הסגל'),army:act('מפקדת הבסיס','החיילים שמחים לביקור ורוצים לספר על השירות.','ביקרתם את החיילים',3),studio:topic('המראיינת שואלת',null,'מראיינת'),park:act('בפארק','אנשים עושים פיקניק ומזהים אתכם.','עצרתם לשיחה ולתמונה',2)};
- const IC={home:'🛋️',market:'🍅',school:'📚',hospital:'🏥',finance:'💰',knesset:'🎤',pmo:'🏛️',army:'🪖',studio:'📺',park:'🌳'};
- const T={home:'לנוח בבית',market:'לשוחח עם המוכרים',school:'לבקר בכיתה',hospital:'לבקר במחלקה',finance:'דיון על התקציב',knesset:'לנאום במליאה',pmo:'פגישה בלשכה',army:'לבקר חיילים',studio:'ראיון באולפן',park:'לעצור בפארק'};
+ F.airport=()=>({who:'נמל התעופה',txt:'לאן טסים?',ops:Object.entries(ABROAD).map(([k,v])=>[`✈️ ${v[0]} (${v[1]})`,()=>{fly(k)}])});
+ const IC={airport:'✈️',home:'🛋️',market:'🍅',school:'📚',hospital:'🏥',finance:'💰',knesset:'🎤',pmo:'🏛️',army:'🪖',studio:'📺',park:'🌳'};
+ const T={airport:'לטוס לחו"ל',home:'לנוח בבית',market:'לשוחח עם המוכרים',school:'לבקר בכיתה',hospital:'לבקר במחלקה',finance:'דיון על התקציב',knesset:'לנאום במליאה',pmo:'פגישה בלשכה',army:'לבקר חיילים',studio:'ראיון באולפן',park:'לעצור בפארק'};
  spots=B.map(b=>({...door(b),t:IC[b[5]]+' '+T[b[5]],f:F[b[5]],cool:0}));
  const K=B[5],mks=shuffle(D.cards.filter(c=>c.k.includes(26)&&PH.has(pk(c.n))&&c.n!==(me.card&&me.card.n))).slice(0,14);
  const bodyMks=D.cards.filter(c=>BODY.has(pk(c.n))&&c.n!==(me.card&&me.card.n)&&!mks.includes(c));
  npcs=[...bodyMks,...mks].map((c,i)=>{const hx=K[0]+60+(i%7)*((K[2]-120)/6),hy=K[1]+K[3]+70+Math.floor(i/7)*90;return {card:c,name:c.n,col:D.fams[c.f][1],x:hx,y:hy,hx,hy,vx:0,vy:0,dir:1,z:0,mk:true,said:0,walk:0}});
+ FAMOUS.forEach((f,i)=>{const b=B[(i*3+1)%B.length],d=door(b),hx=d.x+(i%2?-1:1)*180,hy=d.y+90;npcs.push({name:f[0],topic:f[1],famous:true,col:rnd(['#111','#7a1f5c','#1f4e7a','#b8860b']),x:hx,y:hy,hx,hy,vx:0,vy:0,dir:1,z:0,skin:rnd(['#f1c9a5','#d9a47a','#e8b996']),walk:0})});
  B.filter(b=>b[5]!=='knesset').forEach((b,i)=>{for(let j=0;j<2;j++){const d=door(b),hx=d.x+(j?-1:1)*(100+Math.random()*80),hy=d.y+30+Math.random()*60;
   npcs.push({name:CIT[(i*2+j)%CIT.length],col:rnd(['#c0392b','#16a085','#8e44ad','#d35400','#2c3e50','#27ae60']),x:hx,y:hy,hx,hy,vx:0,vy:0,dir:1,z:0,mk:false,skin:rnd(['#f1c9a5','#d9a47a','#a8734f','#e8b996']),walk:0})}})}
+function buildAbroad(){const A=ABROAD[SC],Q=LEADER_TOPICS;spots=[];npcs=[];
+ B.forEach((b,i)=>{const d=door(b);if(b[5]==='airport')spots.push({...d,t:'✈️ לטוס הביתה',f:()=>({who:'נמל התעופה',txt:'לחזור לישראל?',ops:[['✈️ לטוס הביתה',()=>{fly('il')}]]}),cool:0});
+  else if(b[8]){const L={name:b[8],leader:true,col:'#1d2238',x:d.x,y:d.y+20,hx:d.x,hy:d.y+20,vx:0,vy:0,dir:1,z:0,skin:rnd(['#f1c9a5','#d9a47a','#e8b996']),walk:0,still:true};npcs.push(L);
+   for(let j=0;j<2;j++)npcs.push({name:'מאבטח/ת',col:'#111',x:d.x+(j?-70:70),y:d.y+10,hx:d.x+(j?-70:70),hy:d.y+10,vx:0,vy:0,dir:j?1:-1,z:0,skin:'#e8b996',walk:0,still:true,guard:true})}
+  else if(b[5]==='landmark')spots.push({...d,t:'📸 לצלם ליד '+b[4],f:()=>({who:b[4],txt:'מקום מפורסם, והמון תיירים מסביב.',ops:[['להצטלם ולפרסם ברשתות',()=>done(2,'צילום ב'+b[4])]]}),cool:0});
+  else if(b[5]==='hotel')spots.push({...d,t:'🏨 מסיבת עיתונאים',f:()=>({who:'עיתונאים זרים',txt:`העיתונאים שואלים מה המטרה של הביקור ב${A[0]}.`,ops:[['לדבר על שיתוף פעולה',()=>done(2,'מסיבת עיתונאים')],['לדבר על הביטחון של ישראל',()=>done(2,'מסיבת עיתונאים')]]}),cool:0})});
+ for(let i=0,t=0;i<10&&t<200;t++){const x=200+Math.random()*(MW-400),y=200+Math.random()*(MH-400);if(solid(x,y))continue;i++;npcs.push({name:LOCALS[i%LOCALS.length],col:rnd(['#c0392b','#16a085','#8e44ad','#d35400','#2c3e50','#27ae60']),x,y,hx:x,hy:y,vx:0,vy:0,dir:1,z:0,skin:rnd(['#f1c9a5','#d9a47a','#a8734f','#e8b996']),walk:0})}}
+function sceneIL(){SC='il';B=IL_B;ROADS=IL_ROADS;TREES=IL_TREES;MW=3200;MH=2400;GROUND='#86c06c'}
+function sceneAbroad(k){const A=ABROAD[k];SC=k;MW=2400;MH=1700;GROUND=A[2];ROADS=[[0,700,MW,160],[1100,0,150,MH]];
+ const bl=A[3];B=[[220,180,640,380,bl[0][0],bl[0][1],bl[0][2],bl[0][3],bl[0][4]],[1450,160,600,380,bl[1][0],bl[1][1],bl[1][2],bl[1][3],bl[1][4]],[260,1000,520,330,bl[2][0],bl[2][1],bl[2][2],bl[2][3]],[1500,1050,520,280,'נמל התעופה','airport','#8fa3b8','#e8eef4']];
+ makeTrees(28)}
+function fly(k){closeDlg();toast(k==='il'?'✈️ חוזרים לישראל…':`✈️ טסים ל${ABROAD[k][0]}…`);SFX.swish();k==='il'?sceneIL():sceneAbroad(k);buildWorld();
+ const d=door(B.find(b=>b[5]==='airport'));me.x=d.x;me.y=d.y+80;me.vx=me.vy=0;cam.x=Math.max(0,Math.min(MW-W,me.x-W/2));cam.y=Math.max(0,Math.min(MH-H,me.y-H/2));zoneName=''}
 const done=(g,msg)=>{pop=Math.min(100,pop+g);savePop();let c=0;try{c=WALLET.earn('olam',5,'עולם פתוח: '+msg,60)}catch(e){}toast(msg+(c?` · +${c} 🪙`:''))};
 
 /* ===== שליטה ===== */
@@ -104,12 +136,12 @@ function step(dt){const p=me;let ix=(K.right?1:0)-(K.left?1:0)+joy.x,iy=(K.down?
  jumpBuf=Math.max(0,jumpBuf-dt);if(jumpBuf>0&&p.z<=0){p.vz=P.jv;jumpBuf=0;SFX.pop()}
  if(p.z>0||p.vz>0){p.vz-=P.grav*dt;if(!K.jump&&p.vz>260)p.vz=260;p.z+=p.vz*dt;if(p.z<=0){p.z=0;p.vz=0;p.squash=.18}}
  p.walk+=Math.hypot(p.vx,p.vy)*dt*.03;p.squash=Math.max(0,(p.squash||0)-dt);
- for(const n of npcs){if(n.talk){n.vx=n.vy=0;continue}n.t=(n.t||0)-dt;if(n.t<=0){n.t=1+Math.random()*3;if(Math.random()<.4){n.vx=n.vy=0}else{const a=Math.random()*6.28,s=50+Math.random()*50;n.vx=Math.cos(a)*s;n.vy=Math.sin(a)*s}}
+ for(const n of npcs){if(n.talk||n.still){n.vx=n.vy=0;if(n.still)n.dir=me.x<n.x?-1:1;continue}n.t=(n.t||0)-dt;if(n.t<=0){n.t=1+Math.random()*3;if(Math.random()<.4){n.vx=n.vy=0}else{const a=Math.random()*6.28,s=50+Math.random()*50;n.vx=Math.cos(a)*s;n.vy=Math.sin(a)*s}}
   if(Math.hypot(n.x-n.hx,n.y-n.hy)>120){const a=Math.atan2(n.hy-n.y,n.hx-n.x);n.vx=Math.cos(a)*70;n.vy=Math.sin(a)*70}
   const ax=n.x+n.vx*dt,ay=n.y+n.vy*dt;if(!solid(ax,ay)){n.x=ax;n.y=ay}else n.t=0;if(Math.abs(n.vx)>5)n.dir=n.vx>0?1:-1;n.walk+=Math.hypot(n.vx,n.vy)*dt*.03}
  const tx=Math.max(0,Math.min(MW-W,p.x-W/2+p.vx*.25)),ty=Math.max(0,Math.min(MH-H,p.y-H/2-40+p.vy*.25));cam.x+=(tx-cam.x)*Math.min(1,dt*7);cam.y+=(ty-cam.y)*Math.min(1,dt*7);
- let zb=null,zd=1e9;for(const b of B){const d=Math.hypot(p.x-(b[0]+b[2]/2),p.y-(b[1]+b[3]));if(d<zd){zd=d;zb=b}}const zn=zd<520?zb[4]:'רחובות העיר';if(zn!==zoneName){zoneName=zn;$('#zone').textContent='📍 '+zn}
- let near=null,nd=80;for(const n of npcs){const d=Math.hypot(n.x-p.x,(n.y-p.y)*1.4);if(d<nd){nd=d;near={n}}}
+ let zb=null,zd=1e9;for(const b of B){const d=Math.hypot(p.x-(b[0]+b[2]/2),p.y-(b[1]+b[3]));if(d<zd){zd=d;zb=b}}const zn=(zd<520?zb[4]:SC==='il'?'רחובות העיר':'רחובות '+ABROAD[SC][0])+(SC==='il'?'':' · '+ABROAD[SC][1]);if(zn!==zoneName){zoneName=zn;$('#zone').textContent='📍 '+zn}
+ let near=null,nd=80;for(const n of npcs){const d=Math.hypot(n.x-p.x,(n.y-p.y)*1.4)-(n.leader?45:0);if(d<nd){nd=d;near={n}}}
  for(const s of spots){const d=Math.hypot(s.x-p.x,(s.y-p.y)*1.4);if(d<nd+10){nd=d;near={s}}}
  const tip=$('#tip');if(near){tip.hidden=false;tip.textContent=(near.n?`💬 לדבר עם ${near.n.name}`:near.s.cool>0?`${near.s.t} (בעוד ${Math.ceil(near.s.cool)} שניות)`:near.s.t)+'  ·  E'}else tip.hidden=true;
  for(const s of spots)s.cool=Math.max(0,s.cool-dt);
@@ -123,6 +155,9 @@ function openDlg(o){dlgOpen=true;Object.keys(K).forEach(k=>K[k]=0);me.vx=me.vy=0
 function closeDlg(){dlgOpen=false;$('#dlg').hidden=true;npcs.forEach(n=>n.talk=false)}
 const HELLO=['שלום! טוב לראות פנים חדשות.','בדיוק יצאתי מהוועדה. מה נשמע?','יש היום הצבעה חשובה במליאה.','רוצה לשמוע על הצעת החוק שאני מכין/ה?'];
 function talk(n){n.talk=true;n.dir=me.x<n.x?-1:1;const Q=(CQ&&(CQ['26']||CQ[26]))||[];
+ if(n.leader){const t=rnd(LEADER_TOPICS);openDlg({who:n.name,txt:`${n.name} מקבל/ת אתכם בלשכה. על סדר היום: ${t[0]}. איך אתם רוצים להתקדם?`,ops:[[t[1],()=>{done(6,`פגישה עם ${n.name}`);return{who:n.name,txt:'נמשיך לעבוד על זה יחד. תודה על הביקור.',ops:[['תודה רבה',()=>{}]]}}],[t[2],()=>{done(4,`פגישה עם ${n.name}`);return{who:n.name,txt:'הבנתי. נשאיר את הערוץ פתוח.',ops:[['תודה רבה',()=>{}]]}}]]});return}
+ if(n.guard){openDlg({who:n.name,txt:'הכניסה דרך הדלת הראשית. הפגישה כבר מתואמת.',ops:[['תודה',()=>{}]]});return}
+ if(n.famous){openDlg({who:'⭐ '+n.name,txt:`היי! מזהים אותי? רציתי לדבר איתכם על ${n.topic}.`,ops:[['להקשיב ולהבטיח לטפל',()=>done(3,`שיחה עם ${n.name}`)],['סלפי משותף לרשתות',()=>done(2,`סלפי עם ${n.name}`)]]});return}
  if(n.mk){const F=D.fams[n.card.f][0];const q=rnd(Q);
   openDlg({who:`${n.name} · ${F}`,face:n.name,txt:`${rnd(HELLO)} מה דעתך על ${q[0]}?`,ops:[...q[3].map(o=>[o[0],()=>{n.said++;done(n.said===1?3:1,`שוחחתם עם ${n.name}`);return{who:n.name,face:n.name,txt:rnd(['תודה ששיתפת. אחשוב על זה.','מעניין, נדבר על זה שוב בוועדה.','שמעתי. יש לנו על מה לדבר.']),ops:[['בהצלחה',()=>{}]]}}]),['רק עברתי להגיד שלום',()=>{}]]})}
  else openDlg({who:n.name,txt:rnd(['סליחה, אתם מהכנסת? יש לי משהו להגיד לכם.','מה אתם מתכוונים לעשות בשבילנו?','טוב שבאתם לראות מה קורה פה.']),ops:[['להקשיב ולרשום',()=>done(2,`הקשבתם ל${n.name}`)],['להבטיח לבדוק את זה',()=>done(1,'הבטחתם לבדוק')]]})}
@@ -135,6 +170,12 @@ function person(p,X,Y,name){const z=p.z||0,s=p.squash>0?1-p.squash*.7:1,mv=Math.
  const top=Y-z-bob;const bi=body(p.card&&p.card.n);let headY;
  if(bi&&bi.complete&&bi.naturalWidth){const h=SPR*s,w=h*bi.naturalWidth/bi.naturalHeight;cx.save();cx.translate(X,top);cx.scale((p.dir||1)*(2-s),1);
   cx.rotate(mv&&!z?Math.sin(p.walk*2)*.04:0);cx.drawImage(bi,-w/2,-h,w,h);cx.restore();headY=top-h}
+ else if(bust(p.card&&p.card.n)&&bust(p.card.n).complete&&bust(p.card.n).naturalWidth){const bi=bust(p.card.n),col=BUST[pk(p.card.n)],jc=`rgb(${col[0]},${col[1]},${col[2]})`,sw=Math.sin(p.walk*2),leg=mv?sw*10:0,air=z>0;
+  cx.save();cx.translate(X,top);cx.scale((p.dir||1)*(2-s),s);
+  cx.strokeStyle='#1d2238';cx.lineWidth=11;cx.lineCap='round';cx.beginPath();cx.moveTo(-8,-46);cx.lineTo(-8+(air?-7:leg),-5);cx.moveTo(8,-46);cx.lineTo(8+(air?9:-leg),-5);cx.stroke();
+  cx.fillStyle='#111';rr(-15+(air?-7:leg),-9,16,7,3);cx.fill();rr(-1+(air?9:-leg),-9,16,7,3);cx.fill();
+  const bw=52,bh=bw*bi.naturalHeight/bi.naturalWidth,by=-44-bh;cx.fillStyle=jc;cx.beginPath();cx.moveTo(-25,by+bh-6);cx.lineTo(25,by+bh-6);cx.lineTo(20,-40);cx.lineTo(-20,-40);cx.closePath();cx.fill();
+  cx.drawImage(bi,-bw/2,by,bw,bh);cx.restore();headY=top-(44+bh)*s}
  else{cx.save();cx.translate(X,top);cx.scale((p.dir||1)*(2-s)*.8,s*.8);const sw=Math.sin(p.walk*2),leg=mv?sw*12:0,air=z>0;
   cx.strokeStyle='#1d2238';cx.lineWidth=10;cx.lineCap='round';cx.beginPath();cx.moveTo(-6,-38);cx.lineTo(-6+(air?-8:leg),-4);cx.moveTo(6,-38);cx.lineTo(6+(air?10:-leg),-4);cx.stroke();
   cx.fillStyle='#111';rr(-13+(air?-8:leg),-8,15,7,3);cx.fill();rr(-1+(air?10:-leg),-8,15,7,3);cx.fill();
@@ -157,22 +198,23 @@ function building(b){const [bx,by,bw,bh,name,type,roof,wall]=b,x=bx-cam.x,y=by-c
   else if(type==='market'){for(let i=0;i<6;i++){cx.fillStyle=['#e74c3c','#f1c40f','#27ae60','#e67e22','#3498db','#9b59b6'][i];cx.fillRect(x+i*bw/6,ry+rh,bw/6,26)}cx.fillStyle='#f5d76e';for(let i=0;i<12;i++){cx.beginPath();cx.arc(x+30+i*(bw-60)/11,ry+rh+fh-40,9,0,7);cx.fill()}}
   else{cx.fillStyle=type==='studio'?'#a9c0ff':'#9cc9ea';const cols=Math.max(2,Math.floor(bw/80));for(let r=0;r<Math.floor((fh-70)/56);r++)for(let i=0;i<cols;i++){rr(x+24+i*((bw-48)/cols)+8,ry+rh+24+r*56,36,32,4);cx.fill()}}
   cx.fillStyle='#5b3a1e';rr(x+bw/2-28,ry+bh-70,56,70,4);cx.fill();
+  if(type==='leader'||type==='leader2'){const fl=ABROAD[SC]&&ABROAD[SC][4];if(fl){const fx=x+bw-60,fy=ry-60;cx.fillStyle='#ddd';cx.fillRect(fx,fy,3,70);fl.forEach((c,i)=>{cx.fillStyle=c;cx.fillRect(fx+3,fy+i*10,48,10)})}}
   if(type==='knesset'||type==='pmo'||type==='army'){const fx=x+bw-50,fy=ry-60;cx.fillStyle='#ddd';cx.fillRect(fx,fy,3,70);cx.fillStyle='#fff';cx.fillRect(fx+3,fy,46,30);cx.fillStyle='#0038b8';cx.fillRect(fx+3,fy+4,46,4);cx.fillRect(fx+3,fy+22,46,4)}}
  cx.font='800 19px Heebo';cx.textAlign='center';const tw=cx.measureText(name).width+24;cx.fillStyle='#fff';rr(x+bw/2-tw/2,y-34,tw,28,8);cx.fill();cx.fillStyle='#14163a';cx.fillText(name,x+bw/2,y-14)}
 function tree(t,X,Y){cx.fillStyle='rgba(0,0,0,.22)';cx.beginPath();cx.ellipse(X,Y,t.r*.8,t.r*.3,0,0,7);cx.fill();cx.fillStyle='#7a4e2a';cx.fillRect(X-5,Y-30,10,30);cx.fillStyle='#3f8f3a';cx.beginPath();cx.arc(X,Y-38-t.r*.4,t.r,0,7);cx.fill();cx.fillStyle='#57a84c';cx.beginPath();cx.arc(X-t.r*.3,Y-44-t.r*.5,t.r*.55,0,7);cx.fill()}
-function draw(){cx.fillStyle='#86c06c';cx.fillRect(0,0,W,H);
+function draw(){cx.fillStyle=GROUND;cx.fillRect(0,0,W,H);
  cx.fillStyle='rgba(0,0,0,.05)';for(let gx=-(cam.x%80);gx<W;gx+=80)for(let gy=-(cam.y%80);gy<H;gy+=80)if(((gx+cam.x)/80+(gy+cam.y)/80)%2<1)cx.fillRect(gx,gy,80,80);
  for(const [rx,ry,rw,rh] of ROADS){cx.fillStyle='#6d6d72';cx.fillRect(rx-cam.x,ry-cam.y,rw,rh);cx.fillStyle='#bdbdc2';if(rw>rh){cx.fillRect(rx-cam.x,ry-cam.y,rw,8);cx.fillRect(rx-cam.x,ry+rh-8-cam.y,rw,8);cx.fillStyle='#f4f4f4';for(let x=rx+(-(cam.x%120));x<rx+rw;x+=120)cx.fillRect(x-rx+rx,ry+rh/2-3-cam.y,60,6)}
   else{cx.fillRect(rx-cam.x,ry-cam.y,8,rh);cx.fillRect(rx+rw-8-cam.x,ry-cam.y,8,rh);cx.fillStyle='#f4f4f4';for(let y=-(cam.y%120);y<H;y+=120)cx.fillRect(rx+rw/2-3-cam.x,y,6,60)}}
- cx.fillStyle='#e7dcc0';cx.beginPath();cx.arc(1580-cam.x,1520-cam.y,140,0,7);cx.fill();cx.fillStyle='#5aa9e6';cx.beginPath();cx.arc(1580-cam.x,1520-cam.y,60,0,7);cx.fill();
+ if(SC==='il'){cx.fillStyle='#e7dcc0';cx.beginPath();cx.arc(1580-cam.x,1520-cam.y,140,0,7);cx.fill();cx.fillStyle='#5aa9e6';cx.beginPath();cx.arc(1580-cam.x,1520-cam.y,60,0,7);cx.fill()}
  for(const s of spots){const X=s.x-cam.x,Y=s.y-cam.y;if(X<-60||X>W+60||Y<-60||Y>H+60)continue;cx.globalAlpha=s.cool>0?.35:1;cx.fillStyle='rgba(255,210,63,.35)';cx.beginPath();cx.ellipse(X,Y,34,12,0,0,7);cx.fill();cx.font='26px sans-serif';cx.textAlign='center';cx.fillText(s.t.split(' ')[0],X,Y-10+Math.sin(performance.now()/300+s.x)*4);cx.globalAlpha=1}
  /* מיון לפי עומק: מבנים, עצים ודמויות */
  const L=[];B.forEach(b=>L.push({y:b[1]+b[3],f:()=>building(b)}));TREES.forEach(t=>L.push({y:t.y,f:()=>tree(t,t.x-cam.x,t.y-cam.y)}));
- npcs.forEach(n=>L.push({y:n.y,f:()=>{const X=n.x-cam.x,Y=n.y-cam.y;if(X>-80&&X<W+80&&Y>-40&&Y<H+180)person(n,X,Y,n.mk?n.name:null)}}));
+ npcs.forEach(n=>L.push({y:n.y,f:()=>{const X=n.x-cam.x,Y=n.y-cam.y;if(X>-80&&X<W+80&&Y>-40&&Y<H+180)person(n,X,Y,n.mk||n.leader?n.name:n.famous?'⭐ '+n.name:null)}}));
  L.push({y:me.y,f:()=>{const hy=person(me,me.x-cam.x,me.y-cam.y,me.name);const ay=hy-40+Math.sin(performance.now()/200)*3,X=me.x-cam.x;cx.fillStyle='#ffd23f';cx.beginPath();cx.moveTo(X-9,ay);cx.lineTo(X+9,ay);cx.lineTo(X,ay+11);cx.fill()}});
  L.sort((a,b)=>a.y-b.y).forEach(o=>o.f());
  /* מפה קטנה */
- const mw=170,mh=mw*MH/MW,mx=12,my=H-mh-12,k=mw/MW;cx.fillStyle='rgba(8,18,51,.7)';rr(mx-4,my-4,mw+8,mh+8,8);cx.fill();cx.fillStyle='#86c06c';cx.fillRect(mx,my,mw,mh);cx.fillStyle='#777';ROADS.forEach(r=>cx.fillRect(mx+r[0]*k,my+r[1]*k,r[2]*k,r[3]*k));
+ const mw=170,mh=mw*MH/MW,mx=12,my=H-mh-12,k=mw/MW;cx.fillStyle='rgba(8,18,51,.7)';rr(mx-4,my-4,mw+8,mh+8,8);cx.fill();cx.fillStyle=GROUND;cx.fillRect(mx,my,mw,mh);cx.fillStyle='#777';ROADS.forEach(r=>cx.fillRect(mx+r[0]*k,my+r[1]*k,r[2]*k,r[3]*k));
  B.forEach(b=>{cx.fillStyle=b[6];cx.fillRect(mx+b[0]*k,my+b[1]*k,b[2]*k,b[3]*k)});cx.fillStyle='#ffd23f';cx.beginPath();cx.arc(mx+me.x*k,my+me.y*k,4,0,7);cx.fill();cx.strokeStyle='#fff';cx.strokeRect(mx+cam.x*k,my+cam.y*k,W*k,H*k)}
 function loop(t){const dt=Math.min(.033,(t-(lastT||t))/1000);lastT=t;if(!dlgOpen)step(dt);draw();requestAnimationFrame(loop)}
 
@@ -183,9 +225,10 @@ function pickList(){const L=D.cards.filter(c=>PH.has(pk(c.n)));const q=$('#q').v
  $$('#mks [data-n]').forEach(b=>b.onclick=()=>{const c=D.cards.find(x=>x.n===b.dataset.n);begin({card:c,name:c.n,col:D.fams[c.f][1]})})}
 function begin(o){const d=door(B[5]);me=Object.assign({x:d.x,y:d.y+120,vx:0,vy:0,z:0,vz:0,dir:1,walk:0,squash:0},o);$('#pick').hidden=true;$('#wrap').hidden=false;$('#pad').hidden=false;buildWorld();
  cam.x=Math.max(0,Math.min(MW-W,me.x-W/2));cam.y=Math.max(0,Math.min(MH-H,me.y-H/2));toast('חצים כדי ללכת לכל הכיוונים, רווח כדי לקפוץ, E כדי לדבר');requestAnimationFrame(loop)}
+window.__olam={fly:k=>fly(k),get me(){return me},get npcs(){return npcs}};
 $('#q').oninput=pickList;
 $('#goMe').onclick=()=>begin({card:null,name:$('#myname').value.trim()||'אני',col:$('#mycol').value});
-Promise.all([fetch('cards.json').then(r=>r.json()),fetch('photos/list.json').then(r=>r.json()),fetch('photos/body/list.json').then(r=>r.ok?r.json():[]).catch(()=>[]),fetch('../cq.json').then(r=>r.json()).catch(()=>null)])
- .then(([c,l,b,q])=>{D=c;PH=new Set(l);BODY=new Set(b.map(pk));CQ=q;pickList();try{WALLET.daily()}catch(e){}});
+Promise.all([fetch('cards.json').then(r=>r.json()),fetch('photos/list.json').then(r=>r.json()),fetch('photos/body/list.json').then(r=>r.ok?r.json():[]).catch(()=>[]),fetch('photos/bust/meta.json').then(r=>r.ok?r.json():{}).catch(()=>({})),fetch('../cq.json').then(r=>r.json()).catch(()=>null)])
+ .then(([c,l,b,bm,q])=>{D=c;PH=new Set(l);BODY=new Set(b.map(pk));for(const k in bm)if(bm[k])BUST[pk(k)]=bm[k];CQ=q;pickList();try{WALLET.daily()}catch(e){}});
 }
 </script></body></html>
