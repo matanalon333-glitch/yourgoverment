@@ -2175,7 +2175,7 @@ function crdPut(){if($('#crd'))return;const card=$('#game .card');if(!card)retur
 {const _os=gOusted;gOusted=function(){_os.apply(this,arguments);try{crdPut()}catch(e){}}}
 /* כפתור הישגים בכותרת */
 try{const mb=$('#mus');if(mb&&!$('#achb')){const b=document.createElement('span');b.id='achb';b.className='tbtn';b.setAttribute('role','status');b.setAttribute('aria-label','מטבעות');b.style.cursor='default';b.innerHTML='<span></span>';mb.before(b);
- [['games/galgal.html','🎡 גלגל המזל'],['games/hanut.html','🏪 חנות'],['games/galgal.html#mine','📒 האלבום שלי'],['games/olam.html','🌍 עולם פתוח','owtb']].forEach(([h,t,id])=>{const a=document.createElement('a');a.className='tbtn';a.href=h;a.textContent=t;if(id){a.id=id;a.hidden=!G}a.style.textDecoration='none';a.style.fontWeight='700';mb.before(a)});achLab()}}catch(e){}
+ [['games/galgal.html','🎡 גלגל המזל'],['games/hanut.html','🏪 חנות'],['games/galgal.html#mine','📒 האלבום שלי']].forEach(([h,t,id])=>{const a=document.createElement('a');a.className='tbtn';a.href=h;a.textContent=t;if(id){a.id=id;a.hidden=!G}a.style.textDecoration='none';a.style.fontWeight='700';mb.before(a)});achLab()}}catch(e){}
 try{dPaint()}catch(e){}
 
 /* ================= יריבים שמגיבים ================= */
@@ -3097,8 +3097,6 @@ function realForm(pid){const m=$('#ownm'),P=parts.filter(p=>!p.own),sel=pid?pByI
    $('#rgo').onclick=()=>{const v=n.value.trim();if(!v)return n.focus();go(name,1,v,$('#rsc').value)}}};
  m.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>b.dataset.rm===sel.l?go(b.dataset.rm):pick(b.dataset.rm))}
 
-/* קישור לעולם הפתוח בתפריט העליון: מופיע מהרגע שמתחילים קריירה */
-{const _grOW=gRender;gRender=function(){_grOW.apply(this,arguments);try{const b=document.getElementById('owtb');if(b)b.hidden=!G;if(G)ls.set('kn-game',G)}catch(e){}}}
 
 window.__kn={achList:n=>achList(n),clDlg:(a,i,b,s)=>clDlg(a,i,b,s),voId:t=>voId(t),OPN:()=>OPN,achCnt:n=>achCnt(n),achOpen:()=>achOpen(),goalCheck:()=>goalCheck(),goalMet:()=>goalMet(),goalProg:()=>goalProg(),AQ,aqPool:n=>aqPool(n),achGive:i=>achGive(i),achGot:()=>achGot(),lkOpen:n=>lkOpen(n),dSpec:d=>dSpec(d),rvAns:a=>rvAns(a),crFire:()=>crFire(),crdPut:()=>crdPut(),gTerm:()=>gTerm(),gEnd:()=>gEnd(),gRetire:()=>gRetire(),ageRetire:f=>ageRetire(f),setLang:l=>setLang(l),trivGen:n=>trivGen(n),buildQs:()=>buildQs(),termList:()=>termList(),fuPick:(a,b)=>fuPick(a,b),chRec:(a,b,c)=>chRec(a,b,c),gShares:()=>gShares(),myKey:()=>myKey(),vwSay:j=>vwSay(j),vwSt:()=>vwSt(),gPrim:()=>gPrim(),primDay:()=>primDay(),triviaAsk:()=>triviaAsk(),quizOpen:()=>quizOpen(),TRIV,tourOpen:()=>tourOpen(),gDeadlock:()=>gDeadlock(),gCoalition:()=>gCoalition(),coalTry:e=>coalTry(e),gVictory:f=>gVictory(f),gRoles:()=>gRoles(),gCabinet:()=>gCabinet(),evSplit:l=>evSplit(l),MU,label:()=>label(),get G(){return G},gRender:()=>gRender()};
 }
@@ -3512,6 +3510,6 @@ svg.clfig.sm{width:100%}
 <style id="goalcss">.goal .gprog{font-weight:400;opacity:.85;font-size:.92em}</style>
 <style id="dlgcss">#clipv .clpass{position:absolute;bottom:14%;width:13%;z-index:3}#clipv .clpass.p1{left:14%}#clipv .clpass.p2{left:28%}#clipv .clres{position:absolute;bottom:14%;right:8%;width:15%;z-index:3}#clipv .clmsg b{font-size:.85em;color:#3d6b52}</style>
 <style id="vxcss">.vxset{display:grid;gap:10px}.vxrow{display:grid;gap:4px}.vxrow label{font-weight:700}.vxrow select{flex:1;min-width:0}.vxplay{min-width:44px;min-height:40px;font-size:18px}label.vxon{display:flex!important;gap:8px;align-items:center;justify-content:flex-start;margin-top:12px}label.vxon input{width:20px!important;height:20px;flex:none;margin:0}</style>
-<style id="startbtns-css">.startbtns{display:grid!important;grid-template-columns:repeat(3,1fr);gap:8px;align-items:stretch}.startbtns>button{height:auto;align-self:stretch}.startbtns button{white-space:normal;line-height:1.25;padding-inline:8px;min-height:48px}</style><style id="owcss">#owtb[hidden]{display:none!important}</style>
+<style id="startbtns-css">.startbtns{display:grid!important;grid-template-columns:repeat(3,1fr);gap:8px;align-items:stretch}.startbtns>button{height:auto;align-self:stretch}.startbtns button{white-space:normal;line-height:1.25;padding-inline:8px;min-height:48px}</style>
 </body>
 </html>
