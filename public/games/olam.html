@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>עולם פתוח · הממשלה שלך</title>
+<link rel="modulepreload" href="olam/main.js">
+<meta name="description" content="עולם פתוח לטיול חופשי: נוף שנוצר מאפס בכל צעד, חומרים מציאותיים ושמיים שמשתנים לאורך היום.">
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;700&family=Secular+One&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#f4f6ff;--mute:#b7c0dd;--acc:#ffd23f;--glass:rgba(10,16,40,.62);--line:rgba(255,255,255,.18)}
+[hidden]{display:none!important}*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:#070b1c;color:var(--ink);font-family:Heebo,system-ui,sans-serif;touch-action:none;-webkit-user-select:none;user-select:none}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block}
+button,a.btn{font:inherit;color:var(--ink);background:var(--glass);border:1px solid var(--line);border-radius:999px;min-height:44px;min-width:44px;padding:8px 14px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+button:focus-visible,a.btn:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+#exitb{position:fixed;top:12px;left:12px;z-index:20}
+#hud{position:fixed;top:12px;right:12px;z-index:10;display:flex;flex-direction:column;align-items:flex-end;gap:8px;pointer-events:none}
+.pill{background:var(--glass);border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-weight:700;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);font-variant-numeric:tabular-nums}
+#comp{position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:10;width:min(360px,46vw);height:30px;overflow:hidden;border-radius:999px;background:var(--glass);border:1px solid var(--line);pointer-events:none;direction:ltr}
+#comp .s{position:absolute;top:0;height:100%;display:flex;align-items:center;white-space:nowrap}
+#comp .s span{display:inline-block;width:45px;text-align:center;font-size:12px;color:var(--mute)}
+#comp .s span.c{color:#fff;font-weight:700;font-size:14px}#comp .s span.n{color:#ff6b6b}
+#comp::after{content:'';position:absolute;left:50%;top:0;bottom:0;width:2px;background:var(--acc);transform:translateX(-1px)}
+#bar{position:fixed;bottom:12px;left:50%;transform:translateX(-50%);z-index:10;display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:center;max-width:96vw}
+#bar label{display:flex;align-items:center;gap:8px;background:var(--glass);border:1px solid var(--line);border-radius:999px;padding:4px 14px;min-height:44px;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+#bar input[type=range]{width:min(200px,34vw);accent-color:var(--acc)}
+#bar .t{font-weight:700;min-width:3.2em;text-align:center;font-variant-numeric:tabular-nums}
+.ov{position:fixed;inset:0;z-index:30;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 30%,rgba(20,30,70,.55),rgba(5,8,20,.88));padding:18px}
+.ov .card{max-width:520px;width:100%;background:rgba(12,18,44,.92);border:1px solid var(--line);border-radius:20px;padding:24px 22px;box-shadow:0 20px 60px #000a}
+.ov h1{font-family:'Secular One',sans-serif;font-size:clamp(34px,8vw,48px);margin:0;line-height:1}
+.ov p{line-height:1.6;color:var(--mute);margin:10px 0}
+.ov ul{margin:8px 0 16px;padding-inline-start:20px;line-height:1.8}
+.ov kbd{background:#fff2;border-radius:5px;padding:1px 6px;font-family:inherit;font-weight:700}
+.ov .go{background:var(--acc);color:#14163a;font-weight:700;font-size:1.1em;width:100%;border:0}
+.ov .go:disabled{opacity:.6;cursor:wait}
+.ov .row{display:flex;gap:8px;margin-top:10px}.ov .row button{flex:1}
+#prog{height:6px;border-radius:9px;background:#fff2;overflow:hidden;margin:6px 0 14px}#prog i{display:block;height:100%;width:0;background:var(--acc);transition:width .2s}
+#touch{display:none}
+.touch #touch{display:block}
+#joy{position:fixed;left:18px;bottom:84px;width:132px;height:132px;border-radius:50%;background:rgba(255,255,255,.1);border:2px solid rgba(255,255,255,.28);z-index:11}
+#joy i{position:absolute;left:50%;top:50%;width:56px;height:56px;margin:-28px 0 0 -28px;border-radius:50%;background:rgba(255,255,255,.4)}
+#tbtn{position:fixed;right:18px;bottom:84px;z-index:11;display:flex;flex-direction:column;gap:10px}
+#tbtn button{width:60px;height:60px;border-radius:50%;font-size:22px;padding:0}
+.touch .desk{display:none}
+#cross{position:fixed;left:50%;top:50%;width:6px;height:6px;margin:-3px;border-radius:50%;background:#fff9;z-index:9;pointer-events:none;box-shadow:0 0 0 1px #0006}
+#msg{position:fixed;left:50%;bottom:76px;transform:translateX(-50%);z-index:12;background:var(--glass);border:1px solid var(--line);border-radius:999px;padding:6px 16px;font-weight:700;opacity:0;transition:opacity .3s;pointer-events:none}
+#msg.on{opacity:1}
+@media (max-width:560px){#comp{top:64px;width:70vw}#hud{top:12px}}
+@media (prefers-reduced-motion:reduce){#prog i{transition:none}}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+</head><body>
+<canvas id="c" aria-label="העולם הפתוח"></canvas>
+<a id="exitb" class="btn" href="./" aria-label="יציאה וחזרה למשחקים">✕<span class="desk"> יציאה</span></a>
+<div id="comp" aria-hidden="true"><div class="s" id="cs"></div></div>
+<div id="hud" aria-live="off"><div class="pill" id="alt">גובה 0 מ׳</div><div class="pill" id="mode">🚶 הליכה</div></div>
+<div id="cross" hidden></div>
+<div id="bar">
+ <label title="שעה ביום">🕒<input id="tod" type="range" min="0" max="24" step="0.05" value="16.6" aria-label="שעה ביום"><span class="t" id="todv">16:36</span></label>
+ <button id="play" aria-label="השעון רץ" aria-pressed="true">⏸</button>
+ <button id="fly" class="desk" aria-pressed="false">✈️ טיסה</button>
+ <button id="newb" aria-label="עולם חדש">🌍<span class="desk"> עולם חדש</span></button>
+ <button id="qual" aria-label="איכות גרפיקה">✨<span id="qv">גבוהה</span></button>
+</div>
+<div id="touch"><div id="joy" aria-hidden="true"><i></i></div><div id="tbtn"><button id="tfly" aria-label="טיסה או הליכה">✈️</button><button id="tup" aria-label="קפיצה או עלייה">⬆</button><button id="tdn" aria-label="ירידה">⬇</button></div></div>
+<div id="msg" role="status"></div>
+<div class="ov" id="start" role="dialog" aria-modal="true" aria-labelledby="sth">
+ <div class="card">
+  <h1 id="sth">עולם פתוח</h1>
+  <p>אתם חברי כנסת בדיוניים, בעולם שנוצר מאפס: עיר עם בניין הכנסת, נמל תעופה, חופים, הרים ויערות. השמש זזה לאורך היום והשמיים משנים צבע עד לילה זרוע כוכבים. אפשר סתם לטייל, לנאום במליאה, לטוס לשליחות בחו״ל, ולגלות שלכל מעשה יש השלכות.</p>
+  <label style="display:flex;gap:8px;align-items:center;margin:4px 0 12px">השם שלכם:<input id="nm" maxlength="24" placeholder="אלמוני" style="flex:1;font:inherit;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:#0b1230;color:#fff"></label>
+  <ul class="desk"><li><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> הליכה, העכבר מסובב את המבט · <kbd>Shift</kbd> ריצה · <kbd>רווח</kbd> קפיצה</li><li><kbd>F</kbd> טיסה חופשית: <kbd>רווח</kbd> עלייה, <kbd>C</kbd> ירידה</li><li><kbd>E</kbd> פעולה (כניסה לכנסת, ביקורת דרכונים, שער עלייה)</li><li><kbd>Q</kbd> שליפת נשק · קליק ירי · קליק ימני כיוון · <kbd>R</kbd> טעינה · <kbd>H</kbd> הסגרה למשטרה</li><li><kbd>Esc</kbd> משחרר את העכבר</li></ul>
+  <ul id="tinfo" hidden><li>הג׳ויסטיק משמאל מזיז אתכם, וגרירה בצד ימין מסובבת את המבט</li><li>✈️ טיסה, ⬆ קפיצה או עלייה, ⬇ ירידה</li><li>🔫 שליפה, 🎯 ירי, 🔄 טעינה, ✋ פעולה</li></ul>
+  <div id="prog" aria-hidden="true"><i></i></div>
+  <button class="go" id="go" disabled>יוצרים את העולם…</button>
+ </div>
+</div>
+<div class="ov" id="nogl" hidden><div class="card"><h1>אופס</h1><p>הדפדפן הזה לא תומך ב-WebGL 2, שצריך בשביל העולם התלת-ממדי. נסו בדפדפן Chrome, Edge, Firefox או Safari עדכני.</p><a class="btn" href="./">חזרה למשחקים</a></div></div>
+<script type="module" src="olam/main.js"></script>
+</body></html>
