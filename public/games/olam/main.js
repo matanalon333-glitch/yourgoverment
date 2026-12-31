@@ -27,9 +27,9 @@ function gate() {
   const G = ls.get('kn-game', null); if (!G) return { ok: false, why: 'עוד לא התחלתם קריירה במשחק הראשי. בחרו מפלגה, היבחרו לכנסת והצטרפו לממשלה, ואז העולם הפתוח ייפתח.' };
   const key = G.mode === 'own' ? (G.own && G.own.n) : G.pid, seats = (G.result || {})[key] || 0, mk = G.mode === 'own' ? seats > 0 : !!(G.car && G.car.mk);
   const party = G.mode === 'own' ? G.own : (G.parties || []).find(p => p.n === G.pid);
-  if (!mk) return { ok: false, why: 'כרגע אתם עוד לא חברי כנסת. היבחרו לכנסת במשחק הראשי (ואז היכנסו לממשלה) כדי לפתוח את העולם הפתוח.' };
-  if (!G.inGov) return { ok: false, why: `אתם חברי כנסת${key ? ' מטעם ' + key : ''}, אבל לא בממשלה. כשהמפלגה שלכם תצטרף לקואליציה, העולם הפתוח ייפתח.` };
-  return { ok: true, name: (G.real && G.real.name) || G.name || (party && party.l) || 'חבר/ת הכנסת', party: key || '', color: party && party.c, role: G.roleName || 'חבר/ת כנסת בקואליציה', real: !!G.real, k: G.n, y: G.y };
+  // העולם פתוח מתחילת הקריירה; המעמד בעולם (ח״כ, קואליציה, חסינות) נקבע לפי המצב במשחק הראשי
+  const role = G.roleName || (mk ? (G.inGov ? 'חבר/ת כנסת בקואליציה' : 'חבר/ת כנסת באופוזיציה') : 'מועמד/ת לכנסת');
+  return { ok: true, name: (G.real && G.real.name) || G.name || (party && party.l) || 'אזרח/ית', party: key || '', color: party && party.c, role, real: !!G.real, k: G.n, y: G.y, mk };
 }
 const WHO = gate();
 if (!WHO.ok) { $('#start').hidden = true; $('#locked').hidden = false; $('#lockwhy').textContent = WHO.why; await new Promise(() => { }) }
@@ -392,7 +392,7 @@ const flight = initFlight(ctx); ctx.flight = flight;
 const abroad = initAbroad(ctx); ctx.abroad = abroad;
 const interiors = initInteriors(ctx); ctx.interiors = interiors;
 const missions = initMissions(ctx);
-ctx.PS.name = /^ח[״"]כ/.test(WHO.name) ? WHO.name : 'ח״כ ' + WHO.name; let hero = null;
+ctx.PS.name = !WHO.mk || /^ח[״"]כ/.test(WHO.name) ? WHO.name : 'ח״כ ' + WHO.name; ctx.MK = WHO.mk; if (!WHO.mk) { ctx.PS.immunity = false } else if (!ctx.PS.impeached && ctx.PS.support >= 35) ctx.PS.immunity = true; let hero = null;
 
 /* ======================= לולאה ======================= */
 let started = false, last = performance.now(), saveT = 0;

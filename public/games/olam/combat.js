@@ -55,7 +55,7 @@ body.newsup #bar{bottom:52px}body.newsup #touch #joy,body.newsup #tbtn,body.news
   let last = {}; const set = (id, html, show = true) => { const el = $('#' + id); if (last[id] !== html) { el.innerHTML = html; last[id] = html } el.hidden = !show };
   function hud() {
     const s = Math.round(PS.support); set('supv', s + '%'); $('#supb').style.width = s + '%';
-    set('imm', PS.impeached ? '⛔ הודחתם מהכנסת' : PS.immunity ? '🛡️ חסינות פרלמנטרית פעילה' : '⚠️ החסינות הוסרה'); $('#imm').classList.toggle('off', !PS.immunity);
+    set('imm', PS.impeached ? '⛔ הודחתם מהכנסת' : !ctx.MK ? '🗳️ ' + (ctx.WHO?.role || 'מועמד/ת') + ' · בלי חסינות' : PS.immunity ? '🛡️ חסינות פרלמנטרית פעילה' : '⚠️ החסינות הוסרה'); $('#imm').classList.toggle('off', !PS.immunity);
     set('stars', '<b>' + '★'.repeat(PS.wanted) + '</b>' + '☆'.repeat(5 - PS.wanted), PS.wanted > 0); $('#stars').classList.toggle('flash', PS.wanted > 0 && seen < 2);
     set('hp', '❤ ' + Math.round(PS.health), PS.health < 100); $('#hp').classList.toggle('low', PS.health < 40);
     set('ammo', `${W() === 'rifle' ? '🎯 רובה' : '🔫 אקדח'} ${ammo.mag} / ${ammo.res}${reloading > 0 ? ' · טוען…' : ''}`, PS.armed);
@@ -290,6 +290,7 @@ body.newsup #bar{bottom:52px}body.newsup #touch #joy,body.newsup #tbtn,body.news
   const DEST = { washington: ['וושינגטון', 'ארצות הברית'], london: ['לונדון', 'בריטניה'], brussels: ['בריסל', 'בלגיה'] };
   const ACT = {
     knesset() {
+      if (!ctx.MK && !PS.impeached) { ctx.say('רק חברי כנסת נואמים במליאה. אתם מוזמנים לשבת ביציע'); return }
       if (ctx.missionEvent?.('knesset') && !PS.impeached && !PS.armed && PS.wanted === 0) return;
       if (PS.impeached) { ctx.say('⛔ הודחתם: הכניסה לכנסת נחסמה'); if (PS.armed) { raise(PS.wanted + 1); news('ניסיון כניסה לכנסת עם נשק שלוף: המאבטחים הזעיקו משטרה') } return }
       if (PS.armed) { ctx.say('אי אפשר להיכנס לכנסת עם נשק שלוף · Q לנרתיק'); return }

@@ -49,7 +49,7 @@ export function initMissions(ctx) {
   function pickMission() {
     const C = ctx.CITY, c = ctx.city, opts = [];
     if (PS.support < 42) opts.push('apology');
-    if (!PS.impeached) opts.push('vote', 'vote');
+    if (!PS.impeached && ctx.MK) opts.push('vote', 'vote');
     opts.push('press', 'field', 'field');
     if (!PS.banned() && PS.wanted === 0) opts.push('abroad');
     const k = opts[Math.random() * opts.length | 0];
