@@ -9,11 +9,14 @@ import { initHero } from './hero.js';
 import { initMissions } from './missions.js';
 import { initInteriors } from './interior.js';
 import { tryGLB } from './skin.js';
+import { initWorldState } from './worldstate.js';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { BokehPass } from 'three/addons/postprocessing/BokehPass.js';
+import { CITIES } from './flight.js';
 import { RGBELoader } from 'three/addons/loaders/RGBELoader.js';
 const $ = s => document.querySelector(s), esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const TOUCH = matchMedia('(pointer:coarse)').matches;
@@ -29,7 +32,7 @@ function gate() {
   const party = G.mode === 'own' ? G.own : (G.parties || []).find(p => p.n === G.pid);
   // העולם פתוח מתחילת הקריירה; המעמד בעולם (ח״כ, קואליציה, חסינות) נקבע לפי המצב במשחק הראשי
   const role = G.roleName || (mk ? (G.inGov ? 'חבר/ת כנסת בקואליציה' : 'חבר/ת כנסת באופוזיציה') : 'מועמד/ת לכנסת');
-  return { ok: true, name: (G.real && G.real.name) || G.name || (party && party.l) || 'אזרח/ית', party: key || '', color: party && party.c, role, real: !!G.real, k: G.n, y: G.y, mk };
+  return { ok: true, name: (G.real && G.real.name) || G.name || (party && party.l) || 'אזרח/ית', party: key || '', color: party && party.c, role, real: !!G.real, k: G.n, y: G.y, mk, inGov: !!G.inGov, roleId: G.role || '', st: G.st || null, cred: typeof G.cred === 'number' ? G.cred : .5, stab: G.stab, laws: (G.laws || []).filter(l => l && l.k === G.n).slice(-6).map(l => ({ t: String(l.t || ''), o: String(l.o || '') })) };
 }
 const WHO = gate();
 if (!WHO.ok) { $('#start').hidden = true; $('#locked').hidden = false; $('#lockwhy').textContent = WHO.why; await new Promise(() => { }) }
@@ -154,10 +157,11 @@ const pmrem = new THREE.PMREMGenerator(renderer); let envRT = null, envElev = 99
 const HDR = { day: 'quarry_01_1k.hdr', gold: 'venice_sunset_1k.hdr', night: 'moonless_golf_1k.hdr', city: 'royal_esplanade_1k.hdr' }, hdrCache = {}; let hdrBand = null, hdrBg = ls.get('olam-hdrbg', false);
 function loadHDR(band) { if (!hdrCache[band]) hdrCache[band] = new Promise(res => new RGBELoader().load('olam/hdri/' + HDR[band], t => { t.mapping = THREE.EquirectangularReflectionMapping; res({ tex: t, env: pmrem.fromEquirectangular(t).texture }) }, undefined, () => res(null))); return hdrCache[band] }
 async function hdrFor(e) { const band = e > 14 ? 'day' : e > -4 ? 'gold' : 'night'; if (band === hdrBand) return; hdrBand = band; const h = await loadHDR(band); if (!h || hdrBand !== band) return; scene.environment = h.env; if (hdrBg) { scene.background = h.tex; scene.backgroundIntensity = band === 'night' ? .6 : 1 } }
-let composer = null, bloom = null, gtao = null;
+let composer = null, bloom = null, gtao = null, bokeh = null;
 function setupPost() {
   composer = new EffectComposer(renderer); composer.addPass(new RenderPass(scene, camera));
   if (HIGH) { gtao = new GTAOPass(scene, camera, innerWidth, innerHeight); gtao.blendIntensity = .85; gtao.updateGtaoMaterial({ radius: .6, distanceExponent: 1.2, thickness: 1.5, scale: 1, samples: 12 }); composer.addPass(gtao) } else gtao = null;
+  bokeh = new BokehPass(scene, camera, { focus: 40, aperture: .0007, maxblur: .007 }); bokeh.enabled = false; composer.addPass(bokeh);
   bloom = new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), .32, .45, .9); composer.addPass(bloom); composer.addPass(new OutputPass());
   composer.setPixelRatio(renderer.getPixelRatio()); composer.setSize(innerWidth, innerHeight);
 }
@@ -307,12 +311,12 @@ if (!('environmentIntensity' in scene)) Object.defineProperty(scene, 'environmen
 const P = { x: 0, y: 50, z: 0, yaw: 0, pitch: -.05, vy: 0, fly: false, ground: false };
 function spawn() { if (CITY) { P.x = CITY.x + 6; P.z = CITY.z + 6; P.y = CITY.h + 2; P.yaw = Math.PI * .75; P.pitch = -.05; return } const r = rng(SEED); for (let t = 0; t < 400; t++) { const x = (r() - .5) * 6000, z = (r() - .5) * 6000, h = height(x, z); if (h > 8 && h < 70 && forest(x, z) < .6) { P.x = x; P.z = z; P.y = h + 1.7; P.yaw = r() * 6.28; return } } P.x = P.z = 0; P.y = Math.max(height(0, 0), 0) + 30 }
 const keys = {}; let look = { dx: 0, dy: 0 }, joy = { x: 0, y: 0 }, tUp = false, tDn = false; const INPUT = { joy, up: false, down: false, orbit: 0 };
-addEventListener('keydown', e => { if (e.target.tagName === 'INPUT' && e.code !== 'Escape') return; keys[e.code] = true; if (e.code === 'KeyG' && started && !ctx.paused && !ctx.hero?.car) toggleFly(); if (['Space', 'ArrowUp', 'ArrowDown'].includes(e.code)) e.preventDefault() });
+addEventListener('keydown', e => { if (e.target.tagName === 'INPUT' && e.code !== 'Escape') return; keys[e.code] = true; if (e.code === 'KeyG' && started && !ctx.paused && !ctx.hero?.car) toggleFly(); if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code) && started) e.preventDefault() });
 addEventListener('keyup', e => keys[e.code] = false);
 addEventListener('blur', () => { for (const k in keys) keys[k] = false });
-canvas.addEventListener('click', () => { if (!TOUCH && started && document.pointerLockElement !== canvas) canvas.requestPointerLock?.() });
-document.addEventListener('pointerlockchange', () => { $('#cross').hidden = document.pointerLockElement !== canvas });
-addEventListener('mousemove', e => { if (document.pointerLockElement === canvas && Math.abs(e.movementX) < 300 && Math.abs(e.movementY) < 300) { look.dx += e.movementX; look.dy += e.movementY } });  // קפיצות ענק בתזוזה הראשונה אחרי נעילת העכבר מתעלמים מהן
+/* בלי סיבוב עכבר ובלי נעילת סמן: הסמן חופשי תמיד לממשק, והמצלמה מסתובבת בחיצים */
+if (document.pointerLockElement) document.exitPointerLock?.();
+function arrowLook(dt) { const yaw = (keys.ArrowRight ? 1 : 0) - (keys.ArrowLeft ? 1 : 0), pit = (keys.ArrowDown ? 1 : 0) - (keys.ArrowUp ? 1 : 0); look.ax = (look.ax || 0) + (yaw - (look.ax || 0)) * Math.min(1, dt * 9); look.ay = (look.ay || 0) + (pit - (look.ay || 0)) * Math.min(1, dt * 9); look.dx += look.ax * 1050 * dt; look.dy += look.ay * 560 * dt }
 function toggleFly() { P.fly = !P.fly; P.vy = 0; $('#mode').textContent = P.fly ? '✈️ טיסה' : '🚶 הליכה'; $('#fly').setAttribute('aria-pressed', P.fly); $('#fly').textContent = P.fly ? '🚶 הליכה' : '✈️ טיסה'; $('#tfly').textContent = P.fly ? '🚶' : '✈️'; say(P.fly ? 'מצב טיסה' : 'מצב הליכה') }
 $('#fly').onclick = () => { if (!ctx.hero?.car) toggleFly() }; $('#tfly').onclick = () => { if (!ctx.hero?.car) toggleFly() };
 // מגע: ג'ויסטיק משמאל, מבט בגרירה מימין
@@ -358,7 +362,7 @@ const DIRS = ['צ', 'צ־מז', 'מז', 'ד־מז', 'ד', 'ד־מע', 'מע', '�
 // 24 תוויות × 45px = 1080px לסיבוב שלם (כל 15° תווית)
 $('#cs').innerHTML = Array.from({ length: 72 }, (_, i) => { const k = i % 24; return `<span class="${k % 3 === 0 ? 'c' : ''} ${k === 0 ? 'n' : ''}">${k % 3 === 0 ? DIRS[k / 3] : '·'}</span>` }).join('');
 function hud() { let hd = ((-P.yaw * 180 / Math.PI) % 360 + 360) % 360; const px = hd / 15 * 45 + 1080; $('#cs').style.transform = `translateX(${-px - 22.5 + $('#comp').clientWidth / 2}px)`;
-  const a = Math.round(P.y - 1.7), w = ground(P.x, P.z) < -.3 && !P.fly; $('#alt').textContent = ctx.mode === 'abroad' ? '🌍 ' + ({ washington: 'וושינגטון', london: 'לונדון', brussels: 'בריסל' }[ctx.PS.location] || 'חו״ל') : w ? '🌊 במים' : `גובה ${a} מ׳` }
+  const a = Math.round(P.y - 1.7), w = ground(P.x, P.z) < -.3 && !P.fly; $('#alt').textContent = ctx.mode === 'abroad' ? '🌍 ' + (CITIES[ctx.PS.location]?.he || 'חו״ל') : w ? '🌊 במים' : `גובה ${a} מ׳` }
 let msgT; function say(t) { const m = $('#msg'); m.textContent = t; m.classList.add('on'); clearTimeout(msgT); msgT = setTimeout(() => m.classList.remove('on'), 1600) }
 
 /* ======================= פקדים ======================= */
@@ -378,11 +382,13 @@ addEventListener('resize', resize);
 scene.add(camera);
 const ctx = window.__ctx = { THREE, scene, camera, renderer, P, keys, TOUCH, ls, say, sunDir, mode: 'world', t: 0, paused: false, started: false, gameHours: ls.get('olam-gh', 0),
   get HIGH() { return HIGH }, get CITY() { return CITY }, set CITY(v) { }, get AIR() { return AIR }, set AIR(v) { }, get SEED() { return SEED }, set SEED(v) { },
-  height, ground, blocked, surf, collide, colliders, input: INPUT, REAL: WHO.real, WHO, look: { tie: WHO.color ? new THREE.Color(WHO.color).getHex() : 0x1f4fbf }, locked: () => document.pointerLockElement === canvas,
+  height, ground, blocked, surf, collide, colliders, input: INPUT, REAL: WHO.real, WHO, look: { tie: WHO.color ? new THREE.Color(WHO.color).getHex() : 0x1f4fbf }, locked: () => started && !ctx.paused, canvas,
   night: () => 1 - smooth(-4, 6, THREE.MathUtils.radToDeg(Math.asin(sunDir.y))),
   terrainMeshes() { const out = []; for (const [, c] of chunks) { const dx = c.cx * CS + CS / 2 - P.x, dz = c.cz * CS + CS / 2 - P.z; if (Math.hypot(dx, dz) < 450) out.push(c.grp.children[0]) } return out },
   setWorldVisible(v) { terrainRoot.visible = v; city.root.visible = v },
   audio() { return window.__ac || (window.__ac = new (window.AudioContext || window.webkitAudioContext)()) },
+  setDOF(on, focus) { if (!bokeh) return; bokeh.enabled = !!on; if (on && focus) bokeh.uniforms.focus.value = focus },
+  sleep() { const h = (7 - hour + 24) % 24 || 24; hour = 7; ctx.gameHours += h; applyTime(true) },
   respawn() { ctx.clearPolice(); ctx.mode = 'world'; ctx.setWorldVisible(true); abroad.leave(); spawn() },
   arriveHome() { ctx.mode = 'world'; ctx.setWorldVisible(true); ctx.PS.location = 'israel'; const s = city.airportSpawn; P.x = s.x; P.z = s.z; P.y = ground(s.x, s.z) + 2; P.fly = false; ctx.news(`${ctx.PS.name} נחת/ה בחזרה בנתב״ג`); say('ברוכים השבים לישראל') }
 };
@@ -392,6 +398,7 @@ const flight = initFlight(ctx); ctx.flight = flight;
 const abroad = initAbroad(ctx); ctx.abroad = abroad;
 const interiors = initInteriors(ctx); ctx.interiors = interiors;
 const missions = initMissions(ctx);
+const WS = initWorldState(ctx); ctx.WS = WS;
 ctx.PS.name = !WHO.mk || /^ח[״"]כ/.test(WHO.name) ? WHO.name : 'ח״כ ' + WHO.name; ctx.MK = WHO.mk; if (!WHO.mk) { ctx.PS.immunity = false } else if (!ctx.PS.impeached && ctx.PS.support >= 35) ctx.PS.immunity = true; let hero = null;
 
 /* ======================= לולאה ======================= */
@@ -399,16 +406,17 @@ let started = false, last = performance.now(), saveT = 0;
 function frame(now) {
   const dt = Math.max(0, Math.min(.05, (now - last) / 1000)); last = Math.max(last, now);
   ctx.t += dt;
-  if (ctx.mode === 'globe') { flight.update(dt); flight.render(renderer); requestAnimationFrame(frame); return }
+  document.body.classList.toggle('flying', ctx.mode === 'globe' || ctx.mode === 'pick' || ctx.mode === 'takeoff');
+  if (ctx.mode === 'globe' || ctx.mode === 'pick') { flight.update(dt); flight.render(renderer); requestAnimationFrame(frame); return }
   if (started && !ctx.paused) { if (auto) { hour = (hour + dt / 40) % 24; ctx.gameHours += dt / 40; applyTime() } }
-  if (ctx.mode === 'takeoff') flight.update(dt); else if (hero) { if (started && !ctx.paused) { hero.look(look.dx, look.dy); look.dx = look.dy = 0; hero.update(dt) } else hero.update(0) }
-  if (started && !ctx.paused) { if (ctx.mode === 'abroad') abroad.update(dt); else city.update(dt, ctx.t); combat.update(dt); interiors.update(dt) } if (started) missions.update(dt);
+  if (ctx.mode === 'takeoff') flight.update(dt); else if (hero) { if (started && !ctx.paused) { arrowLook(dt); hero.look(look.dx, look.dy); look.dx = look.dy = 0; hero.update(dt) } else hero.update(0) }
+  if (started && !ctx.paused) { if (ctx.mode === 'abroad') abroad.update(dt); else city.update(dt, ctx.t); combat.update(dt); interiors.update(dt); WS.update(dt) } if (started) missions.update(dt);
   { const k = sunDir.y >= 0 ? 600 : -600; sun.position.set(P.x + sunDir.x * k, P.y + Math.max(80, sunDir.y * k), P.z + sunDir.z * k) }
   sun.target.position.set(P.x, P.y, P.z);
   stars.position.copy(camera.position); stars.rotation.y = hour / 24 * Math.PI * 2;
   water.position.set(Math.round(P.x / 50) * 50, 0, Math.round(P.z / 50) * 50); wN.offset.set(now * .000006, now * .000004);
   if (ctx.mode !== 'abroad') updateChunks(P.x, P.z, started ? 5 : 2);
-  if (composer) composer.render(dt); else renderer.render(scene, camera); hud();
+  if (composer) composer.render(dt); else renderer.render(scene, camera); hud(); { const st = $('#stam'), H = ctx.hero; if (st && H) { st.classList.toggle('on', started && !H.car && H.stam < 99.5); st.classList.toggle('low', !!H.winded); st.firstChild.style.transform = `scaleX(${H.stam / 100})` } } { const cr = $('#cross'); if (cr) cr.hidden = !(started && ctx.PS.armed && ctx.mode === 'world' && !ctx.hero?.car) }
   if (started && (saveT += dt) > 3) { saveT = 0; ls.set('olam-hour', hour); ls.set('olam-gh', ctx.gameHours) }
   requestAnimationFrame(frame);
 }
@@ -424,7 +432,7 @@ function frame(now) {
   renderer.compile(scene, camera);
   requestAnimationFrame(frame);
   const go = $('#go'); go.disabled = false; go.textContent = 'יוצאים לעולם'; go.focus();
-  go.onclick = () => { $('#start').hidden = true; started = ctx.started = true; last = performance.now(); if (!TOUCH) canvas.requestPointerLock?.() };
+  go.onclick = () => { $('#start').hidden = true; started = ctx.started = true; last = performance.now(); canvas.focus?.() };
   $('#who').innerHTML = `<b>${esc(ctx.PS.name)}</b><br>${esc(WHO.role)}${WHO.party ? ' · ' + esc(WHO.party) : ''}${WHO.k ? ` · הכנסת ה-${WHO.k} (${WHO.y})` : ''}${WHO.real ? '<br><small>חבר/ת כנסת אמיתי/ת: בעולם הפתוח אין לכם נשק ואין עבירות</small>' : ''}`;
   window.__olam = { P, height, chunks, ctx, setHour: h => { hour = h; applyTime(true) }, render: () => renderer.render(scene, camera), get started() { return started }, renderer };
 })();

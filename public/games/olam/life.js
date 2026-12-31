@@ -113,6 +113,15 @@ export function vehicle(kind = 'car', color = 0xcc3333) {
   else if (kind === 'suv') { add(new THREE.BoxGeometry(2, 1, 4.7), color, 0, 1.05, 0, { roughness: .35, metalness: .3 }); add(new THREE.BoxGeometry(1.86, .8, 2.9), 0x1a2433, 0, 1.95, -.3, glass); add(new THREE.BoxGeometry(1.7, .08, 2.2), 0x222222, 0, 2.4, -.3);[-1.55, 1.55].forEach(z => [-.95, .95].forEach(x => add(WHEEL, 0x111111, x, .42, z))) }
   else if (kind === 'sport') { add(new THREE.BoxGeometry(1.95, .55, 4.5), color, 0, .62, 0, { roughness: .25, metalness: .5 }); add(new THREE.BoxGeometry(1.5, .45, 1.7), 0x10161f, 0, 1.08, -.4, glass); add(new THREE.BoxGeometry(1.9, .06, .4), color, 0, 1.05, -2.1, { roughness: .25, metalness: .5 });[-1.45, 1.45].forEach(z => [-.9, .9].forEach(x => add(WHEEL, 0x111111, x, .36, z))) }
   else { add(new THREE.BoxGeometry(1.8, .75, 4.3), color, 0, .8, 0, { roughness: .35, metalness: .3 }); add(new THREE.BoxGeometry(1.6, .65, 2.2), kind === 'cab' ? color : 0x1a2433, 0, 1.45, -.2, kind === 'cab' ? { roughness: .35 } : glass); if (kind === 'cab') add(new THREE.BoxGeometry(1.62, .4, 2.1), 0x1a2433, 0, 1.5, -.2, glass);[-1.4, 1.4].forEach(z => [-.85, .85].forEach(x => add(WHEEL, 0x111111, x, .36, z))) }
+  // דלת הנהג (נפתחת), הגה, ודמות יושבת שמופיעה כשאתם נוהגים
+  const D = { car: [1.8, .8, .72, 1.45], cab: [1.8, .8, .72, 1.45], police: [1.9, .85, .78, 1.55], suv: [2, 1.05, .98, 1.95], sport: [1.95, .62, .52, 1.08] }[kind];
+  if (D) { const [w, y, h, roof] = D, pv = new THREE.Group(); pv.position.set(w / 2 + .02, y, .62); const body = g.children.find(o => o.isMesh);
+    const pn = new THREE.Mesh(new THREE.BoxGeometry(.05, h, 1.2).translate(0, 0, -.6), body ? body.material : mat(color)); pn.castShadow = true; pv.add(pn);
+    const win = new THREE.Mesh(new THREE.BoxGeometry(.04, Math.max(.3, roof - y - h / 2 - .08), 1.05).translate(0, (roof - y) / 2 + h / 4, -.62), mat(0x1a2433, glass)); win.material = win.material.clone(); win.material.transparent = true; win.material.opacity = .55; pv.add(win);
+    const hd = new THREE.Mesh(new THREE.BoxGeometry(.05, .04, .18).translate(.03, .12, -.95), mat(0xb8bcc4, { metalness: .8, roughness: .3 })); pv.add(hd); g.add(pv); g.userData.door = pv;
+    const sw = new THREE.Mesh(new THREE.TorusGeometry(.17, .025, 6, 18), mat(0x151515)); sw.position.set(.4, y + h / 2 + .12, .38); sw.rotation.x = -.35; g.add(sw); g.userData.wheel = sw;
+    const dr = new THREE.Group(), suit = new THREE.MeshStandardMaterial({ color: 0x1d2336, roughness: .7 }); const t = new THREE.Mesh(new THREE.BoxGeometry(.42, .5, .26), suit); t.position.y = .25; const hdm = new THREE.Mesh(new THREE.SphereGeometry(.12, 12, 10), mat(0xd9b08a)); hdm.position.y = .62; const hair = new THREE.Mesh(new THREE.SphereGeometry(.125, 12, 8, 0, Math.PI * 2, 0, 1.3), mat(0x2a211b)); hair.position.y = .65;
+    const ar = new THREE.Mesh(new THREE.BoxGeometry(.5, .1, .1), suit); ar.position.set(0, .38, .2); dr.add(t, hdm, hair, ar); dr.position.set(.4, y + h / 2 - .2, -.15); dr.visible = false; g.add(dr); g.userData.driver = dr; dr.userData.suit = suit }
   return g;
 }
 export class Traffic {

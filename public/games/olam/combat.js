@@ -78,7 +78,7 @@ body.newsup #bar{bottom:52px}body.newsup #touch #joy,body.newsup #tbtn,body.news
     border: ['ניסיון יציאה מהארץ נחסם: {name} עוכב/ה בביקורת הגבולות בנתב״ג', 'דרמה בנתב״ג: {name} לא הורשה/תה לעלות למטוס'],
     speech: ['נאום במליאה: {name} זוכה לתשואות, עלייה בסקרים', 'סקר בזק אחרי הנאום של {name}: התמיכה עולה'],
   };
-  function news(kind, extra) { const L = HL[kind] || [kind]; NEWSQ.push(fill(extra || L[Math.random() * L.length | 0])); if (!newsBusy) nextNews() }
+  function news(kind, extra) { const L = HL[kind] || [kind]; const tx = fill(extra || L[Math.random() * L.length | 0]); NEWSQ.push(tx); try { ctx.onNews?.(tx) } catch (e) { } if (!newsBusy) nextNews() }
   function nextNews() {
     const t = NEWSQ.shift(); if (!t) { newsBusy = false; $('#news').classList.remove('on'); document.body.classList.remove('newsup'); return }
     newsBusy = true; const el = $('#newst'); el.classList.remove('go'); el.textContent = t; $('#news').classList.add('on'); document.body.classList.add('newsup');
@@ -287,7 +287,6 @@ body.newsup #bar{bottom:52px}body.newsup #touch #joy,body.newsup #tbtn,body.news
   let cur = null;
   function trigs() { const m = ctx.missionTriggers ? ctx.missionTriggers() : []; return ctx.mode === 'abroad' ? (ctx.abroad?.triggers || []) : ctx.mode === 'world' ? [...m, ...(ctx.interiors ? ctx.interiors.triggers() : []), ...ctx.city.triggers] : [] }
   function interact() { if (!cur || ctx.paused) return; ACT[cur.id]?.(cur) }
-  const DEST = { washington: ['וושינגטון', 'ארצות הברית'], london: ['לונדון', 'בריטניה'], brussels: ['בריסל', 'בלגיה'] };
   const ACT = {
     knesset() {
       if (!ctx.MK && !PS.impeached) { ctx.say('רק חברי כנסת נואמים במליאה. אתם מוזמנים לשבת ביציע'); return }
@@ -303,9 +302,7 @@ body.newsup #bar{bottom:52px}body.newsup #touch #joy,body.newsup #tbtn,body.news
       if (PS.wanted > 0) { news('border'); raise(PS.wanted + 1); const [x, z] = spawnSpot(20, 40); spawnCop(x, z); spawnCop(x + 2, z + 1); ctx.say('🚨 הדרכון סומן! האבטחה בדרך'); return }
       if (PS.banned()) { news('border'); ctx.say(`🛂 צו עיכוב יציאה מהארץ בתוקף · עוד ${Math.ceil(PS.banUntil - H())} שעות`); return }
       if (PS.armed) { ctx.say('אי אפשר לעבור ביקורת עם נשק שלוף · Q לנרתיק'); return }
-      modal(`<h1>ביקורת דרכונים</h1><p>הדרכון הדיפלומטי שלכם תקין. לאן טסים, ולמה?</p>`, [
-        ...Object.entries(DEST).map(([k, [c, n]]) => [`🏛️ שליחות דיפלומטית ל${c}`, () => board(k, 'diplomatic'), false, n]),
-        ...Object.entries(DEST).map(([k, [c]]) => [`🏖️ חופשה ב${c}`, () => board(k, 'vacation')]), ['ביטול']]);
+      ctx.say('🛂 הדרכון הדיפלומטי תקין · בחרו יעד על הגלובוס'); ctx.pickDestination((k, purpose) => board(k, purpose), () => ctx.say('חזרתם לטרמינל'));
     },
     gate() {
       if (!PS.boarding) { ctx.say('צריך לעבור קודם בביקורת הדרכונים'); return }
@@ -320,7 +317,7 @@ body.newsup #bar{bottom:52px}body.newsup #touch #joy,body.newsup #tbtn,body.news
   addEventListener('keydown', e => { if (ctx.paused || !ctx.started || e.target.tagName === 'INPUT') return;
     if (e.code === 'KeyQ' || e.code === 'Digit1') setArmed(!PS.armed); if (e.code === 'KeyR') reload(); if (e.code === 'KeyE') interact();
     if (e.code === 'KeyH' && PS.wanted > 0) { if (cops.some(o => o.st === 'chase' && Math.hypot(o.x - ctx.P.x, o.z - ctx.P.z) < 25)) arrest('surrender'); else ctx.say('אין שוטרים קרובים להסגיר את עצמכם אליהם') } });
-  addEventListener('mousedown', e => { if (!ctx.locked() || ctx.paused) return; if (e.button === 0) { fire(); if (W() === 'rifle') autoFire = true } if (e.button === 2 && PS.armed) aiming = true });
+  addEventListener('mousedown', e => { if (!ctx.locked() || ctx.paused || e.target !== ctx.canvas) return; if (e.button === 0) { fire(); if (W() === 'rifle') autoFire = true } if (e.button === 2 && PS.armed) aiming = true });
   addEventListener('mouseup', e => { if (e.button === 2) aiming = false; if (e.button === 0) autoFire = false });
   addEventListener('contextmenu', e => { if (ctx.started) e.preventDefault() });
   let autoFire = false;
@@ -337,7 +334,7 @@ body.newsup #bar{bottom:52px}body.newsup #touch #joy,body.newsup #tbtn,body.news
     // כלי נשק: שליפה, כיוון, רתע
     draw += ((PS.armed ? 1 : 0) - draw) * Math.min(1, dt * 10); aim += ((aiming ? 1 : 0) - aim) * Math.min(1, dt * 12); kick = Math.max(0, kick - dt * 9);
     gun.visible = draw > .02 && ctx.mode === 'world' && !(ctx.hero && ctx.hero.tp()) && !ctx.hero?.car; gun.position.copy(DOWN).lerp(HIP, draw).lerp(AIM, aim * draw); gun.position.z += kick * .05; gun.rotation.x = kick * .25 + (reloading > 0 ? Math.sin(reloading * 2) * .6 : 0); gun.rotation.y = -.16 * (1 - aim); gun.rotation.z = .05 * (1 - aim);
-    const fov = 65 - 23 * aim; if (Math.abs(ctx.camera.fov - fov) > .05) { ctx.camera.fov = fov; ctx.camera.updateProjectionMatrix() }
+    if (ctx.mode === 'world' || ctx.mode === 'abroad') { const fov = (ctx.hero?.car ? 65 : ctx.hero?.fovWant || 65) - 23 * aim, cf = ctx.camera.fov; if (Math.abs(cf - fov) > .05) { ctx.camera.fov = cf + (fov - cf) * Math.min(1, dt * 9); ctx.camera.updateProjectionMatrix() } }
     for (let i = FX.length - 1; i >= 0; i--) { const f = FX[i]; f.t += dt; f.up(dt, Math.min(1, f.t / f.life)); if (f.t >= f.life) { ctx.scene.remove(f.o); f.o.geometry?.dispose?.(); FX.splice(i, 1) } }
     updatePolice(dt);
     if (PS.wanted === 0 && PS.health < 100) PS.health = Math.min(100, PS.health + dt * 6);
@@ -346,7 +343,7 @@ body.newsup #bar{bottom:52px}body.newsup #touch #joy,body.newsup #tbtn,body.news
     // נקודת פעולה קרובה
     cur = null; for (const t of trigs()) if (Math.hypot(t.x - ctx.P.x, t.z - ctx.P.z) < t.r && !ctx.P.fly) { cur = t; break }
     const nc = !cur && ctx.hero && !ctx.hero.car && !ctx.P.fly && ctx.mode === 'world' ? ctx.hero.nearCar() : null;
-    if (cur) set('prompt', `<kbd>${ctx.TOUCH ? '✋' : 'E'}</kbd>${cur.label}`, true); else if (nc) set('prompt', `<kbd>${ctx.TOUCH ? '🚗' : 'F'}</kbd>${nc.official ? 'לנסוע ברכב השרד' : ctx.REAL ? 'זה לא הרכב שלכם' : nc.police ? 'להשתלט על הניידת (עבירה!)' : nc.owned ? 'להיכנס לרכב' : 'לקחת את הרכב (עבירה!)'}`, true); else if (ctx.hero?.car) set('prompt', `<kbd>${ctx.TOUCH ? '🚗' : 'F'}</kbd>יציאה מהרכב · ${Math.round(Math.abs(ctx.hero.car.speed) * 3.6)} קמ״ש`, true); else $('#prompt').hidden = true;
+    if (cur) set('prompt', `<kbd>${ctx.TOUCH ? '✋' : 'E'}</kbd>${cur.label}`, true); else if (nc) set('prompt', `<kbd>${ctx.TOUCH ? '🚗' : 'F'}</kbd>${nc.official ? 'לנסוע ברכב השרד' : ctx.REAL ? 'זה לא הרכב שלכם' : nc.police ? 'להשתלט על הניידת (עבירה!)' : nc.owned ? 'להיכנס לרכב' : 'לקחת את הרכב (עבירה!)'}`, true); else if (ctx.hero?.car) set('prompt', `<kbd>${ctx.TOUCH ? '🚗' : 'F'}</kbd>יציאה מהרכב · ${Math.round(Math.abs(ctx.hero.car.speed) * 3.6)} קמ״ש · הילוך ${ctx.hero.gear || 'N'} · ${Math.round((ctx.hero.rpm || 800) / 100) * 100} סל״ד`, true); else $('#prompt').hidden = true;
     if (ctx.TOUCH) $('#tc').hidden = !(nc || ctx.hero?.car);
     if (ctx.TOUCH) $('#te').hidden = !cur;
     hud();

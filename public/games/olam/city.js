@@ -81,6 +81,12 @@ export function initCity(ctx) {
     const SHOPS = [['guns', 'נשקייה', 'Gun Shop', '#3d2b1f'], ['suits', 'חליפות לכנסת', 'Suits', '#1d2a5a'], ['cars', 'סוכנות רכב', 'Car Dealer', '#8a1c1c'], ['special', 'הכל לפוליטיקאי', 'Specials', '#2b5d2b']];
     C.buildings.slice().sort((a, b) => Math.hypot(a.door.x - cx - 30, a.door.z - cz - 30) - Math.hypot(b.door.x - cx - 30, b.door.z - cz - 30)).filter(b => b.w > 14 && b.d > 14).slice(0, 4).forEach((b, k) => {
       const [type, he, en, bg] = SHOPS[k]; b.type = type; b.label = he; const sg = sign([he, en], 8, 1.8, { bg, size: 72 }); sg.position.set(b.door.x + b.door.nx * .12, H + 4.6, b.door.z + b.door.nz * .12); sg.rotation.y = Math.atan2(b.door.nx, b.door.nz); root.add(sg) });
+    // לשכה ליד הכנסת, הבית שלכם ליד הכיכר, ודירות מגורים בשאר הבניינים
+    { const lob = C.buildings.filter(b => b.type === 'lobby'), K = C.knessetDoor, lab = (b, he, en, bg) => { const sg = sign([he, en], 6.5, 1.5, { bg, size: 66 }); sg.position.set(b.door.x + b.door.nx * .12, H + 3.9, b.door.z + b.door.nz * .12); sg.rotation.y = Math.atan2(b.door.nx, b.door.nz); root.add(sg) };
+      if (K) { const off = lob.filter(b => b.w > 11 && b.d > 11).sort((a, b) => Math.hypot(a.x - K.x, a.z - K.z) - Math.hypot(b.x - K.x, b.z - K.z))[0]; if (off) { off.type = 'office'; off.label = 'הלשכה שלכם'; lab(off, 'הלשכה', 'Office', '#3b2f5a') } }
+      const rest = lob.filter(b => b.type === 'lobby' && b.w > 10 && b.d > 10).sort((a, b) => Math.hypot(a.x - cx, a.z - cz) - Math.hypot(b.x - cx, b.z - cz));
+      if (rest[2]) { rest[2].type = 'home'; rest[2].label = 'הבית שלכם'; lab(rest[2], 'הבית שלכם', 'Home', '#2d5a3b'); C.home = rest[2] }
+      rest.slice(3).forEach(b => { if (rnd() < .45) { b.type = 'apartment'; b.label = 'בניין מגורים' } }) }
     // פתחי דלתות על החזיתות (מיזוג לרשת אחת)
     const dg = doors.map(d => new THREE.PlaneGeometry(2.4, 3).rotateY(Math.atan2(d.nx, d.nz)).translate(d.x + d.nx * .06, H + .3 + 1.5, d.z + d.nz * .06));
     if (dg.length) { const dm = new THREE.Mesh(merge(dg), new THREE.MeshStandardMaterial({ color: 0x1a1410, roughness: .4, metalness: .3, emissive: 0xffd9a0, emissiveIntensity: 0 })); root.add(dm); C.doorMat = dm.material }

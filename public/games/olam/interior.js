@@ -64,6 +64,26 @@ export function initInteriors(ctx) {
       if (b.type === 'cars') CATALOG.cars.forEach((c, i) => { const q = inward(4.5, -6 + i * 6); const v = vehicle(c.kind, c.col); v.position.set(q.x, H, q.z); v.rotation.y = Math.atan2(D.nx, D.nz) + Math.PI / 2; g.add(v) });
       if (b.type === 'special') for (let i = 0; i < 3; i++) { const q = inward(3.2, -4 + i * 4); box(D.nz ? 2.2 : .5, 1.8, D.nz ? .5 : 2.2, mat(0xd8cfc0), q.x, q.z) }
     }
+    const screen = (x, z, w, h, y, ang) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshStandardMaterial({ color: 0x0a1630, emissive: 0x3a6cff, emissiveIntensity: .35 })); m.position.set(x, H + y, z); m.rotation.y = ang; g.add(m); return m };
+    const face = Math.atan2(D.nx, D.nz); // כיוון שפונה אל הדלת
+    if (b.type === 'office') { // לשכה: עמדות עבודה, מזכירות, והשולחן שלכם בקצה
+      const dk = mat(0x6b4a2e, { roughness: .5 }), ch = mat(0x1d1f24, { roughness: .6 });
+      for (let r = 0; r < 2; r++) for (let i = -1; i <= 1; i++) { const q = inward(4 + r * 3.4, i * 3.4); box(D.nz ? 1.8 : .9, .76, D.nz ? .9 : 1.8, dk, q.x, q.z); box(.5, .5, .5, ch, q.x + D.nx * .9, q.z + D.nz * .9, 0, false); screen(q.x - D.nx * .3, q.z - D.nz * .3, .6, .38, 1.05, face) }
+      const sec = inward(2.6, D.nz ? -hw + 2 : -hd + 2); clerk(sec.x, sec.z, { shirt: 0x8a3b5c, hair: 0x2a1a10 });
+      const my = inward(Math.min(hw, hd) * 1.6 - 1.6); box(D.nz ? 3 : 1.3, .8, D.nz ? 1.3 : 3, mat(0x3a2414, { roughness: .35 }), my.x, my.z);
+      const np = sign([ctx.PS.name], 1.4, .3, { bg: '#d8c18a', fg: '#2a1a0a', size: 64 }); np.position.set(my.x + D.nx * .67, H + .9, my.z + D.nz * .67); np.rotation.y = face; g.add(np);
+      const fl = sign(['🇮🇱'], .8, .6, { bg: '#ffffff00', size: 90 }); fl.position.set(my.x - D.nx * 1.2, H + 2.4, my.z - D.nz * 1.2); fl.rotation.y = face; g.add(fl);
+      const t = inward(Math.min(hw, hd) * 1.6 - 3.2); trig.push({ id: 'desk', x: t.x, z: t.z, r: 2.2, label: 'לשבת לשולחן: החלטה בלשכה' });
+    }
+    if (b.type === 'home' || b.type === 'apartment') { // דירה: סלון עם ספה וטלוויזיה, מטבח, וחדר שינה
+      const so = mat(b.type === 'home' ? 0x3d5a80 : 0x7a5a3a, { roughness: .9 }), q = inward(5), tv = inward(Math.min(hw, hd) * 1.6 - 1);
+      box(D.nz ? 3 : 1, .45, D.nz ? 1 : 3, so, q.x, q.z); box(D.nz ? 3 : .25, .5, D.nz ? .25 : 3, so, q.x + D.nx * .45, q.z + D.nz * .45, .45);
+      box(D.nz ? 2 : .5, .5, D.nz ? .5 : 2, mat(0x2a2a2a), tv.x, tv.z); const tvs = sign(['חדשות · מבזק', String(ctx.WS?.headlines?.[0] || 'המהדורה המרכזית').slice(0, 34)], 1.9, 1.05, { bg: '#0c1a3a', size: 44 }); tvs.material.emissiveMap = tvs.material.map; tvs.material.emissiveIntensity = .7; tvs.material.side = THREE.FrontSide; tvs.position.set(tv.x + D.nx * .06, H + 1.15, tv.z + D.nz * .06); tvs.rotation.y = face; g.add(tvs);
+      const kc = inward(2, D.nz ? hw - 1.2 : hd - 1.2); box(D.nz ? .8 : 4, .9, D.nz ? 4 : .8, mat(0xe8e4da, { roughness: .3 }), kc.x, kc.z);
+      const bd = inward(Math.min(hw, hd) * 1.2, D.nz ? -hw + 2.2 : -hd + 2.2); box(2.1, .5, 2.4, mat(0xf2f2f2), bd.x, bd.z); box(2.1, .9, .2, mat(0x5a3d26), bd.x - D.nx * 1.2, bd.z - D.nz * 1.2, 0);
+      if (b.type === 'home') trig.push({ id: 'bed', x: bd.x, z: bd.z, r: 2.4, label: 'לישון עד הבוקר (בריאות מלאה)' });
+      else { const r = inward(4.2, D.nz ? -2 : 2); clerk(r.x, r.z, { shirt: [0x6a8f3a, 0xb2553a, 0x3a6a8f][Math.random() * 3 | 0] }) }
+    }
     if (b.type === 'knesset') { // מליאה: שורות מושבים בחצי עיגול ודוכן נואמים
       const cz = b.z - 4; const wood = mat(0x6b4a2e, { roughness: .55 }), seat = mat(0x2f5d8a, { roughness: .8 });
       for (let r = 0; r < 4; r++) { const R = 8 + r * 2.6; for (let k = 0; k <= 10; k++) { const a = Math.PI * (k / 10), x = b.x + Math.cos(a) * R, z = cz + Math.sin(a) * R * .8 - 2; const s = new THREE.Mesh(new THREE.BoxGeometry(1.2, .5 + r * .5, .8), seat); s.position.set(x, H + (.5 + r * .5) / 2, z); s.rotation.y = -a + Math.PI / 2; s.castShadow = true; g.add(s) } }
@@ -72,14 +92,42 @@ export function initInteriors(ctx) {
     }
     ctx.scene.add(g); return { b, g, walls, trig };
   }
+  /* ===== דלת כניסה פיזית: שתי כנפיים שנפתחות פנימה כשמתקרבים ===== */
+  const door = new THREE.Group(), leafM = new THREE.MeshStandardMaterial({ color: 0x9fb4c8, roughness: .08, metalness: .5, transparent: true, opacity: .55 }), frameM = mat(0x2a2d33, { metalness: .7, roughness: .35 });
+  const leaf = side => { const pv = new THREE.Group(); pv.position.x = side * 1.2; const gl = new THREE.Mesh(new THREE.BoxGeometry(1.18, 2.85, .05).translate(-side * .6, 1.45, 0), leafM); const fr = new THREE.Mesh(new THREE.BoxGeometry(1.2, .12, .07).translate(-side * .6, 2.9, 0), frameM); const fb = new THREE.Mesh(new THREE.BoxGeometry(1.2, .12, .07).translate(-side * .6, .06, 0), frameM); const hd = new THREE.Mesh(new THREE.BoxGeometry(.04, .4, .1).translate(-side * 1.05, 1.1, 0), frameM); pv.add(gl, fr, fb, hd); door.add(pv); return pv };
+  const dA = leaf(1), dB = leaf(-1); ctx.scene.add(door); door.visible = false; let dOpen = 0, dFor = null, dSnd = 0;
+  function doorAnim(best, bd, allowed, dt) {
+    if (!best || bd > 14 || ctx.mode !== 'world') { door.visible = false; dFor = null; return }
+    if (dFor !== best) { dFor = best; dOpen = 0; const D = best.door; door.position.set(D.x + D.nx * .1, best.H + .3, D.z + D.nz * .1); door.rotation.y = Math.atan2(D.nx, D.nz) }
+    door.visible = true; const want = allowed && bd < 4.2 ? 1 : 0; if (want && dOpen < .05 && dSnd <= 0) { ctx.noise?.(.35, .06, 900); dSnd = 2 } dSnd -= dt;
+    dOpen += (want - dOpen) * Math.min(1, dt * 3.2); dA.rotation.y = -dOpen * 1.45; dB.rotation.y = dOpen * 1.45;
+  }
+  ctx.addAction('desk', () => deskUI());
+  ctx.addAction('bed', () => { ctx.sleep?.(); PS.health = 100; ctx.say('😴 ישנתם עד הבוקר · בריאות מלאה'); ctx.savePS?.() });
+  /* ===== החלטה בלשכה: תקציב, חקיקה או משבר ===== */
+  const DESK = [
+    ['משבר', 'שביתה כללית בנמלים משתקת את היבוא.', [['להיפגש עם ההסתדרות ולהגיע להסכם', 3, -1500], ['להוציא צו מניעה', -2, 0], ['להמתין שזה יעבור', -4, 0]]],
+    ['תקציב', 'הוצע להגדיל את תקציב בתי החולים בפריפריה על חשבון כבישים.', [['לתמוך בהגדלה', 3, 0], ['להתנגד', -2, 0], ['להציע פשרה חצי-חצי', 1, 0]]],
+    ['חקיקה', 'הצעת חוק להגבלת שכר המנכ״לים עולה לקריאה ראשונה.', [['להצביע בעד', 2, 0], ['להצביע נגד', -1, 1500], ['להיעדר מההצבעה', -2, 0]]],
+    ['משבר', 'סערה: הקלטה של יועץ שלכם מדליפה מידע מהוועדה.', [['לפטר את היועץ מיד', 2, 0], ['להגן עליו בתקשורת', -3, 0], ['להקים ועדת בדיקה פנימית', 1, -800]]],
+    ['תקציב', 'עיריית פריפריה מבקשת מענק לפארק תעשייה.', [['לגייס את המענק', 3, 0], ['לסרב בגלל הגירעון', -1, 0], ['להתנות בהשקעה פרטית', 1, 0]]],
+    ['חקיקה', 'חוק דירה ראשונה לזוגות צעירים: מועצת המשק מתנגדת.', [['להוביל את החוק', 3, 0], ['לדחות לכנס הבא', -1, 0], ['לרכך את הנוסח', 1, 0]]]
+  ];
+  let lastDesk = -99;
+  function deskUI() {
+    if (ctx.gameHours - lastDesk < 1) { ctx.say('כבר טיפלתם בתיק היום, חזרו בעוד שעה'); return }
+    const [k, txt, opts] = DESK[Math.random() * DESK.length | 0];
+    ctx.modal(`<h1>🗂️ ${k} על השולחן</h1><p>${txt}</p><p style="font-size:.9em">ההחלטה משפיעה על התמיכה הציבורית, ומופיעה במסכים ברחוב.</p>`, opts.map(([l, d, m]) => [l, () => { lastDesk = ctx.gameHours; const dd = d + (Math.random() < .25 ? (Math.random() < .5 ? -1 : 1) : 0); ctx.changeSupport(dd); if (m) ctx.addMoney?.(m, m > 0 ? 'תרומה לקמפיין' : 'הוצאות הלשכה'); ctx.news(`${PS.name} (${k}): ${l}`); ctx.say(`${dd >= 0 ? '+' : ''}${dd}% תמיכה`) }, false, `${d > 0 ? 'צפוי לשפר' : d < 0 ? 'עלול לפגוע' : 'ניטרלי'}${m ? ` · ${m > 0 ? '+' : ''}${m.toLocaleString('he-IL')} ₪` : ''}`]));
+  }
   function open(b) { if (cur && cur.b === b) return; close(); cur = build(b); const i = ctx.city.colliders.indexOf(b.col); if (i >= 0) ctx.city.colliders.splice(i, 1); ctx.city.colliders.push(...cur.walls) }
   function close() { if (!cur) return; ctx.scene.remove(cur.g); cur.g.traverse(o => { if (o.isMesh && o.geometry) o.geometry.dispose() }); for (const w of cur.walls) { const i = ctx.city.colliders.indexOf(w); if (i >= 0) ctx.city.colliders.splice(i, 1) } ctx.city.colliders.push(cur.b.col); cur = null }
   const inside = b => { const P = ctx.P; return P.x > b.x - b.w / 2 && P.x < b.x + b.w / 2 && P.z > b.z - b.d / 2 && P.z < b.z + b.d / 2 };
   let deny = 0;
   function stream(dt) {
     deny -= dt; if (ctx.mode !== 'world' || ctx.P.fly || ctx.hero?.car) { if (cur && !inside(cur.b)) close(); return }
-    const P = ctx.P; if (cur && inside(cur.b)) { ctx.inside = cur.b; return } ctx.inside = null;
+    const P = ctx.P; if (cur && inside(cur.b)) { ctx.inside = cur.b; if (!cur.greeted && cur.b.type === 'apartment') { cur.greeted = true; const ap = ctx.WS?.approval ?? .5; ctx.say(ap > .55 ? `דייר/ת: "וואו, ${PS.name} אצלי בסלון! רוצים קפה?"` : ap < .42 ? 'דייר/ת: "מה אתם עושים בבית שלי?! צאו מפה"' : 'דייר/ת: "אה, שלום… אפשר לעזור?"') } if (!cur.greeted && cur.b.type === 'home') { cur.greeted = true; ctx.say('🏠 הבית שלכם · המיטה בחדר השינה') } return } ctx.inside = null;
     let best = null, bd = 16; for (const b of ctx.city.buildings) { const d = Math.hypot(b.door.x - P.x, b.door.z - P.z); if (d < bd) { bd = d; best = b } }
+    { const kz = best && best.type === 'knesset' && (PS.impeached || PS.armed || PS.wanted > 0); doorAnim(best, bd, !kz, dt) }
     if (best && best.type === 'knesset') { // שמירה בכניסה לכנסת
       const why = PS.impeached ? '⛔ הודחתם: הכניסה לכנסת נחסמה' : PS.armed ? 'המאבטחים: אסור להיכנס עם נשק שלוף (Q לנרתיק)' : PS.wanted > 0 ? 'המאבטחים מזהים אתכם: אתם מבוקשים' : null;
       if (why) { if (cur && cur.b === best) close(); if (bd < 5 && deny <= 0) { ctx.say(why); deny = 3; if (PS.wanted > 0 || (PS.impeached && PS.armed)) ctx.raiseWanted?.() } return }
@@ -93,16 +141,18 @@ export function initInteriors(ctx) {
   ctx.addMoney = (n, why) => { PS.money = Math.max(0, PS.money + n); if (why) ctx.say(`${n >= 0 ? '+' : ''}${fmt(n)} · ${why}`); ctx.savePS?.() };
   function buy(it) {
     if (ctx.REAL && it.cat === 'w') { ctx.say('כשמשחקים חבר/ת כנסת אמיתי/ת, אין קניית נשק'); return }
-    if (PS.money < it.p) { ctx.say('אין מספיק כסף'); return }
+    const price = ctx.priceOf ? ctx.priceOf(it) : it.p; if (ctx.inStock && !ctx.inStock(it)) { ctx.say('אזל במלאי בגלל המצב הכלכלי'); return }
+    if (PS.money < price) { ctx.say('אין מספיק כסף'); return }
     if ((PS.inv[it.id] || 0) > 0 && it.cat !== 'a' && it.cat !== 'u') { ctx.say('כבר יש לכם את זה'); return }
-    PS.money -= it.p; PS.inv[it.id] = (PS.inv[it.id] || 0) + 1;
+    PS.money -= price; PS.inv[it.id] = (PS.inv[it.id] || 0) + 1;
     if (it.id === 'rifle') { PS.rMag = 30; PS.rReserve = (PS.rReserve || 0) + 60 }
     if (it.id === 'ammo9') { PS.reserve += 48; PS.inv.ammo9 = 0 } if (it.id === 'ammo556') { PS.rReserve = (PS.rReserve || 0) + 90; PS.inv.ammo556 = 0 }
     ctx.sfx?.ping(); ctx.say(`נקנה: ${it.he}`); ctx.savePS?.();
   }
   function shopUI(type) {
     const L = CATALOG[type], title = { guns: 'נשקייה', suits: 'חליפות לכנסת', cars: 'סוכנות רכב', special: 'הכל לפוליטיקאי' }[type];
-    ctx.modal(`<h1>${title}</h1><p>יתרה: <b>${fmt(PS.money)}</b></p>`, [...L.map(it => { const own = (PS.inv[it.id] || 0) > 0 && it.cat !== 'a' && it.cat !== 'u'; return [`${it.he}`, () => { buy(it); setTimeout(() => shopUI(type), 50) }, own || PS.money < it.p || (ctx.REAL && it.cat === 'w'), own ? 'בבעלותכם' : it.p ? fmt(it.p) : 'חינם'] }), ['יציאה']]);
+    const pr = it => ctx.priceOf ? ctx.priceOf(it) : it.p, ok = it => !ctx.inStock || ctx.inStock(it), note = ctx.econNote?.() || '';
+    ctx.modal(`<h1>${title}</h1><p>יתרה: <b>${fmt(PS.money)}</b></p>${note ? `<p>${note}</p>` : ''}`, [...L.map(it => { const own = (PS.inv[it.id] || 0) > 0 && it.cat !== 'a' && it.cat !== 'u'; return [`${it.he}`, () => { buy(it); setTimeout(() => shopUI(type), 50) }, own || !ok(it) || PS.money < pr(it) || (ctx.REAL && it.cat === 'w'), own ? 'בבעלותכם' : !ok(it) ? 'אזל במלאי' : pr(it) ? fmt(pr(it)) : 'חינם'] }), ['יציאה']]);
   }
   ctx.addAction('shop', t => shopUI(t.shop));
 

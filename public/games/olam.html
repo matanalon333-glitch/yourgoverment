@@ -41,8 +41,10 @@ button:focus-visible,a.btn:focus-visible,input:focus-visible{outline:3px solid v
 #tbtn button{width:60px;height:60px;border-radius:50%;font-size:22px;padding:0}
 .touch .desk{display:none}
 #cross{position:fixed;left:50%;top:50%;width:6px;height:6px;margin:-3px;border-radius:50%;background:#fff9;z-index:9;pointer-events:none;box-shadow:0 0 0 1px #0006}
+#stam{position:fixed;left:50%;bottom:66px;transform:translateX(-50%);width:min(180px,40vw);height:6px;border-radius:9px;background:#0007;overflow:hidden;z-index:10;pointer-events:none;opacity:0;transition:opacity .4s}#stam.on{opacity:1}#stam i{display:block;height:100%;width:100%;background:#7be08a;transform-origin:right}#stam.low i{background:#ff7a59}
 #msg{position:fixed;left:50%;bottom:76px;transform:translateX(-50%);z-index:12;background:var(--glass);border:1px solid var(--line);border-radius:999px;padding:6px 16px;font-weight:700;opacity:0;transition:opacity .3s;pointer-events:none}
 #msg.on{opacity:1}
+.flying #bar,.flying #ps,.flying #prompt,.flying #wsp,.flying #hud,.flying #comp,.flying #stam,.flying #cross,.flying #exitb,.flying #mis,.flying #touch{display:none!important}
 @media (max-width:560px){#comp{top:64px;width:70vw}#hud{top:12px}}
 @media (prefers-reduced-motion:reduce){#prog i{transition:none}}
 </style>
@@ -53,6 +55,7 @@ button:focus-visible,a.btn:focus-visible,input:focus-visible{outline:3px solid v
 <div id="comp" aria-hidden="true"><div class="s" id="cs"></div></div>
 <div id="hud" aria-live="off"><div class="pill" id="alt">גובה 0 מ׳</div><div class="pill" id="mode">🚶 הליכה</div></div>
 <div id="cross" hidden></div>
+<div id="stam" aria-hidden="true"><i></i></div>
 <div id="bar">
  <label title="שעה ביום">🕒<input id="tod" type="range" min="0" max="24" step="0.05" value="16.6" aria-label="שעה ביום"><span class="t" id="todv">16:36</span></label>
  <button id="play" aria-label="השעון רץ" aria-pressed="true">⏸</button>
@@ -66,9 +69,9 @@ button:focus-visible,a.btn:focus-visible,input:focus-visible{outline:3px solid v
 <div class="ov" id="start" role="dialog" aria-modal="true" aria-labelledby="sth">
  <div class="card">
   <h1 id="sth">עולם פתוח</h1>
-  <p>אתם הדמות שבחרתם במשחק הראשי, עם המעמד שלכם שם (מועמד/ת, ח״כ באופוזיציה או בקואליציה), בעיר חיה עם בניין הכנסת, חנויות, נמל תעופה ונוף שנוצר מאפס. נוהגים, נכנסים לבניינים, קונים, מבצעים משימות, טסים לחו״ל, ולכל מעשה יש השלכות על התמיכה הציבורית.</p>
+  <p>אתם הדמות שבחרתם במשחק הראשי, עם המעמד שלכם שם (מועמד/ת, ח״כ באופוזיציה או בקואליציה), בעיר חיה עם בניין הכנסת, חנויות, נמל תעופה ונוף שנוצר מאפס. נוהגים, נכנסים לבניינים (גם ללשכה ולבית שלכם), קונים, מבצעים משימות וטסים לחו״ל. העיר מגיבה לקריירה שלכם: הפגנות או עצרות תמיכה מול הכנסת, מסכי ענק עם הפנים והכותרות שלכם, שוטרים ומאבטחים, מחירים לפי מצב הכלכלה, ואזרחים שמוחאים כפיים או צועקים בוז.</p>
   <div id="who" style="background:#0b1230;border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:4px 0 12px;line-height:1.6"></div>
-  <ul class="desk"><li><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> תנועה · <kbd>Shift</kbd> ריצה · <kbd>רווח</kbd> קפיצה · <kbd>V</kbd> גוף ראשון/שלישי</li><li><kbd>F</kbd> כניסה לרכב ויציאה · בנהיגה <kbd>רווח</kbd> בלם יד</li><li><kbd>E</kbd> פעולה · <kbd>I</kbd> מלאי · <kbd>J</kbd> משימה · <kbd>M</kbd> נאום במגפון</li><li><kbd>Q</kbd> נשק · קליק ירי · קליק ימני כיוון · <kbd>R</kbd> טעינה · <kbd>H</kbd> הסגרה</li><li><kbd>G</kbd> טיסה חופשית · <kbd>B</kbd> שמיים HDRI · <kbd>Esc</kbd> שחרור העכבר</li></ul>
+  <ul class="desk"><li><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> תנועה · <kbd>←</kbd><kbd>→</kbd> סיבוב המבט · <kbd>↑</kbd><kbd>↓</kbd> הטיית המצלמה · העכבר חופשי ללחיצות</li><li><kbd>Shift</kbd> ריצה (מד סיבולת) · <kbd>X</kbd> הליכה רגועה או מהירה · <kbd>רווח</kbd> קפיצה · <kbd>V</kbd> גוף ראשון/שלישי</li><li><kbd>F</kbd> כניסה לרכב ויציאה · בנהיגה <kbd>W</kbd><kbd>S</kbd> גז ובלם, <kbd>A</kbd><kbd>D</kbd> הגה, <kbd>רווח</kbd> בלם יד</li><li><kbd>E</kbd> פעולה ודלתות · <kbd>I</kbd> מלאי · <kbd>J</kbd> משימה · <kbd>M</kbd> נאום במגפון</li><li><kbd>Q</kbd> נשק · קליק על המסך ירי למרכז · קליק ימני כיוון · <kbd>R</kbd> טעינה · <kbd>H</kbd> הסגרה</li><li><kbd>G</kbd> טיסה חופשית · <kbd>B</kbd> שמיים</li></ul>
   <ul id="tinfo" hidden><li>הג׳ויסטיק משמאל מזיז אתכם (או נוהג), וגרירה בצד ימין מסובבת את המבט</li><li>🚗 רכב, ✋ פעולה, 🎒 מלאי, ⬆ קפיצה / בלם יד</li><li>🔫 שליפה, 🎯 ירי, 🔄 טעינה, ✈️ טיסה חופשית</li></ul>
   <div id="prog" aria-hidden="true"><i></i></div>
   <button class="go" id="go" disabled>יוצרים את העולם…</button>
