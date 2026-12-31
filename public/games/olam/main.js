@@ -5,12 +5,34 @@ import { initCity } from './city.js';
 import { initCombat } from './combat.js';
 import { initFlight } from './flight.js';
 import { initAbroad } from './abroad.js';
-const $ = s => document.querySelector(s);
+import { initHero } from './hero.js';
+import { initMissions } from './missions.js';
+import { initInteriors } from './interior.js';
+import { tryGLB } from './skin.js';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { RGBELoader } from 'three/addons/loaders/RGBELoader.js';
+const $ = s => document.querySelector(s), esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const TOUCH = matchMedia('(pointer:coarse)').matches;
 if (TOUCH) { document.body.classList.add('touch'); $('#tinfo').hidden = false }
 const ls = { get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v) } catch (e) { return d } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)) } catch (e) { } } };
 const prog = p => { $('#prog i').style.width = (p * 100).toFixed(0) + '%' };
 const tick = () => new Promise(r => requestAnimationFrame(() => r()));
+
+/* ======================= שער כניסה: רק חברי כנסת בממשלה, בתור הדמות מהמשחק הראשי ======================= */
+function gate() {
+  const G = ls.get('kn-game', null); if (!G) return { ok: false, why: 'עוד לא התחלתם קריירה במשחק הראשי. בחרו מפלגה, היבחרו לכנסת והצטרפו לממשלה, ואז העולם הפתוח ייפתח.' };
+  const key = G.mode === 'own' ? (G.own && G.own.n) : G.pid, seats = (G.result || {})[key] || 0, mk = G.mode === 'own' ? seats > 0 : !!(G.car && G.car.mk);
+  const party = G.mode === 'own' ? G.own : (G.parties || []).find(p => p.n === G.pid);
+  if (!mk) return { ok: false, why: 'כרגע אתם עוד לא חברי כנסת. היבחרו לכנסת במשחק הראשי (ואז היכנסו לממשלה) כדי לפתוח את העולם הפתוח.' };
+  if (!G.inGov) return { ok: false, why: `אתם חברי כנסת${key ? ' מטעם ' + key : ''}, אבל לא בממשלה. כשהמפלגה שלכם תצטרף לקואליציה, העולם הפתוח ייפתח.` };
+  return { ok: true, name: (G.real && G.real.name) || G.name || (party && party.l) || 'חבר/ת הכנסת', party: key || '', color: party && party.c, role: G.roleName || 'חבר/ת כנסת בקואליציה', real: !!G.real, k: G.n, y: G.y };
+}
+const WHO = gate();
+if (!WHO.ok) { $('#start').hidden = true; $('#locked').hidden = false; $('#lockwhy').textContent = WHO.why; await new Promise(() => { }) }
 
 /* ======================= רעש פרוצדורלי ======================= */
 function rng(seed) { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296 } }
@@ -128,6 +150,17 @@ const U = sky.material.uniforms; U.turbidity.value = 5.5; U.rayleigh.value = 1.6
 const skyScene = new THREE.Scene(), sky2 = new Sky(); sky2.scale.setScalar(45000); skyScene.add(sky2);
 sky2.material.uniforms = U;   // אותם ערכים לשמיים ולמפת הסביבה
 const pmrem = new THREE.PMREMGenerator(renderer); let envRT = null, envElev = 999;
+/* HDRI (Poly Haven, CC0): תאורת סביבה לפי שעת היום, ובמצב "שמיים: HDRI" גם רקע */
+const HDR = { day: 'quarry_01_1k.hdr', gold: 'venice_sunset_1k.hdr', night: 'moonless_golf_1k.hdr', city: 'royal_esplanade_1k.hdr' }, hdrCache = {}; let hdrBand = null, hdrBg = ls.get('olam-hdrbg', false);
+function loadHDR(band) { if (!hdrCache[band]) hdrCache[band] = new Promise(res => new RGBELoader().load('olam/hdri/' + HDR[band], t => { t.mapping = THREE.EquirectangularReflectionMapping; res({ tex: t, env: pmrem.fromEquirectangular(t).texture }) }, undefined, () => res(null))); return hdrCache[band] }
+async function hdrFor(e) { const band = e > 14 ? 'day' : e > -4 ? 'gold' : 'night'; if (band === hdrBand) return; hdrBand = band; const h = await loadHDR(band); if (!h || hdrBand !== band) return; scene.environment = h.env; if (hdrBg) { scene.background = h.tex; scene.backgroundIntensity = band === 'night' ? .6 : 1 } }
+let composer = null, bloom = null, gtao = null;
+function setupPost() {
+  composer = new EffectComposer(renderer); composer.addPass(new RenderPass(scene, camera));
+  if (HIGH) { gtao = new GTAOPass(scene, camera, innerWidth, innerHeight); gtao.blendIntensity = .85; gtao.updateGtaoMaterial({ radius: .6, distanceExponent: 1.2, thickness: 1.5, scale: 1, samples: 12 }); composer.addPass(gtao) } else gtao = null;
+  bloom = new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), .32, .45, .9); composer.addPass(bloom); composer.addPass(new OutputPass());
+  composer.setPixelRatio(renderer.getPixelRatio()); composer.setSize(innerWidth, innerHeight);
+}
 const sun = new THREE.DirectionalLight(0xffffff, 3); sun.castShadow = true; scene.add(sun, sun.target);
 const hemi = new THREE.HemisphereLight(0xbcd4ff, 0x4a3f2c, .35); scene.add(hemi);
 scene.fog = new THREE.FogExp2(0xbfd2e8, .0009);
@@ -265,7 +298,7 @@ function applyTime(force) {
   stars.material.opacity = night;
   renderer.toneMappingExposure = .42 + .5 * (1 - day) + golden * .08;
   water.material.color.setRGB(.06, .2, .28).multiplyScalar(.25 + .75 * day);
-  if (force || Math.abs(e - envElev) > 1.5) { envElev = e; if (envRT) envRT.dispose(); envRT = pmrem.fromScene(skyScene, 0, .1, 50000); scene.environment = envRT.texture; scene.environmentIntensity = .25 + .75 * day }
+  hdrFor(e); if (!hdrCache.day && (force || Math.abs(e - envElev) > 1.5)) { envElev = e; if (envRT) envRT.dispose(); envRT = pmrem.fromScene(skyScene, 0, .1, 50000); scene.environment = envRT.texture; scene.environmentIntensity = .25 + .75 * day }
   const hh = Math.floor(hour) % 24, mm = Math.floor((hour % 1) * 60); $('#todv').textContent = String(hh).padStart(2, '0') + ':' + String(mm).padStart(2, '0'); $('#tod').value = hour;
 }
 if (!('environmentIntensity' in scene)) Object.defineProperty(scene, 'environmentIntensity', { set(v) { terrainMat.envMapIntensity = vegMat.envMapIntensity = rockMat.envMapIntensity = v; water.material.envMapIntensity = v * 1.4 }, get() { return 1 } });
@@ -273,15 +306,15 @@ if (!('environmentIntensity' in scene)) Object.defineProperty(scene, 'environmen
 /* ======================= השחקן: הליכה וטיסה ======================= */
 const P = { x: 0, y: 50, z: 0, yaw: 0, pitch: -.05, vy: 0, fly: false, ground: false };
 function spawn() { if (CITY) { P.x = CITY.x + 6; P.z = CITY.z + 6; P.y = CITY.h + 2; P.yaw = Math.PI * .75; P.pitch = -.05; return } const r = rng(SEED); for (let t = 0; t < 400; t++) { const x = (r() - .5) * 6000, z = (r() - .5) * 6000, h = height(x, z); if (h > 8 && h < 70 && forest(x, z) < .6) { P.x = x; P.z = z; P.y = h + 1.7; P.yaw = r() * 6.28; return } } P.x = P.z = 0; P.y = Math.max(height(0, 0), 0) + 30 }
-const keys = {}; let look = { dx: 0, dy: 0 }, joy = { x: 0, y: 0 }, tUp = false, tDn = false;
-addEventListener('keydown', e => { if (e.target.tagName === 'INPUT' && e.code !== 'Escape') return; keys[e.code] = true; if (e.code === 'KeyF') toggleFly(); if (e.code === 'Space' && !P.fly && P.ground) { P.vy = 7.5; P.ground = false } if (['Space', 'ArrowUp', 'ArrowDown'].includes(e.code)) e.preventDefault() });
+const keys = {}; let look = { dx: 0, dy: 0 }, joy = { x: 0, y: 0 }, tUp = false, tDn = false; const INPUT = { joy, up: false, down: false, orbit: 0 };
+addEventListener('keydown', e => { if (e.target.tagName === 'INPUT' && e.code !== 'Escape') return; keys[e.code] = true; if (e.code === 'KeyG' && started && !ctx.paused && !ctx.hero?.car) toggleFly(); if (['Space', 'ArrowUp', 'ArrowDown'].includes(e.code)) e.preventDefault() });
 addEventListener('keyup', e => keys[e.code] = false);
 addEventListener('blur', () => { for (const k in keys) keys[k] = false });
 canvas.addEventListener('click', () => { if (!TOUCH && started && document.pointerLockElement !== canvas) canvas.requestPointerLock?.() });
 document.addEventListener('pointerlockchange', () => { $('#cross').hidden = document.pointerLockElement !== canvas });
 addEventListener('mousemove', e => { if (document.pointerLockElement === canvas && Math.abs(e.movementX) < 300 && Math.abs(e.movementY) < 300) { look.dx += e.movementX; look.dy += e.movementY } });  // קפיצות ענק בתזוזה הראשונה אחרי נעילת העכבר מתעלמים מהן
 function toggleFly() { P.fly = !P.fly; P.vy = 0; $('#mode').textContent = P.fly ? '✈️ טיסה' : '🚶 הליכה'; $('#fly').setAttribute('aria-pressed', P.fly); $('#fly').textContent = P.fly ? '🚶 הליכה' : '✈️ טיסה'; $('#tfly').textContent = P.fly ? '🚶' : '✈️'; say(P.fly ? 'מצב טיסה' : 'מצב הליכה') }
-$('#fly').onclick = toggleFly; $('#tfly').onclick = toggleFly;
+$('#fly').onclick = () => { if (!ctx.hero?.car) toggleFly() }; $('#tfly').onclick = () => { if (!ctx.hero?.car) toggleFly() };
 // מגע: ג'ויסטיק משמאל, מבט בגרירה מימין
 const touches = new Map();
 canvas.addEventListener('pointerdown', e => { if (e.pointerType !== 'touch') return; const left = e.clientX < innerWidth * .45; touches.set(e.pointerId, { left, x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY }); canvas.setPointerCapture(e.pointerId) });
@@ -291,7 +324,7 @@ canvas.addEventListener('pointermove', e => { const t = touches.get(e.pointerId)
 const tEnd = e => { const t = touches.get(e.pointerId); if (t && t.left) { joy.x = joy.y = 0; $('#joy i').style.transform = '' } touches.delete(e.pointerId) };
 canvas.addEventListener('pointerup', tEnd); canvas.addEventListener('pointercancel', tEnd);
 const hold = (el, f) => { el.addEventListener('pointerdown', e => { e.preventDefault(); f(true) }); ['pointerup', 'pointerleave', 'pointercancel'].forEach(t => el.addEventListener(t, () => f(false))) };
-hold($('#tup'), v => { tUp = v; if (v && !P.fly && P.ground) { P.vy = 7.5; P.ground = false } }); hold($('#tdn'), v => tDn = v);
+hold($('#tup'), v => { tUp = v; INPUT.up = v }); hold($('#tdn'), v => { tDn = v; INPUT.down = v });
 function move(dt) {
   P.yaw -= look.dx * .0022; P.pitch = Math.max(-1.45, Math.min(1.45, P.pitch - look.dy * .0022)); look.dx = look.dy = 0;
   let f = (keys.KeyW || keys.ArrowUp ? 1 : 0) - (keys.KeyS || keys.ArrowDown ? 1 : 0) - joy.y, s = (keys.KeyD || keys.ArrowRight ? 1 : 0) - (keys.KeyA || keys.ArrowLeft ? 1 : 0) + joy.x;
@@ -331,18 +364,21 @@ let msgT; function say(t) { const m = $('#msg'); m.textContent = t; m.classList.
 /* ======================= פקדים ======================= */
 $('#tod').oninput = e => { hour = +e.target.value; applyTime() };
 $('#play').onclick = () => { auto = !auto; $('#play').textContent = auto ? '⏸' : '▶'; $('#play').setAttribute('aria-pressed', auto); $('#play').setAttribute('aria-label', auto ? 'השעון רץ' : 'השעון עצור') };
+addEventListener('keydown', e => { if (e.code === 'KeyB' && started && !ctx.paused) { hdrBg = !hdrBg; ls.set('olam-hdrbg', hdrBg); if (!hdrBg) { scene.background = null; sky.visible = true } else sky.visible = false; hdrBand = null; applyTime(true); say(hdrBg ? 'שמיים: תמונת HDRI' : 'שמיים: אטמוספרה דינמית') } });
+if (hdrBg) sky.visible = false;
+$('#invb').onclick = () => { if (started) ctx.inventory?.() };
 $('#qual').onclick = () => { HIGH = !HIGH; ls.set('olam-q', HIGH); setQuality(); say(HIGH ? 'איכות גבוהה' : 'איכות חסכונית') };
 $('#newb').onclick = () => { if (ctx.mode !== 'world') { say('עולם חדש אפשר ליצור רק בארץ'); return } if (ctx.PS.wanted > 0) { say('אי אפשר לברוח לעולם אחר כשהמשטרה מחפשת אתכם'); return } setSeed((Math.random() * 1e9) | 0); ls.set('olam-seed', SEED); for (const [, c] of chunks) dispose(c.grp); chunks.clear(); ctx.clearPolice(); ctx.city.build(); spawn(); updateChunks(P.x, P.z, 400); say('עולם חדש נוצר') };
 function setQuality() { $('#qv').textContent = HIGH ? 'גבוהה' : 'חסכונית'; renderer.setPixelRatio(Math.min(devicePixelRatio, HIGH ? 1.75 : 1)); const sz = HIGH ? 2048 : 1024; sun.shadow.mapSize.set(sz, sz); if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null }
-  const c = sun.shadow.camera, R = HIGH ? 130 : 80; c.left = -R; c.right = R; c.top = R; c.bottom = -R; c.near = 1; c.far = 1600; c.updateProjectionMatrix(); sun.shadow.bias = -.0004; sun.shadow.normalBias = .6; camera.far = HIGH ? 9000 : 6000; camera.updateProjectionMatrix(); applyTime(true); resize() }
-function resize() { renderer.setSize(innerWidth, innerHeight, false); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix() }
+  const c = sun.shadow.camera, R = HIGH ? 130 : 80; c.left = -R; c.right = R; c.top = R; c.bottom = -R; c.near = 1; c.far = 1600; c.updateProjectionMatrix(); sun.shadow.bias = -.0004; sun.shadow.normalBias = .6; camera.far = HIGH ? 9000 : 6000; camera.updateProjectionMatrix(); applyTime(true); setupPost(); resize() }
+function resize() { renderer.setSize(innerWidth, innerHeight, false); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); if (composer) { composer.setPixelRatio(renderer.getPixelRatio()); composer.setSize(innerWidth, innerHeight) } }
 addEventListener('resize', resize);
 
 /* ======================= הקשר משותף לכל המערכות ======================= */
 scene.add(camera);
 const ctx = window.__ctx = { THREE, scene, camera, renderer, P, keys, TOUCH, ls, say, sunDir, mode: 'world', t: 0, paused: false, started: false, gameHours: ls.get('olam-gh', 0),
   get HIGH() { return HIGH }, get CITY() { return CITY }, set CITY(v) { }, get AIR() { return AIR }, set AIR(v) { }, get SEED() { return SEED }, set SEED(v) { },
-  height, ground, blocked, locked: () => document.pointerLockElement === canvas,
+  height, ground, blocked, surf, collide, colliders, input: INPUT, REAL: WHO.real, WHO, look: { tie: WHO.color ? new THREE.Color(WHO.color).getHex() : 0x1f4fbf }, locked: () => document.pointerLockElement === canvas,
   night: () => 1 - smooth(-4, 6, THREE.MathUtils.radToDeg(Math.asin(sunDir.y))),
   terrainMeshes() { const out = []; for (const [, c] of chunks) { const dx = c.cx * CS + CS / 2 - P.x, dz = c.cz * CS + CS / 2 - P.z; if (Math.hypot(dx, dz) < 450) out.push(c.grp.children[0]) } return out },
   setWorldVisible(v) { terrainRoot.visible = v; city.root.visible = v },
@@ -354,22 +390,25 @@ const city = initCity(ctx); ctx.city = city;
 const combat = initCombat(ctx);
 const flight = initFlight(ctx); ctx.flight = flight;
 const abroad = initAbroad(ctx); ctx.abroad = abroad;
+const interiors = initInteriors(ctx); ctx.interiors = interiors;
+const missions = initMissions(ctx);
+ctx.PS.name = /^ח[״"]כ/.test(WHO.name) ? WHO.name : 'ח״כ ' + WHO.name; let hero = null;
 
 /* ======================= לולאה ======================= */
 let started = false, last = performance.now(), saveT = 0;
 function frame(now) {
-  const dt = Math.min(.05, (now - last) / 1000); last = now;
+  const dt = Math.max(0, Math.min(.05, (now - last) / 1000)); last = Math.max(last, now);
   ctx.t += dt;
   if (ctx.mode === 'globe') { flight.update(dt); flight.render(renderer); requestAnimationFrame(frame); return }
-  if (started && !ctx.paused) { if (ctx.mode !== 'takeoff') move(dt); if (auto) { hour = (hour + dt / 40) % 24; ctx.gameHours += dt / 40; applyTime() } }
-  if (ctx.mode === 'takeoff') flight.update(dt); else { camera.position.set(P.x, P.y, P.z); camera.rotation.set(P.pitch, P.yaw, 0, 'YXZ') }
-  if (started && !ctx.paused) { if (ctx.mode === 'abroad') abroad.update(dt); else city.update(dt, ctx.t); combat.update(dt) }
+  if (started && !ctx.paused) { if (auto) { hour = (hour + dt / 40) % 24; ctx.gameHours += dt / 40; applyTime() } }
+  if (ctx.mode === 'takeoff') flight.update(dt); else if (hero) { if (started && !ctx.paused) { hero.look(look.dx, look.dy); look.dx = look.dy = 0; hero.update(dt) } else hero.update(0) }
+  if (started && !ctx.paused) { if (ctx.mode === 'abroad') abroad.update(dt); else city.update(dt, ctx.t); combat.update(dt); interiors.update(dt) } if (started) missions.update(dt);
   { const k = sunDir.y >= 0 ? 600 : -600; sun.position.set(P.x + sunDir.x * k, P.y + Math.max(80, sunDir.y * k), P.z + sunDir.z * k) }
   sun.target.position.set(P.x, P.y, P.z);
   stars.position.copy(camera.position); stars.rotation.y = hour / 24 * Math.PI * 2;
   water.position.set(Math.round(P.x / 50) * 50, 0, Math.round(P.z / 50) * 50); wN.offset.set(now * .000006, now * .000004);
   if (ctx.mode !== 'abroad') updateChunks(P.x, P.z, started ? 5 : 2);
-  renderer.render(scene, camera); hud();
+  if (composer) composer.render(dt); else renderer.render(scene, camera); hud();
   if (started && (saveT += dt) > 3) { saveT = 0; ls.set('olam-hour', hour); ls.set('olam-gh', ctx.gameHours) }
   requestAnimationFrame(frame);
 }
@@ -379,12 +418,13 @@ function frame(now) {
   await tick(); prog(.1);
   TEX = texArrays(TOUCH ? 256 : 512); prog(.45); await tick();
   setQuality(); spawn();
+  prog(.5); const [gH, gP] = await Promise.all([tryGLB('hero'), tryGLB('police')]); ctx.assets = { hero: gH, police: gP }; hero = initHero(ctx); ctx.hero = hero;
   const all = wanted(P.x, P.z).length; let left = all;
   while (left > 0) { left = updateChunks(P.x, P.z, 60); prog(.45 + .55 * (1 - left / all)); await tick() }
   renderer.compile(scene, camera);
   requestAnimationFrame(frame);
-  const go = $('#go'); go.disabled = false; go.textContent = 'יוצאים לטייל'; go.focus();
-  go.onclick = () => { const nm = $('#nm').value.trim(); if (nm) { ctx.PS.name = nm.startsWith('ח״כ') || nm.startsWith('ח"כ') ? nm : 'ח״כ ' + nm; ls.set('olam-name', ctx.PS.name) } $('#start').hidden = true; started = ctx.started = true; last = performance.now(); if (!TOUCH) canvas.requestPointerLock?.() };
-  $('#nm').value = (ctx.PS.name || '').replace(/^ח[״"]כ\s*/, '');
+  const go = $('#go'); go.disabled = false; go.textContent = 'יוצאים לעולם'; go.focus();
+  go.onclick = () => { $('#start').hidden = true; started = ctx.started = true; last = performance.now(); if (!TOUCH) canvas.requestPointerLock?.() };
+  $('#who').innerHTML = `<b>${esc(ctx.PS.name)}</b><br>${esc(WHO.role)}${WHO.party ? ' · ' + esc(WHO.party) : ''}${WHO.k ? ` · הכנסת ה-${WHO.k} (${WHO.y})` : ''}${WHO.real ? '<br><small>חבר/ת כנסת אמיתי/ת: בעולם הפתוח אין לכם נשק ואין עבירות</small>' : ''}`;
   window.__olam = { P, height, chunks, ctx, setHour: h => { hour = h; applyTime(true) }, render: () => renderer.render(scene, camera), get started() { return started }, renderer };
 })();

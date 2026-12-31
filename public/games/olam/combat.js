@@ -1,7 +1,13 @@
 /* מערכת נשק, מבוקשות, משטרה והשלכות פוליטיות. PlayerState הוא מקור האמת היחיד שגם הטיסות בודקות */
 import * as THREE from 'three';
 import { Person, vehicle } from './life.js';
+import { SkinChar } from './skin.js';
+import { rifle as rifleModel } from './weapons.js';
 
+/* שוטר ממודל GLB (שלד Mixamo) עם אותו ממשק כמו Person */
+class SkinCop { constructor(gltf, groundAt) { this.s = new SkinChar(gltf, { tint: 0x2a3f7a, walkSpeed: 1.6, runSpeed: 5 }); this.g = this.s.g; this.groundAt = groundAt; this.g.traverse(o => { if (o.isMesh) o.userData.person = this }); this.aim = 0 }
+  pose(speed, dt) { if (this.s.rag) { this.s.stepRag(dt); return } this.s.animate(dt, { speed, aim: this.aim, raise: this.raise }); this.s.footIK(this.groundAt) }
+  get down() { return this.s.down } set down(v) { } hit(imp, pt, gA) { this.s.ragdoll(imp, pt, gA || this.groundAt) } set opacity(v) { this.s.opacity = v } }
 const DEF = { name: 'ח״כ אלמוני', support: 60, immunity: true, impeached: false, wanted: 0, health: 100, mag: 12, reserve: 48, banUntil: -1, gunUntil: -1, incidents: 0, shots: 0, arrests: 0, speechAt: -99, location: 'israel', lastIncident: -99 };
 export const PS = Object.assign({}, DEF);
 const $ = s => document.querySelector(s);
@@ -10,7 +16,7 @@ export function initCombat(ctx) {
   try { Object.assign(PS, JSON.parse(localStorage.getItem('olam-ps') || '{}')) } catch (e) { }
   PS.wanted = 0; PS.health = 100; PS.armed = false; PS.location = 'israel';
   const save = () => { try { const { armed, boarding, ...keep } = PS; localStorage.setItem('olam-ps', JSON.stringify(keep)) } catch (e) { } };
-  const H = () => ctx.gameHours;
+  const H = () => ctx.gameHours; ctx.savePS = () => save();
   PS.banned = () => PS.banUntil > H();
   ctx.PS = PS;
 
@@ -41,7 +47,7 @@ body.newsup #bar{bottom:52px}body.newsup #touch #joy,body.newsup #tbtn,body.news
 <div class="b" id="imm"></div><div class="b" id="stars" hidden aria-label="רמת מבוקשות"></div><div class="b" id="hp" hidden></div><div class="b" id="ammo" hidden></div><div class="b" id="ban" hidden></div></div>
 <div id="news" role="status" aria-live="polite"><b>🔴 מבזק</b><div class="tk"><span id="newst"></span></div></div>
 <div id="prompt" hidden></div><div id="arr" hidden>נעצרים… <small>(לברוח או ללחוץ H כדי להסגיר את עצמכם)</small><i><u></u></i></div><div id="hitv"></div>
-<div id="wbtn" class="tonly"><button id="tw" aria-label="שליפת נשק">🔫</button><button id="tf" aria-label="ירי" hidden>🎯</button><button id="tr" aria-label="טעינה" hidden>🔄</button><button id="te" aria-label="פעולה" hidden>✋</button></div>
+<div id="wbtn" class="tonly"><button id="tw" aria-label="שליפת נשק">🔫</button><button id="tf" aria-label="ירי" hidden>🎯</button><button id="tr" aria-label="טעינה" hidden>🔄</button><button id="te" aria-label="פעולה" hidden>✋</button><button id="tc" aria-label="רכב" hidden>🚗</button></div>
 <div class="ov" id="modal" hidden role="dialog" aria-modal="true"><div class="card" id="mcard"></div></div>`;
   document.body.appendChild(ui);
   if (!ctx.TOUCH) $('#wbtn').hidden = true;
@@ -52,7 +58,7 @@ body.newsup #bar{bottom:52px}body.newsup #touch #joy,body.newsup #tbtn,body.news
     set('imm', PS.impeached ? '⛔ הודחתם מהכנסת' : PS.immunity ? '🛡️ חסינות פרלמנטרית פעילה' : '⚠️ החסינות הוסרה'); $('#imm').classList.toggle('off', !PS.immunity);
     set('stars', '<b>' + '★'.repeat(PS.wanted) + '</b>' + '☆'.repeat(5 - PS.wanted), PS.wanted > 0); $('#stars').classList.toggle('flash', PS.wanted > 0 && seen < 2);
     set('hp', '❤ ' + Math.round(PS.health), PS.health < 100); $('#hp').classList.toggle('low', PS.health < 40);
-    set('ammo', `🔫 ${PS.mag} / ${PS.reserve}${reloading > 0 ? ' · טוען…' : ''}`, PS.armed);
+    set('ammo', `${W() === 'rifle' ? '🎯 רובה' : '🔫 אקדח'} ${ammo.mag} / ${ammo.res}${reloading > 0 ? ' · טוען…' : ''}`, PS.armed);
     const bh = PS.banUntil - H(); set('ban', `🛂 עיכוב יציאה מהארץ · עוד ${Math.ceil(bh)} שעות`, bh > 0 && ctx.mode !== 'abroad');
     if (ctx.TOUCH) { $('#tf').hidden = $('#tr').hidden = !PS.armed }
   }
@@ -114,7 +120,14 @@ body.newsup #bar{bottom:52px}body.newsup #touch #joy,body.newsup #tbtn,body.news
   const sight = new THREE.Mesh(new THREE.BoxGeometry(.008, .012, .01), metal); sight.position.set(0, .061, -.16); gun.add(sight); const rear = new THREE.Mesh(new THREE.BoxGeometry(.03, .012, .01), metal); rear.position.set(0, .061, .04); gun.add(rear);
   const barrel = new THREE.Mesh(new THREE.CylinderGeometry(.009, .009, .03, 10).rotateX(Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0x0c0c0e, metalness: .9, roughness: .25 })); barrel.position.set(0, .03, -.18); gun.add(barrel);
   let draw = 0, aim = 0, kick = 0, cool = 0, reloading = 0, aiming = false;
+  PS.rMag ??= 0; PS.rReserve ??= 0;
+  const W = () => PS.equip?.weapon === 'rifle' && PS.inv?.rifle ? 'rifle' : 'pistol';
+  const ammo = { get mag() { return W() === 'rifle' ? PS.rMag : PS.mag }, set mag(v) { if (W() === 'rifle') PS.rMag = v; else PS.mag = v }, get res() { return W() === 'rifle' ? PS.rReserve : PS.reserve }, set res(v) { if (W() === 'rifle') PS.rReserve = v; else PS.reserve = v }, get cap() { return W() === 'rifle' ? 30 : 12 } };
+  const fpRifle = rifleModel(); fpRifle.scale.setScalar(.9); fpRifle.position.set(0, -.02, -.25); fpRifle.visible = false; gun.add(fpRifle);
+  ctx.combatEquip = () => { const r = W() === 'rifle'; fpRifle.visible = r; [slide, gr, tg].forEach(o => o.visible = !r); flash.position.z = r ? -.62 : -.2 };
   function setArmed(v) {
+    if (v && ctx.REAL) { ctx.say('כשמשחקים חבר/ת כנסת אמיתי/ת, הנשק לא זמין במשחק'); return }
+    if (v && ctx.hero?.car) { ctx.say('קודם לצאת מהרכב'); return }
     if (v && ctx.mode !== 'world') { ctx.say('הנשק נשאר בכספת בארץ'); return }
     if (v && PS.gunUntil > H()) { ctx.say(`הנשק הוחרם במשטרה · עוד ${Math.ceil(PS.gunUntil - H())} שעות`); return }
     PS.armed = v; if (!v) aiming = false; ctx.say(v ? 'הנשק שלוף · Q לנרתיק' : 'הנשק בנרתיק');
@@ -135,26 +148,52 @@ body.newsup #bar{bottom:52px}body.newsup #touch #joy,body.newsup #tbtn,body.news
   }
   function hole(p, n, parent) { if (!parent) return; const m = new THREE.Mesh(new THREE.CircleGeometry(.07, 10), holeMat); m.position.copy(p).addScaledVector(n, .02); m.lookAt(tmp.copy(p).add(n)); ctx.scene.add(m); holes.push(m); if (holes.length > 40) ctx.scene.remove(holes.shift()) }
   function tracer(a, b, color = 0xfff0a0) { const g = new THREE.BufferGeometry().setFromPoints([a, b]), l = new THREE.Line(g, new THREE.LineBasicMaterial({ color, transparent: true, opacity: .9, blending: THREE.AdditiveBlending, depthWrite: false })); ctx.scene.add(l); FX.push({ o: l, t: 0, life: .08, up(dt, f) { l.material.opacity = .9 * (1 - f) } }) }
-  function targets() { const C = ctx.city, out = []; if (ctx.mode === 'world') { out.push(...C.crowd.meshes(), ...C.solid, ...ctx.terrainMeshes()); cops.forEach(o => { if (o.st !== 'down') o.p.g.traverse(m => { if (m.isMesh) out.push(m) }) }); cars.forEach(c => c.v.traverse(m => { if (m.isMesh) out.push(m) })) } return out }
+  function targets() { const C = ctx.city, out = []; if (ctx.mode === 'world') { out.push(...C.crowd.meshes(), ...C.solid, ...ctx.terrainMeshes()); cops.forEach(o => { if (o.st !== 'down') o.p.g.traverse(m => { if (m.isMesh) out.push(m) }) }); cars.forEach(c => c.v.traverse(m => { if (m.isMesh) out.push(m) })); C.traffic.list.forEach(c => c.v.traverse(m => { if (m.isMesh) out.push(m) })); (C.parked || []).forEach(c => c.v.traverse(m => { if (m.isMesh) out.push(m) })) } return out }
+  /* ===== קליעים: מהירות סופית, נפילה בכבידה, בדיקת פגיעה לאורך המסלול בכל פריים ===== */
+  const bullets = [], BGEO = new THREE.CylinderGeometry(.014, .014, .9, 4).rotateX(Math.PI / 2);
+  const BM = new THREE.MeshBasicMaterial({ color: 0xffe08a, transparent: true, opacity: .9, blending: THREE.AdditiveBlending, depthWrite: false }), BC = new THREE.MeshBasicMaterial({ color: 0x9fd0ff, transparent: true, opacity: .9, blending: THREE.AdditiveBlending, depthWrite: false });
+  function shoot(from, dir, speed, owner) { const m = new THREE.Mesh(BGEO, owner === 'cop' ? BC : BM); m.position.copy(from); ctx.scene.add(m); bullets.push({ m, p: from.clone(), v: dir.clone().multiplyScalar(speed), t: 0, owner }) }
+  const rec = { p: 0, y: 0, vp: 0, vy: 0 }; ctx.recoil = rec;   // רתע פרוצדורלי: קפיץ-בולם על זווית המצלמה
   function fire() {
-    if (!PS.armed || reloading > 0 || cool > 0 || ctx.mode !== 'world') return;
-    if (PS.mag <= 0) { sfx.click(); ctx.say(PS.reserve > 0 ? 'אין כדורים במחסנית · R לטעינה' : 'נגמרה התחמושת'); cool = .25; return }
-    PS.mag--; PS.shots++; cool = .2; kick = 1; sfx.shot(); flash.visible = true; flash.material.rotation = Math.random() * 6; flight.intensity = 8; setTimeout(() => { flash.visible = false; flight.intensity = 0 }, 55);
-    ctx.P.pitch += .018 + (aiming ? 0 : .01); ctx.P.yaw += (Math.random() - .5) * .01;
-    const spread = aiming ? .002 : .012; ray.setFromCamera(new THREE.Vector2((Math.random() - .5) * spread, (Math.random() - .5) * spread), ctx.camera); ray.far = 400;
-    const hits = ray.intersectObjects(targets(), false), muzzle = flash.getWorldPosition(new THREE.Vector3());
-    let person = null, cop = null, tgt = false;
-    if (hits.length) { const h = hits[0], n = h.face ? h.face.normal.clone().transformDirection(h.object.matrixWorld) : ray.ray.direction.clone().negate();
-      tracer(muzzle, h.point); person = h.object.userData.person; tgt = !!h.object.userData.target;
-      if (person && person.cop) cop = person.cop;
-      impact(h.point, n, !!person); if (!person) hole(h.point, n, h.object);
-      if (tgt) { h.object.rotation.z += .4; ctx.say('🎯 פגיעה במטרה') }
-    } else tracer(muzzle, ray.ray.at(200, tmp));
-    if (person && !cop) { if (ctx.city.crowd.hit(person)) incident('civ') }
-    else if (cop) { if (cop.st !== 'down') { cop.st = 'down'; cop.p.down = true; cop.dt = 0; incident('cop') } }
-    else { const inRange = ctx.city.range && Math.hypot(ctx.P.x - ctx.city.range.x, ctx.P.z - ctx.city.range.z) < ctx.city.range.r; if (!inRange) incident('shot') }
+    if (!PS.armed || reloading > 0 || cool > 0 || ctx.mode !== 'world' || ctx.hero?.car) return;
+    if (ammo.mag <= 0 && ammo.res > 0) { reload(); return }
+    if (ammo.mag <= 0) { sfx.click(); ctx.say(ammo.res > 0 ? 'אין כדורים במחסנית · R לטעינה' : 'נגמרה התחמושת · אפשר לקנות בנשקייה'); cool = .25; return }
+    const R = W() === 'rifle'; ammo.mag--; PS.shots++; cool = R ? .1 : .2; kick = 1; sfx.shot(); if (R) noise(.25, .5, 3000); flash.visible = true; flash.material.rotation = Math.random() * 6; flight.intensity = 8; setTimeout(() => { flash.visible = false; flight.intensity = 0 }, 55);
+    const rk = R ? 1.35 : 1; rec.vp += ((aiming ? 1.05 : 1.55) + Math.random() * .45) * rk; rec.vy += (Math.random() - .5) * (aiming ? .8 : 1.4) * rk; ctx.P.pitch += (aiming ? .004 : .008) * rk;
+    // נקודת הכיוון: הקרן מהמצלמה דרך מרכז המסך; הקליע יוצא מקנה האקדח אל הנקודה הזו
+    const spread = aiming ? .0025 : .014; ray.setFromCamera(new THREE.Vector2((Math.random() - .5) * spread, (Math.random() - .5) * spread), ctx.camera); ray.far = 500;
+    const hits = ray.intersectObjects(targets(), false), aimPt = hits.length ? hits[0].point : ray.ray.at(300, new THREE.Vector3());
+    const muzzle = ctx.hero?.tp() ? ctx.hero.muzzle() : flash.getWorldPosition(new THREE.Vector3());
+    if (ctx.hero?.tp()) { const mf = new THREE.Sprite(flash.material); mf.scale.setScalar(.35); mf.position.copy(muzzle); ctx.scene.add(mf); FX.push({ o: mf, t: 0, life: .05, up() { } }) }
+    shoot(muzzle, aimPt.clone().sub(muzzle).normalize(), R ? 880 : 420, 'hero');
+    const inRange = ctx.city.range && Math.hypot(ctx.P.x - ctx.city.range.x, ctx.P.z - ctx.city.range.z) < ctx.city.range.r; if (!inRange) incident('shot');
   }
-  function reload() { if (!PS.armed || reloading > 0 || PS.mag >= 12 || PS.reserve <= 0) return; reloading = 1.5; sfx.reload() }
+  function onHit(h, dir) {
+    const n = h.face ? h.face.normal.clone().transformDirection(h.object.matrixWorld) : dir.clone().negate();
+    const person = h.object.userData.person, tgt = !!h.object.userData.target, cop = person && person.cop;
+    impact(h.point, n, !!person); if (!person) hole(h.point, n, h.object);
+    if (tgt) { h.object.rotation.z += .4; ctx.say('🎯 פגיעה במטרה') }
+    const imp = dir.clone().multiplyScalar(5).add(new THREE.Vector3(0, 1.2, 0));
+    if (person && !cop) { if (ctx.city.crowd.hit(person, imp, h.point)) incident('civ') }
+    else if (cop) { if (cop.st !== 'down') { cop.st = 'down'; cop.dt = 0; cop.p.hit(imp, h.point, (x, z) => ctx.ground(x, z) + groundOff(x, z)); incident('cop') } }
+  }
+  function updateBullets(dt) {
+    let T = null;
+    for (let i = bullets.length - 1; i >= 0; i--) {
+      const b = bullets[i]; b.t += dt; const prev = b.p.clone(); b.v.y -= 9.8 * dt; b.p.addScaledVector(b.v, dt); const seg = b.p.clone().sub(prev), len = seg.length(), dir = seg.clone().divideScalar(len || 1);
+      let dead = b.t > 2;
+      if (b.owner === 'hero') { T = T || targets(); ray.set(prev, dir); ray.far = len; const h = ray.intersectObjects(T, false)[0]; if (h) { onHit(h, dir); dead = true } }
+      else { // קליע של שוטר: בדיקה מול הקפסולה של הדמות שלכם, ועצירה בקירות
+        const P = ctx.P, fy = P.y - 1.7, cx = P.x, cz = P.z; let hit = false;
+        for (let k = 0; k <= 6; k++) { const q = prev.clone().addScaledVector(seg, k / 6); if (Math.hypot(q.x - cx, q.z - cz) < .42 && q.y > fy && q.y < fy + 1.85) { hit = true; break } }
+        if (hit && !ctx.hero?.car) { hurt(13); impact(b.p, dir.clone().negate(), true); dead = true }
+        else { ray.set(prev, dir); ray.far = len; const h = ray.intersectObjects(ctx.city.solid, false)[0]; if (h) { impact(h.point, h.face ? h.face.normal.clone().transformDirection(h.object.matrixWorld) : dir.clone().negate(), false); dead = true } }
+      }
+      b.m.position.copy(b.p); b.m.lookAt(b.p.clone().add(b.v));
+      if (dead) { ctx.scene.remove(b.m); bullets.splice(i, 1) }
+    }
+  }
+  function reload() { if (!PS.armed || reloading > 0 || ammo.mag >= ammo.cap || ammo.res <= 0) return; reloading = W() === 'rifle' ? 2.1 : 1.5; sfx.reload() }
 
   /* ===== אירוע: השלכות מיידיות ופוליטיות ===== */
   let shotsInIncident = 0, seen = 99;
@@ -176,12 +215,13 @@ body.newsup #bar{bottom:52px}body.newsup #touch #joy,body.newsup #tbtn,body.news
     save();
   }
   const pend = {}; ctx.changeSupport = change;
+  ctx.crime = kind => { if (kind === 'civ' || kind === 'cop') return incident(kind); if (!isPublic()) return; ctx.city.crowd.panic(ctx.P.x, ctx.P.z, 60); raise(kind === 'copcar' ? Math.max(2, PS.wanted + 1) : Math.max(1, PS.wanted)); change(kind === 'copcar' ? -10 : -6); news(kind === 'copcar' ? 'גניבת ניידת: {name} נמלט/ה ברכב משטרתי' : 'חטיפת רכב {where}: החשוד הוא {name}'); PS.incidents++; PS.lastIncident = H(); PS.banUntil = Math.max(PS.banUntil, H() + 24); seen = 0; save() };
 
   /* ===== משטרה ===== */
   const cops = [], cars = [];
   const COP = { shirt: 0x1f3c88, pants: 0x18223a, cap: 0x101624, vest: 0xd8e81c };
   function want() { return [0, 2, 4, 6, 8, 10][PS.wanted] }
-  function spawnCop(x, z) { const p = new Person(COP); p.cop = null; const o = { p, x, z, st: 'chase', cool: 1 + Math.random() * 2, dt: 0 }; p.cop = o; p.g.traverse(m => { if (m.isMesh) m.userData.person = p }); ctx.scene.add(p.g); cops.push(o); place(o) }
+  function spawnCop(x, z) { const gA = (a, b) => ctx.ground(a, b) + groundOff(a, b); const p = ctx.assets?.police ? new SkinCop(ctx.assets.police, gA) : new Person(COP); p.groundAt = gA; p.cop = null; const o = { p, x, z, st: 'chase', cool: 1 + Math.random() * 2, dt: 0 }; p.cop = o; p.g.traverse(m => { if (m.isMesh) m.userData.person = p }); ctx.scene.add(p.g); cops.push(o); place(o) }
   function place(o) { o.p.g.position.set(o.x, ctx.ground(o.x, o.z) + groundOff(o.x, o.z), o.z) }
   function groundOff(x, z) { return Math.hypot(x - ctx.CITY.x, z - ctx.CITY.z) < 330 ? .3 : 0 }
   function spawnSpot(dmin, dmax) { const P = ctx.P; for (let k = 0; k < 20; k++) { const a = Math.random() * Math.PI * 2, d = dmin + Math.random() * (dmax - dmin), x = P.x + Math.cos(a) * d, z = P.z + Math.sin(a) * d; if (ctx.ground(x, z) > .5 && !ctx.blocked(x, z)) return [x, z] } return [P.x + dmin, P.z] }
@@ -203,10 +243,10 @@ body.newsup #bar{bottom:52px}body.newsup #touch #joy,body.newsup #tbtn,body.news
       if (o.st === 'leave' || !active) { o.st = 'leave'; o.dt += dt; o.x -= dx / d * 4 * dt; o.z -= dz / d * 4 * dt; o.p.g.rotation.y = Math.atan2(-dx, -dz); o.p.pose(4, dt); place(o); if (o.dt > 6) o.gone = true; continue }
       const sp = PS.wanted >= 3 ? 6.2 : 5.6;
       if (d > 2.4) { const nx = o.x + dx / d * sp * dt, nz = o.z + dz / d * sp * dt; if (!ctx.blocked(nx, nz)) { o.x = nx; o.z = nz } else if (!ctx.blocked(o.x + dz / d * sp * dt, o.z - dx / d * sp * dt)) { o.x += dz / d * sp * dt; o.z -= dx / d * sp * dt } else { o.x -= dz / d * sp * dt; o.z += dx / d * sp * dt } o.p.pose(sp, dt) } else { inReach++; o.p.pose(0, dt) }
-      o.p.g.rotation.y = Math.atan2(dx, dz); o.p.raise = false; place(o);
+      o.p.g.rotation.y = Math.atan2(dx, dz); o.p.raise = false; if (PS.wanted < 3) o.p.aim = 0; place(o);
       o.cool -= dt;
-      if (PS.wanted >= 3 && d < 50 && d > 3 && o.cool <= 0 && !P.fly) { o.cool = 1.2 + Math.random() * 1.4; const a = new THREE.Vector3(o.x, o.p.g.position.y + 1.4, o.z), b = new THREE.Vector3(P.x + (Math.random() - .5), P.y - .3 + (Math.random() - .5), P.z + (Math.random() - .5)); tracer(a, b, 0xa0d0ff); sfx.far(d);
-        const moving = Math.hypot(ctx.keys.KeyW ? 1 : 0, ctx.keys.KeyA || ctx.keys.KeyD ? 1 : 0) > 0 && (ctx.keys.ShiftLeft || ctx.keys.ShiftRight); if (Math.random() < (moving ? .14 : .3)) hurt(13) }
+      if (PS.wanted >= 3 && d < 50 && d > 3 && o.cool <= 0 && !P.fly) { o.cool = 1.2 + Math.random() * 1.4; o.p.aim = 1; const a = new THREE.Vector3(o.x, o.p.g.position.y + 1.4, o.z), b = new THREE.Vector3(P.x, P.y - .6, P.z); sfx.far(d);
+        shoot(a, b.sub(a).normalize().add(new THREE.Vector3((Math.random() - .5) * .05, (Math.random() - .5) * .04, (Math.random() - .5) * .05)).normalize(), 380, 'cop') }
     }
     for (const o of cops.filter(o => o.gone)) { ctx.scene.remove(o.p.g); cops.splice(cops.indexOf(o), 1) }
     if (!active) for (const c of cars) { c.t += dt; if (c.t > 8) { ctx.scene.remove(c.v); c.st = 'gone' } }
@@ -216,15 +256,16 @@ body.newsup #bar{bottom:52px}body.newsup #touch #joy,body.newsup #tbtn,body.news
     $('#arr').hidden = arrestP <= 0; $('#arr u').style.width = Math.min(100, arrestP * 100) + '%';
     if (arrestP >= 1) arrest('caught');
     // ירידה ברמת המבוקשות כשאף שוטר לא רואה אתכם
-    if (active) { seen = near < 90 ? 0 : seen + dt; if (seen > 20) { seen = 0; PS.wanted--; ctx.say(PS.wanted ? '★'.repeat(PS.wanted) + ' המשטרה מאבדת את העקבות' : 'המשטרה הפסיקה לחפש אתכם'); save() } }
+    if (active) { seen = near < 90 ? 0 : seen + dt; if (seen > (PS.equip?.sunglasses ? 12 : 20)) { seen = 0; PS.wanted--; ctx.say(PS.wanted ? '★'.repeat(PS.wanted) + ' המשטרה מאבדת את העקבות' : 'המשטרה הפסיקה לחפש אתכם'); save() } }
   }
-  function hurt(n) { PS.health -= n; sfx.hurt(); $('#hitv').style.boxShadow = 'inset 0 0 160px 50px rgba(200,0,30,.55)'; setTimeout(() => $('#hitv').style.boxShadow = '', 250); if (PS.health <= 0) { PS.health = 0; arrest('down') } }
+  function hurt(n) { PS.health -= n; sfx.hurt(); $('#hitv').style.boxShadow = 'inset 0 0 160px 50px rgba(200,0,30,.55)'; setTimeout(() => $('#hitv').style.boxShadow = '', 250); if (PS.health <= 0 && !PS.arrestLock) { PS.health = 0; ctx.hero?.forceExit(); ctx.hero?.die(new THREE.Vector3((Math.random() - .5) * 3, 2, (Math.random() - .5) * 3)); PS.arrestLock = true; setTimeout(() => { PS.arrestLock = false; arrest('down') }, 2600) } }
+  ctx.hurt = hurt; ctx.cops = cops; ctx.raiseWanted = () => raise(PS.wanted + 1);
   function clearPolice() { cops.forEach(o => ctx.scene.remove(o.p.g)); cops.length = 0; cars.forEach(c => ctx.scene.remove(c.v)); cars.length = 0; arrestP = 0; sfx.siren(false) }
   ctx.clearPolice = clearPolice;
 
   /* ===== מעצר, שחרור וסוף המשחק ===== */
   function arrest(how) {
-    if (PS.arrestLock) return; PS.arrestLock = true; PS.armed = false; aiming = false; PS.arrests++; clearPolice();
+    if (PS.arrestLock) return; PS.arrestLock = true; PS.armed = false; aiming = false; PS.arrests++; clearPolice(); ctx.hero?.forceExit(); if (ctx.hero?.dead) ctx.hero.revive();
     const lead = how === 'down' ? 'נוטרלתם ופוניתם לבית החולים, ומשם לחקירה.' : how === 'surrender' ? 'הסגרתם את עצמכם לשוטרים.' : 'השוטרים תפסו אתכם.';
     if (PS.immunity && !PS.impeached) {
       PS.wanted = 0; PS.health = 100; PS.banUntil = H() + 24; PS.gunUntil = H() + 12; change(-12); news('release'); save();
@@ -244,17 +285,18 @@ body.newsup #bar{bottom:52px}body.newsup #touch #joy,body.newsup #tbtn,body.news
 
   /* ===== נקודות פעולה: הכנסת, ביקורת דרכונים, שער עלייה (ובחו"ל: מהמודול של חו"ל) ===== */
   let cur = null;
-  function trigs() { return ctx.mode === 'abroad' ? (ctx.abroad?.triggers || []) : ctx.mode === 'world' ? ctx.city.triggers : [] }
+  function trigs() { const m = ctx.missionTriggers ? ctx.missionTriggers() : []; return ctx.mode === 'abroad' ? (ctx.abroad?.triggers || []) : ctx.mode === 'world' ? [...m, ...(ctx.interiors ? ctx.interiors.triggers() : []), ...ctx.city.triggers] : [] }
   function interact() { if (!cur || ctx.paused) return; ACT[cur.id]?.(cur) }
   const DEST = { washington: ['וושינגטון', 'ארצות הברית'], london: ['לונדון', 'בריטניה'], brussels: ['בריסל', 'בלגיה'] };
   const ACT = {
     knesset() {
+      if (ctx.missionEvent?.('knesset') && !PS.impeached && !PS.armed && PS.wanted === 0) return;
       if (PS.impeached) { ctx.say('⛔ הודחתם: הכניסה לכנסת נחסמה'); if (PS.armed) { raise(PS.wanted + 1); news('ניסיון כניסה לכנסת עם נשק שלוף: המאבטחים הזעיקו משטרה') } return }
       if (PS.armed) { ctx.say('אי אפשר להיכנס לכנסת עם נשק שלוף · Q לנרתיק'); return }
       if (PS.wanted > 0) { ctx.say('המאבטחים בשער מזהים אתכם: אתם מבוקשים'); raise(PS.wanted + 1); return }
       const ready = H() - PS.speechAt >= 2;
       modal(`<h1>מליאת הכנסת</h1><p>${PS.immunity ? '🛡️ החסינות שלכם בתוקף.' : '⚠️ החסינות הוסרה, אבל עדיין מותר לכם לנאום.'} התמיכה הציבורית שלכם: <b>${Math.round(PS.support)}%</b>.</p><p>נאום טוב במליאה יכול להחזיר קצת אמון של הציבור.</p>`,
-        [['🎤 לנאום במליאה', () => { PS.speechAt = H(); change(+6); news('speech'); ctx.say('+6% תמיכה') }, !ready, ready ? '+6% תמיכה' : 'אפשר שוב בעוד ' + Math.ceil(2 - (H() - PS.speechAt)) + ' שעות'], ['לצאת מהבניין']]);
+        [['🎤 לנאום במליאה', () => { PS.speechAt = H(); const b = PS.equip?.suit === 'suit_black' ? 8 : 6; change(+b); news('speech'); ctx.say(`+${b}% תמיכה`) }, !ready, ready ? '+6% תמיכה' : 'אפשר שוב בעוד ' + Math.ceil(2 - (H() - PS.speechAt)) + ' שעות'], ['לצאת מהבניין']]);
     },
     passport() {
       if (PS.wanted > 0) { news('border'); raise(PS.wanted + 1); const [x, z] = spawnSpot(20, 40); spawnCop(x, z); spawnCop(x + 2, z + 1); ctx.say('🚨 הדרכון סומן! האבטחה בדרך'); return }
@@ -277,22 +319,23 @@ body.newsup #bar{bottom:52px}body.newsup #touch #joy,body.newsup #tbtn,body.news
   addEventListener('keydown', e => { if (ctx.paused || !ctx.started || e.target.tagName === 'INPUT') return;
     if (e.code === 'KeyQ' || e.code === 'Digit1') setArmed(!PS.armed); if (e.code === 'KeyR') reload(); if (e.code === 'KeyE') interact();
     if (e.code === 'KeyH' && PS.wanted > 0) { if (cops.some(o => o.st === 'chase' && Math.hypot(o.x - ctx.P.x, o.z - ctx.P.z) < 25)) arrest('surrender'); else ctx.say('אין שוטרים קרובים להסגיר את עצמכם אליהם') } });
-  addEventListener('mousedown', e => { if (!ctx.locked() || ctx.paused) return; if (e.button === 0) fire(); if (e.button === 2 && PS.armed) aiming = true });
-  addEventListener('mouseup', e => { if (e.button === 2) aiming = false });
+  addEventListener('mousedown', e => { if (!ctx.locked() || ctx.paused) return; if (e.button === 0) { fire(); if (W() === 'rifle') autoFire = true } if (e.button === 2 && PS.armed) aiming = true });
+  addEventListener('mouseup', e => { if (e.button === 2) aiming = false; if (e.button === 0) autoFire = false });
   addEventListener('contextmenu', e => { if (ctx.started) e.preventDefault() });
   let autoFire = false;
   const tb = (id, f) => $(id).addEventListener('pointerdown', e => { e.preventDefault(); f() });
-  tb('#tw', () => { setArmed(!PS.armed); $('#tw').textContent = PS.armed ? '🫳' : '🔫' }); tb('#tr', reload); tb('#te', interact);
-  $('#tf').addEventListener('pointerdown', e => { e.preventDefault(); autoFire = true; fire() }); ['pointerup', 'pointerleave', 'pointercancel'].forEach(t => $('#tf').addEventListener(t, () => autoFire = false));
+  tb('#tw', () => { setArmed(!PS.armed); $('#tw').textContent = PS.armed ? '🫳' : '🔫' }); tb('#tr', reload); tb('#te', interact); tb('#tc', () => ctx.hero?.toggleCar());
+  $('#tf').addEventListener('pointerdown', e => { e.preventDefault(); autoFire = W() === 'rifle' || true; fire() }); ['pointerup', 'pointerleave', 'pointercancel'].forEach(t => $('#tf').addEventListener(t, () => autoFire = false));
 
   /* ===== עדכון בכל פריים ===== */
   let recov = 0;
   function update(dt) {
-    cool -= dt; if (autoFire) fire();
-    if (reloading > 0) { reloading -= dt; if (reloading <= 0) { const need = 12 - PS.mag, take = Math.min(need, PS.reserve); PS.mag += take; PS.reserve -= take } }
+    if (ctx.hero) ctx.hero.aiming = aiming && PS.armed; cool -= dt; if (autoFire && (W() === 'rifle' || ctx.TOUCH)) fire(); updateBullets(dt);
+    rec.vp += (-170 * rec.p - 20 * rec.vp) * dt; rec.vy += (-170 * rec.y - 20 * rec.vy) * dt; rec.p += rec.vp * dt; rec.y += rec.vy * dt;
+    if (reloading > 0) { reloading -= dt; if (reloading <= 0) { const need = ammo.cap - ammo.mag, take = Math.min(need, ammo.res); ammo.mag += take; ammo.res -= take } }
     // כלי נשק: שליפה, כיוון, רתע
     draw += ((PS.armed ? 1 : 0) - draw) * Math.min(1, dt * 10); aim += ((aiming ? 1 : 0) - aim) * Math.min(1, dt * 12); kick = Math.max(0, kick - dt * 9);
-    gun.visible = draw > .02 && ctx.mode === 'world'; gun.position.copy(DOWN).lerp(HIP, draw).lerp(AIM, aim * draw); gun.position.z += kick * .05; gun.rotation.x = kick * .25 + (reloading > 0 ? Math.sin(reloading * 2) * .6 : 0); gun.rotation.y = -.16 * (1 - aim); gun.rotation.z = .05 * (1 - aim);
+    gun.visible = draw > .02 && ctx.mode === 'world' && !(ctx.hero && ctx.hero.tp()) && !ctx.hero?.car; gun.position.copy(DOWN).lerp(HIP, draw).lerp(AIM, aim * draw); gun.position.z += kick * .05; gun.rotation.x = kick * .25 + (reloading > 0 ? Math.sin(reloading * 2) * .6 : 0); gun.rotation.y = -.16 * (1 - aim); gun.rotation.z = .05 * (1 - aim);
     const fov = 65 - 23 * aim; if (Math.abs(ctx.camera.fov - fov) > .05) { ctx.camera.fov = fov; ctx.camera.updateProjectionMatrix() }
     for (let i = FX.length - 1; i >= 0; i--) { const f = FX[i]; f.t += dt; f.up(dt, Math.min(1, f.t / f.life)); if (f.t >= f.life) { ctx.scene.remove(f.o); f.o.geometry?.dispose?.(); FX.splice(i, 1) } }
     updatePolice(dt);
@@ -301,10 +344,12 @@ body.newsup #bar{bottom:52px}body.newsup #touch #joy,body.newsup #tbtn,body.news
     recov += dt; if (recov > 5) { recov = 0; if (H() - PS.lastIncident > 3 && PS.support < 60 && !PS.impeached) PS.support = Math.min(60, PS.support + .25) }
     // נקודת פעולה קרובה
     cur = null; for (const t of trigs()) if (Math.hypot(t.x - ctx.P.x, t.z - ctx.P.z) < t.r && !ctx.P.fly) { cur = t; break }
-    if (cur) set('prompt', `<kbd>${ctx.TOUCH ? '✋' : 'E'}</kbd>${cur.label}`, true); else $('#prompt').hidden = true;
+    const nc = !cur && ctx.hero && !ctx.hero.car && !ctx.P.fly && ctx.mode === 'world' ? ctx.hero.nearCar() : null;
+    if (cur) set('prompt', `<kbd>${ctx.TOUCH ? '✋' : 'E'}</kbd>${cur.label}`, true); else if (nc) set('prompt', `<kbd>${ctx.TOUCH ? '🚗' : 'F'}</kbd>${nc.official ? 'לנסוע ברכב השרד' : ctx.REAL ? 'זה לא הרכב שלכם' : nc.police ? 'להשתלט על הניידת (עבירה!)' : nc.owned ? 'להיכנס לרכב' : 'לקחת את הרכב (עבירה!)'}`, true); else if (ctx.hero?.car) set('prompt', `<kbd>${ctx.TOUCH ? '🚗' : 'F'}</kbd>יציאה מהרכב · ${Math.round(Math.abs(ctx.hero.car.speed) * 3.6)} קמ״ש`, true); else $('#prompt').hidden = true;
+    if (ctx.TOUCH) $('#tc').hidden = !(nc || ctx.hero?.car);
     if (ctx.TOUCH) $('#te').hidden = !cur;
     hud();
   }
-  hud();
+  hud(); setTimeout(() => ctx.combatEquip?.(), 0);
   return { update, PS, news, incident, clearPolice };
 }

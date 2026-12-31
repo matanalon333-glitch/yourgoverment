@@ -1,0 +1,5 @@
+{
+ "_הסבר": "שימו כאן קבצי GLB בתיקייה models והוסיפו אותם לרשימה. מפתחות אפשריים: hero, police, rifle, pistol, car, plane",
+ "hero": "Xbot.glb",
+ "police": "Soldier.glb"
+}

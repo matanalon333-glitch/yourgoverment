@@ -45,7 +45,7 @@ export function initCity(ctx) {
   ctx.cityMats = Object.values(FM);
 
   function build() {
-    root.clear(); C.colliders.length = 0; C.triggers.length = 0; C.solid.length = 0; if (C.crowd) C.crowd.clear();
+    root.clear(); C.colliders.length = 0; C.triggers.length = 0; C.solid.length = 0; if (C.crowd) C.crowd.clear(); C.buildings = []; C.parked = []; const doors = [];
     const { x: cx, z: cz, h: H } = ctx.CITY, A = ctx.AIR, gr = () => H;
     const special = { '0,0': 'plaza', '-1,0': 'plaza', '0,-3': 'knesset', '-1,-3': 'knesset2', '2,1': 'police', '-3,2': 'range' };
     const G = gridGraph(cx, cz, STEP, 300); C.graph = G;
@@ -70,11 +70,24 @@ export function initCity(ctx) {
       for (const [ox, oz, w, d] of L) {
         const hgt = Math.round((dC < 2.2 ? 26 + rnd() * 40 : dC < 3.5 ? 14 + rnd() * 20 : 8 + rnd() * 10) / 3.5) * 3.5, kind = dC < 2.2 && rnd() < .5 ? 'glass' : rnd() < .7 ? 'stone' : 'white';
         const W = w * (.8 + rnd() * .2), D = d * (.8 + rnd() * .2), x = bx + ox, z = bz + oz;
-        bp[kind].push(boxUV(W, hgt, D).translate(x, H + .3 + hgt / 2, z)); C.colliders.push({ minX: x - W / 2, maxX: x + W / 2, minZ: z - D / 2, maxZ: z + D / 2, top: H + hgt });
+        bp[kind].push(boxUV(W, hgt, D).translate(x, H + .3 + hgt / 2, z)); const col = { minX: x - W / 2, maxX: x + W / 2, minZ: z - D / 2, maxZ: z + D / 2, top: H + hgt }; C.colliders.push(col);
+        // דלת לרחוב: בצד שפונה החוצה מהבלוק
+        const dx = lots === 1 ? 0 : Math.abs(ox) >= Math.abs(oz) ? Math.sign(ox) : 0, dz = dx ? 0 : (lots === 1 ? 1 : Math.sign(oz) || 1);
+        const door = { x: x + dx * W / 2, z: z + dz * D / 2, nx: dx, nz: dz }; doors.push(door); C.buildings.push({ x, z, w: W, d: D, h: hgt, col, door, type: 'lobby', H });
         if (hgt > 20 && rnd() < .5) bp.white.push(boxUV(W * .5, 3, D * .5).translate(x, H + .3 + hgt + 1.5, z));
       }
     }
+    // ארבע חנויות קרובות לכיכר
+    const SHOPS = [['guns', 'נשקייה', 'Gun Shop', '#3d2b1f'], ['suits', 'חליפות לכנסת', 'Suits', '#1d2a5a'], ['cars', 'סוכנות רכב', 'Car Dealer', '#8a1c1c'], ['special', 'הכל לפוליטיקאי', 'Specials', '#2b5d2b']];
+    C.buildings.slice().sort((a, b) => Math.hypot(a.door.x - cx - 30, a.door.z - cz - 30) - Math.hypot(b.door.x - cx - 30, b.door.z - cz - 30)).filter(b => b.w > 14 && b.d > 14).slice(0, 4).forEach((b, k) => {
+      const [type, he, en, bg] = SHOPS[k]; b.type = type; b.label = he; const sg = sign([he, en], 8, 1.8, { bg, size: 72 }); sg.position.set(b.door.x + b.door.nx * .12, H + 4.6, b.door.z + b.door.nz * .12); sg.rotation.y = Math.atan2(b.door.nx, b.door.nz); root.add(sg) });
+    // פתחי דלתות על החזיתות (מיזוג לרשת אחת)
+    const dg = doors.map(d => new THREE.PlaneGeometry(2.4, 3).rotateY(Math.atan2(d.nx, d.nz)).translate(d.x + d.nx * .06, H + .3 + 1.5, d.z + d.nz * .06));
+    if (dg.length) { const dm = new THREE.Mesh(merge(dg), new THREE.MeshStandardMaterial({ color: 0x1a1410, roughness: .4, metalness: .3, emissive: 0xffd9a0, emissiveIntensity: 0 })); root.add(dm); C.doorMat = dm.material }
     for (const k in bp) if (bp[k].length) { const m = new THREE.Mesh(merge(bp[k]), FM[k]); m.castShadow = m.receiveShadow = true; root.add(m); C.solid.push(m) }
+    // רכב השרד שלכם, חונה ליד הכיכר
+    { const v = vehicle('car', 0x0e1013); const fp = new THREE.Mesh(new THREE.CylinderGeometry(.015, .015, .5), mat(0xcccccc)); fp.position.set(.8, 1.4, 2); v.add(fp); const fl = new THREE.Mesh(new THREE.PlaneGeometry(.36, .26), new THREE.MeshStandardMaterial({ map: flagTex(), side: THREE.DoubleSide })); fl.position.set(.98, 1.55, 2); fl.rotation.y = Math.PI / 2; v.add(fl);
+      v.position.set(cx + 2.8, H + .05, cz + 20); v.userData.official = true; root.add(v); C.parked.push({ v, official: true }) }
     const wm = new THREE.Mesh(merge(walks), walkMat); wm.receiveShadow = true; root.add(wm); C.solid.push(wm);
     airport(A, H);
     // חיים: הולכי רגל ומכוניות
@@ -97,16 +110,17 @@ export function initCity(ctx) {
     const s = sign(['הכנסת', 'Knesset · כנסת ישראל'], 18, 3.6, { bg: '#f4efe2', fg: '#1d2a5a', size: 70 }); s.position.set(x, H + 15.9, z + 18.3); root.add(s);
     const pole = new THREE.Mesh(new THREE.CylinderGeometry(.09, .12, 16, 8), mat(0xdddddd, { metalness: .8, roughness: .3 })); pole.position.set(x - 26, H + 8.3, z + 30); root.add(pole);
     const fl = new THREE.Mesh(new THREE.PlaneGeometry(4.4, 3.2, 12, 4), new THREE.MeshStandardMaterial({ map: flagTex(), side: THREE.DoubleSide, roughness: .7 })); fl.position.set(x - 23.7, H + 14.5, z + 30); root.add(fl); C.flag = fl; C.flag0 = fl.geometry.attributes.position.array.slice();
-    C.colliders.push({ minX: x - 36, maxX: x + 36, minZ: z - 21, maxZ: z + 13, top: H + 14 });
-    C.knessetDoor = { x, z: z + 20 };
-    C.triggers.push({ id: 'knesset', x, z: z + 21, r: 4.5, label: 'כניסה לכנסת' });
+    const kcol = { minX: x - 36, maxX: x + 36, minZ: z - 21, maxZ: z + 13, top: H + 14 }; C.colliders.push(kcol);
+    C.knessetDoor = { x, z: z + 20 }; C.buildings.push({ x, z: z - 4, w: 70, d: 34, h: 13, col: kcol, door: { x, z: z + 13, nx: 0, nz: 1 }, type: 'knesset', H });
+    { const dp = new THREE.Mesh(new THREE.PlaneGeometry(4, 4.4), mat(0x2a1f14, { roughness: .4 })); dp.position.set(x, H + .3 + 2.2, z + 13.06); root.add(dp) }
+
   }
   function policeStation(x, z, H) {
     const b = new THREE.Mesh(boxUV(34, 10.5, 26), FM.white); b.position.set(x, H + .3 + 5.25, z); b.castShadow = b.receiveShadow = true; root.add(b); C.solid.push(b);
     const s = sign(['משטרה', 'POLICE · شرطة'], 12, 2.6, { bg: '#1f4fbf', size: 72 }); s.position.set(x, H + 8.5, z - 13.06); s.rotation.y = Math.PI; root.add(s);
     C.colliders.push({ minX: x - 17, maxX: x + 17, minZ: z - 13, maxZ: z + 13, top: H + 10.5 });
     C.policeHQ = { x, z: z - 18 };
-    for (let k = 0; k < 3; k++) { const v = vehicle('police'); v.position.set(x - 10 + k * 7, H + .3, z - 17); root.add(v) }
+    for (let k = 0; k < 3; k++) { const v = vehicle('police'); v.position.set(x - 10 + k * 7, H + .3, z - 17); root.add(v); C.parked.push({ v, police: true }) }
   }
   function range(x, z, H) { // מטווח: כאן מותר לירות במטרות
     const berm = new THREE.Mesh(new THREE.BoxGeometry(30, 5, 3), mat(0x7a6648)); berm.position.set(x, H + 2.8, z + 16); root.add(berm); C.solid.push(berm);
@@ -143,7 +157,7 @@ export function initCity(ctx) {
     const P = ctx.P; if (Math.hypot(P.x - ctx.CITY.x, P.z - ctx.CITY.z) < 1400) { C.crowd.update(dt, P.x, P.z); C.traffic.update(dt, C.panicT > 0) }
     if (C.panicT > 0) C.panicT -= dt;
     if (C.flag) { const p = C.flag.geometry.attributes.position, a = C.flag0; for (let i = 0; i < p.count; i++) { const x = a[i * 3]; p.setZ(i, Math.sin(x * 1.3 - t * 4) * .25 * ((x + 2.2) / 4.4)) } p.needsUpdate = true }
-    const night = ctx.night(); ctx.cityMats.forEach(m => m.emissiveIntensity = night * 1.6);
+    const night = ctx.night(); ctx.cityMats.forEach(m => m.emissiveIntensity = night * 1.6); if (C.doorMat) C.doorMat.emissiveIntensity = night * .5;
   };
   C.build = build; build();
   return C;

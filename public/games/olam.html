@@ -24,7 +24,7 @@ button:focus-visible,a.btn:focus-visible,input:focus-visible{outline:3px solid v
 #bar input[type=range]{width:min(200px,34vw);accent-color:var(--acc)}
 #bar .t{font-weight:700;min-width:3.2em;text-align:center;font-variant-numeric:tabular-nums}
 .ov{position:fixed;inset:0;z-index:30;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 30%,rgba(20,30,70,.55),rgba(5,8,20,.88));padding:18px}
-.ov .card{max-width:520px;width:100%;background:rgba(12,18,44,.92);border:1px solid var(--line);border-radius:20px;padding:24px 22px;box-shadow:0 20px 60px #000a}
+.ov .card{max-width:520px;width:100%;max-height:calc(100vh - 36px);overflow:auto;background:rgba(12,18,44,.92);border:1px solid var(--line);border-radius:20px;padding:24px 22px;box-shadow:0 20px 60px #000a}
 .ov h1{font-family:'Secular One',sans-serif;font-size:clamp(34px,8vw,48px);margin:0;line-height:1}
 .ov p{line-height:1.6;color:var(--mute);margin:10px 0}
 .ov ul{margin:8px 0 16px;padding-inline-start:20px;line-height:1.8}
@@ -57,6 +57,7 @@ button:focus-visible,a.btn:focus-visible,input:focus-visible{outline:3px solid v
  <label title="שעה ביום">🕒<input id="tod" type="range" min="0" max="24" step="0.05" value="16.6" aria-label="שעה ביום"><span class="t" id="todv">16:36</span></label>
  <button id="play" aria-label="השעון רץ" aria-pressed="true">⏸</button>
  <button id="fly" class="desk" aria-pressed="false">✈️ טיסה</button>
+ <button id="invb" aria-label="מלאי">🎒<span class="desk"> מלאי</span></button>
  <button id="newb" aria-label="עולם חדש">🌍<span class="desk"> עולם חדש</span></button>
  <button id="qual" aria-label="איכות גרפיקה">✨<span id="qv">גבוהה</span></button>
 </div>
@@ -65,14 +66,15 @@ button:focus-visible,a.btn:focus-visible,input:focus-visible{outline:3px solid v
 <div class="ov" id="start" role="dialog" aria-modal="true" aria-labelledby="sth">
  <div class="card">
   <h1 id="sth">עולם פתוח</h1>
-  <p>אתם חברי כנסת בדיוניים, בעולם שנוצר מאפס: עיר עם בניין הכנסת, נמל תעופה, חופים, הרים ויערות. השמש זזה לאורך היום והשמיים משנים צבע עד לילה זרוע כוכבים. אפשר סתם לטייל, לנאום במליאה, לטוס לשליחות בחו״ל, ולגלות שלכל מעשה יש השלכות.</p>
-  <label style="display:flex;gap:8px;align-items:center;margin:4px 0 12px">השם שלכם:<input id="nm" maxlength="24" placeholder="אלמוני" style="flex:1;font:inherit;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:#0b1230;color:#fff"></label>
-  <ul class="desk"><li><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> הליכה, העכבר מסובב את המבט · <kbd>Shift</kbd> ריצה · <kbd>רווח</kbd> קפיצה</li><li><kbd>F</kbd> טיסה חופשית: <kbd>רווח</kbd> עלייה, <kbd>C</kbd> ירידה</li><li><kbd>E</kbd> פעולה (כניסה לכנסת, ביקורת דרכונים, שער עלייה)</li><li><kbd>Q</kbd> שליפת נשק · קליק ירי · קליק ימני כיוון · <kbd>R</kbd> טעינה · <kbd>H</kbd> הסגרה למשטרה</li><li><kbd>Esc</kbd> משחרר את העכבר</li></ul>
-  <ul id="tinfo" hidden><li>הג׳ויסטיק משמאל מזיז אתכם, וגרירה בצד ימין מסובבת את המבט</li><li>✈️ טיסה, ⬆ קפיצה או עלייה, ⬇ ירידה</li><li>🔫 שליפה, 🎯 ירי, 🔄 טעינה, ✋ פעולה</li></ul>
+  <p>אתם הדמות שבחרתם במשחק הראשי, חברי כנסת בממשלה, בעיר חיה עם בניין הכנסת, חנויות, נמל תעופה ונוף שנוצר מאפס. נוהגים, נכנסים לבניינים, קונים, מבצעים משימות, טסים לחו״ל, ולכל מעשה יש השלכות על התמיכה הציבורית.</p>
+  <div id="who" style="background:#0b1230;border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:4px 0 12px;line-height:1.6"></div>
+  <ul class="desk"><li><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> תנועה · <kbd>Shift</kbd> ריצה · <kbd>רווח</kbd> קפיצה · <kbd>V</kbd> גוף ראשון/שלישי</li><li><kbd>F</kbd> כניסה לרכב ויציאה · בנהיגה <kbd>רווח</kbd> בלם יד</li><li><kbd>E</kbd> פעולה · <kbd>I</kbd> מלאי · <kbd>J</kbd> משימה · <kbd>M</kbd> נאום במגפון</li><li><kbd>Q</kbd> נשק · קליק ירי · קליק ימני כיוון · <kbd>R</kbd> טעינה · <kbd>H</kbd> הסגרה</li><li><kbd>G</kbd> טיסה חופשית · <kbd>B</kbd> שמיים HDRI · <kbd>Esc</kbd> שחרור העכבר</li></ul>
+  <ul id="tinfo" hidden><li>הג׳ויסטיק משמאל מזיז אתכם (או נוהג), וגרירה בצד ימין מסובבת את המבט</li><li>🚗 רכב, ✋ פעולה, 🎒 מלאי, ⬆ קפיצה / בלם יד</li><li>🔫 שליפה, 🎯 ירי, 🔄 טעינה, ✈️ טיסה חופשית</li></ul>
   <div id="prog" aria-hidden="true"><i></i></div>
   <button class="go" id="go" disabled>יוצרים את העולם…</button>
  </div>
 </div>
+<div class="ov" id="locked" hidden role="dialog" aria-modal="true"><div class="card"><h1>העולם הפתוח נעול</h1><p>העולם הפתוח פתוח רק לחברי כנסת שנמצאים בממשלה, ואתם משחקים בו את הדמות שבחרתם במשחק הראשי.</p><p id="lockwhy" style="color:#fff"></p><a class="btn" href="../" style="background:var(--acc);color:#14163a;font-weight:700">למשחק הראשי</a> <a class="btn" href="./">למשחקים</a></div></div>
 <div class="ov" id="nogl" hidden><div class="card"><h1>אופס</h1><p>הדפדפן הזה לא תומך ב-WebGL 2, שצריך בשביל העולם התלת-ממדי. נסו בדפדפן Chrome, Edge, Firefox או Safari עדכני.</p><a class="btn" href="./">חזרה למשחקים</a></div></div>
 <script type="module" src="olam/main.js"></script>
 </body></html>

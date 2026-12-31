@@ -98,7 +98,7 @@ export function initAbroad(ctx) {
   ctx.addAction('meet', () => {
     if (A.purpose !== 'diplomatic') { ctx.say('אתם בחופשה. הפגישות מחכות לשליחות הבאה'); return }
     if (A.met) { ctx.say('כבר נפגשתם כאן בביקור הזה'); return }
-    A.met = true; ctx.changeSupport(+8); ctx.news(`פגישה דיפלומטית מוצלחת ל${ctx.PS.name} ב${STYLE[A.dest].he}`);
+    A.met = true; ctx.changeSupport(+8); ctx.missionEvent?.('meet'); ctx.news(`פגישה דיפלומטית מוצלחת ל${ctx.PS.name} ב${STYLE[A.dest].he}`);
     ctx.modal(`<h1>הפגישה הצליחה</h1><p>שיחה ארוכה עם בכירים מקומיים על שיתוף פעולה כלכלי וביטחוני. התקשורת בארץ מסקרת את הביקור.</p><p><b>+8% תמיכה ציבורית</b></p>`, [['מצוין']]);
   });
   ctx.addAction('fun', () => { if (A.fun) { ctx.say('כבר עשיתם את זה. אולי קפה נוסף?'); return } A.fun = true; ctx.changeSupport(+2); ctx.say(`${STYLE[A.dest].fun} · מנוחה טובה (+2% תמיכה)`) });
